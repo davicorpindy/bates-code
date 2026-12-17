@@ -651,7 +651,7 @@ it.effect("scrubs the caller's private values and sends only the event contract"
           },
         ],
       ]);
-      // Not a T3 tool or command, so filed under general: the agent's word for it is not sent.
+      // Not a Bates tool or command, so filed under general: the agent's word for it is not sent.
       yield* feedback.submit({ ...input, subject: "agent-device" }, { source: "cli" });
       expect((yield* Ref.get(events))[1]).toEqual([
         "agent.feedback",

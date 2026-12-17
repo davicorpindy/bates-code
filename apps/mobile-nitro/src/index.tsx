@@ -63,7 +63,7 @@ type AppLoad = { App: ComponentType; stopPrewarming: () => void } | { error: unk
 // Start evaluating the app before the first React commit. Keep evaluation failures renderable.
 // GT must be set up before any shared runtime code runs: client-runtime renders English error
 // text with gt-i18n's mSource, which throws until initializeGT(), and a connection layer that
-// throws while building leaves the catalog and T3 Connect empty. initializeGT needs the polyfills.
+// throws while building leaves the catalog and Bates Connect empty. initializeGT needs the polyfills.
 const appLoad = import("./platform/intlPolyfills.ts")
   .then(() => import("./i18n/messages.ts"))
   .then(({ ensureGTInitialized }) => ensureGTInitialized())

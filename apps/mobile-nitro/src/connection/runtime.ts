@@ -86,9 +86,9 @@ const traceStartupFetch: typeof platformFetch = (input, init) => {
   const request =
     endpoint.origin === relayOrigin
       ? path === "/v1/client/dpop-token"
-        ? "T3 Connect DPoP token"
+        ? "Bates Connect DPoP token"
         : relayConnectPath.test(path)
-          ? "T3 Connect environment route"
+          ? "Bates Connect environment route"
           : undefined
       : tracedConnectionRequests.get(path);
   if (request === undefined) return platformFetch(input, init);
@@ -186,5 +186,5 @@ const layerConnection = layerClientState.pipe(
 
 export const connectionAtomRuntime = Atom.runtime(layerConnection);
 
-/** The relay client alone, for account queries (T3 Connect's registered servers). */
+/** The relay client alone, for account queries (Bates Connect's registered servers). */
 export const relayAtomRuntime = Atom.runtime(layerHostWithRelay.pipe(Layer.orDie));

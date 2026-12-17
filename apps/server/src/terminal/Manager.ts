@@ -1968,7 +1968,7 @@ function createTerminalSpawnEnv(
     spawnEnv[key] = value;
   }
   // The server inherits its launcher's identity (e.g. Apple_Terminal); shells
-  // and tools inside the integrated terminal should see T3 Code instead.
+  // and tools inside the integrated terminal should see Bates Code instead.
   spawnEnv.TERM_PROGRAM = "t3code";
   spawnEnv.TERM_PROGRAM_VERSION = packageJson.version;
   if (runtimeEnv) {
@@ -1985,7 +1985,7 @@ function createTerminalSpawnEnv(
     }
   }
   spawnEnv[PortScanner.AGENT_THREAD_ENV] = threadId;
-  // A BROWSER the user or provider set, even an empty one, wins over T3's browser,
+  // A BROWSER the user or provider set, even an empty one, wins over Bates Code's browser,
   // and so does a provider instance that removes BROWSER.
   if (
     browserCommand !== undefined &&

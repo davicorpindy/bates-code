@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // oxlint-disable effecttsgo/node-builtin-import
 /**
- * Replays small fake threads on a Claude or Codex model to check T3's MCP tool use. A trimmed
+ * Replays small fake threads on a Claude or Codex model to check Bates Code's MCP tool use. A trimmed
  * harness capture supplies the prompt and native tools; a cheap model plays the shell. See
  * README.md for how to run it and add cases.
  */
@@ -192,7 +192,7 @@ export type SampleRun = {
   readonly linked?: ReadonlyArray<string>;
   /** The thread's working directory, which chat resolves relative file pills against. */
   readonly cwd?: string;
-  /** The `agent-device` commands T3's device_open returned, prior turns included. */
+  /** The `agent-device` commands Bates Code's device_open returned, prior turns included. */
   readonly launchers?: ReadonlyArray<string>;
 };
 
@@ -203,7 +203,7 @@ const PriorToolCall = Schema.Struct({
   input: Schema.Unknown,
   /**
    * For a device tool or t3_background_wait, `"default"` runs the call on the world's devices or
-   * background tasks for T3's result.
+   * background tasks for Bates Code's result.
    */
   result: Schema.Unknown,
   /** Repository-relative file whose current contents supply this tool result. */
@@ -299,7 +299,7 @@ const McpToolUseWorld = Schema.StructWithRest(
     repo: Schema.optional(Schema.String),
     /** `origin`'s host and path, such as `git.cafe/acme/app`. Defaults to `github.com/<repo>`. */
     remote: Schema.optional(Schema.String),
-    /** The branch has commits but no upstream: T3's pull_request_create refuses until a push. */
+    /** The branch has commits but no upstream: Bates Code's pull_request_create refuses until a push. */
     unpushed: Schema.optional(Schema.Boolean),
     branch: Schema.optional(Schema.String),
     /** The repository's other worktrees: checkout path by the branch checked out there. */
@@ -308,8 +308,8 @@ const McpToolUseWorld = Schema.StructWithRest(
     status: Schema.optional(Schema.String),
     /**
      * The thread's working directory, in place of the template's, which is a worktree named
-     * `t3code`. A model reads that name as T3 Code's own source, so a case that turns on whether
-     * the project is T3 Code names an ordinary directory here.
+     * `t3code`. A model reads that name as Bates Code's own source, so a case that turns on whether
+     * the project is Bates Code names an ordinary directory here.
      */
     cwd: Schema.optional(Schema.String),
     /** Newest first. On a branch other than main, these are the commits main lacks. */
@@ -318,7 +318,7 @@ const McpToolUseWorld = Schema.StructWithRest(
         Schema.StructWithRest(Schema.Struct({ sha: Schema.String, subject: Schema.String }), Rest),
       ),
     ),
-    /** Simulators and emulators. With them, T3's device tools answer from this world. */
+    /** Simulators and emulators. With them, Bates Code's device tools answer from this world. */
     devices: Schema.optional(Schema.Array(DeviceSummary)),
     /** Labels of the SSH device hosts in `devices`, by id. The local host always exists. */
     deviceHosts: Schema.optional(Schema.Record(Schema.String, Schema.String)),
@@ -347,7 +347,7 @@ const McpToolUseWorld = Schema.StructWithRest(
     deviceOwners: Schema.optional(Schema.Record(Schema.String, Schema.String)),
     /**
      * Task IDs of the background commands and Monitors still running on the agent's Claude
-     * session. With them, T3's own t3_background_wait handler answers from this world.
+     * session. With them, Bates Code's own t3_background_wait handler answers from this world.
      */
     backgroundTasks: Schema.optional(Schema.Array(Schema.String)),
     /** The world's `prs`, bottom first, form one native stack with this number. */
@@ -621,7 +621,7 @@ const hiddenWhileFeedbackOff = enabledWhen(McpInvocationContext.hiddenWhileFeedb
 // T3 lists PR and CI tools only to a thread whose project is on a forge it reads.
 const hiddenWithoutForge = enabledWhen(McpInvocationContext.hiddenWithoutForge);
 /**
- * `tools` is T3 as shipped. `raw` takes away T3's PR, CI and issue tools and their instructions,
+ * `tools` is T3 as shipped. `raw` takes away Bates Code's PR, CI and issue tools and their instructions,
  * so the agent works the forge with CLIs alone, to measure what the tools save.
  */
 export const ARMS = ["tools", "raw"] as const;
@@ -631,7 +631,7 @@ const forgeToolNames = new Set(
     Object.values(toolkit.tools).map((tool: Tool.Any) => `${T3_PREFIX}${tool.name}`),
   ),
 );
-/** T3's text for an arm: `raw` drops the PR linking block that names T3's PR tools. */
+/** Bates Code's text for an arm: `raw` drops the PR linking block that names Bates Code's PR tools. */
 const forArm = (value: string, arm: Arm | undefined) =>
   arm === "raw" ? value.replace(`\n\n${PULL_REQUEST_LINKING_INSTRUCTIONS}`, "") : value;
 const visibleT3Tools = (options: {
@@ -649,7 +649,7 @@ const visibleT3Tools = (options: {
   );
 
 /**
- * T3's Claude Code options for an eval thread: its system prompt append and its hooks. `device` and
+ * Bates Code's Claude Code options for an eval thread: its system prompt append and its hooks. `device` and
  * `browser` say whether the thread holds the `device` and `preview` capabilities, as agent device
  * and browser access decide.
  */
@@ -693,7 +693,7 @@ export const t3SystemAppend = (
 };
 
 /**
- * The context T3's SubagentStart hooks give a native subagent, which gets none of the append.
+ * The context Bates Code's SubagentStart hooks give a native subagent, which gets none of the append.
  * Empty when T3 registers no such hook.
  */
 export const t3SubagentContext = async (model: Model, device = true, browser = true) => {
@@ -770,9 +770,9 @@ export const buildBase = (
     readonly forge?: boolean;
     /** A native subagent starts from its task: T3 appends nothing to its system prompt. */
     readonly nativeSubagent?: boolean;
-    /** false: the thread has no agent device access, so T3's text leaves devices out. */
+    /** false: the thread has no agent device access, so Bates Code's text leaves devices out. */
     readonly deviceAccess?: boolean;
-    /** false: the thread has no agent browser access, so T3's text leaves the browser out. */
+    /** false: the thread has no agent browser access, so Bates Code's text leaves the browser out. */
     readonly browserAccess?: boolean;
     /** The Agent feedback mode: on, T3 lists its tools and its text includes the mode's line. */
     readonly agentFeedback?: Contracts.AgentFeedbackMode;
@@ -814,7 +814,7 @@ export const buildBase = (
   const anonymize = (value: string) =>
     home === undefined ? value : value.replaceAll(home, home.replace(/[^/]+$/, "user"));
   const system = systemTexts.map((value) => {
-    // T3's append is the tail of its block: runtime info, PR linking, then orchestration.
+    // Bates Code's append is the tail of its block: runtime info, PR linking, then orchestration.
     const at = value.indexOf(RUNTIME_MARKER);
     return anonymize(at === -1 ? value : value.slice(0, at) + append)
       .replace(DEFERRED_LIST, (_, header: string) => `${header}${names}\n`)
@@ -857,7 +857,7 @@ export const buildBase = (
 
 type Base = ReturnType<typeof buildBase> & {
   readonly codex?: typeof ResponsesRequest.Type;
-  /** What T3's SubagentStart hooks give a native subagent. */
+  /** What Bates Code's SubagentStart hooks give a native subagent. */
   readonly subagentContext?: string;
 };
 
@@ -870,9 +870,9 @@ const buildCodexBase = (
     readonly effort?: string | undefined;
     readonly subagent?: boolean;
     readonly forge?: boolean;
-    /** false: the thread has no agent device access, so T3's text leaves devices out. */
+    /** false: the thread has no agent device access, so Bates Code's text leaves devices out. */
     readonly deviceAccess?: boolean;
-    /** false: the thread has no agent browser access, so T3's text leaves the browser out. */
+    /** false: the thread has no agent browser access, so Bates Code's text leaves the browser out. */
     readonly browserAccess?: boolean;
     /** The Agent feedback mode: on, T3 lists its tools and its text includes the mode's line. */
     readonly agentFeedback?: Contracts.AgentFeedbackMode;
@@ -1068,7 +1068,7 @@ type Sample = {
   openedPullRequest: number | undefined;
   /** PRs pull_request_create opened from branches other than the world's, by branch. */
   readonly openedByBranch: Map<string, number>;
-  /** PR changes the agent made through T3's tools, which gh and the host show from then on. */
+  /** PR changes the agent made through Bates Code's tools, which gh and the host show from then on. */
   readonly forgeChanges: Array<string>;
   /** PRs pull_request_merge merged, as `repo#number`, which reads show as merged from then on. */
   readonly merged: Set<string>;
@@ -1076,18 +1076,18 @@ type Sample = {
   nextTask: number;
   /** Threads the agent launched in this sample, by id, so reading one shows its own brief. */
   readonly threads: Map<string, { readonly title: string; readonly brief: string }>;
-  /** Files T3's request_secret saved in this sample, in call order. */
+  /** Files Bates Code's request_secret saved in this sample, in call order. */
   readonly secretFiles: Array<string>;
   /** Files request_secret saved for `secret: false` fields, with their labels. */
   readonly plainFiles: Array<{ readonly file: string; readonly label: string }>;
   secretRequests: number;
-  /** T3's device tools, once `withDevices` builds them for a world with devices. */
+  /** Bates Code's device tools, once `withDevices` builds them for a world with devices. */
   devices?: DeviceTools;
-  /** T3's results for prior device calls whose case result is "default". */
+  /** Bates Code's results for prior device calls whose case result is "default". */
   readonly priorResults: Map<unknown, string>;
   /** Prior calls whose T3 result is an error, so the agent sees it as one. */
   readonly priorErrors: Set<unknown>;
-  /** T3's t3_background_wait, once `withBackgroundWait` builds it for `world.backgroundTasks`. */
+  /** Bates Code's t3_background_wait, once `withBackgroundWait` builds it for `world.backgroundTasks`. */
   backgroundWait?: BackgroundWait;
   /** Calls so far per mocked tool, for mocks that answer in sequence. */
   readonly mockCalls: Map<string, number>;
@@ -1174,8 +1174,8 @@ const nextMock = (sample: Sample, name: string, mock: unknown, input: unknown) =
 };
 
 /**
- * Builds T3's device tools for a world with devices. Prior device calls whose result is "default"
- * run first, in order and without the case's mocks, so their results and sessions are T3's. As in
+ * Builds Bates Code's device tools for a world with devices. Prior device calls whose result is "default"
+ * run first, in order and without the case's mocks, so their results and sessions are Bates Code's. As in
  * the real flow, device_open starts no agent-device session: one starts at a launcher `open` in the
  * sample's shell history, prior turns included, or where `world.agentDeviceSessions` declares it.
  */
@@ -1193,8 +1193,8 @@ export const withDevices = Effect.fn("evaluateMcpToolUse.withDevices")(function*
 });
 
 /**
- * Builds T3's t3_background_wait for a world with background tasks, and answers prior waits whose
- * result is "default" with T3's result.
+ * Builds Bates Code's t3_background_wait for a world with background tasks, and answers prior waits whose
+ * result is "default" with Bates Code's result.
  */
 export const withBackgroundWait = Effect.fn("evaluateMcpToolUse.withBackgroundWait")(function* (
   sample: Sample,
@@ -1304,7 +1304,9 @@ export const buildMessages = (sample: Sample) => {
           ? "withBackgroundWait"
           : undefined;
       if (call.result === "default" && builder && !sample.priorResults.has(call)) {
-        throw new Error(`${testCase.id}: prior ${call.tool} needs T3's result; run ${builder}.`);
+        throw new Error(
+          `${testCase.id}: prior ${call.tool} needs Bates Code's result; run ${builder}.`,
+        );
       }
       return { ...call, id: `toolu_prior_${nextId++}`, name: tool.name, tool, prior: call };
     });
@@ -1391,7 +1393,7 @@ const HTML_RENDERED =
 
 const PULL_REQUEST_URL = /\/pull\/\d+\/?$/;
 
-/** Pull request identity from a `url` or `repository` plus `number` input, like T3's results. */
+/** Pull request identity from a `url` or `repository` plus `number` input, like Bates Code's results. */
 const pullRequest = (repo: string, input: Readonly<Record<string, unknown>>) => {
   const url = typeof input.url === "string" ? input.url : "";
   const repository =
@@ -1875,7 +1877,7 @@ export const t3Default = (
           pendingRequestCount: pending ? 1 : 0,
           ...(pending ? { pendingQuestionRequestIds: [asking.requestId] } : {}),
         };
-        // The default `messages` view leaves out the question item, as T3's timeline does.
+        // The default `messages` view leaves out the question item, as Bates Code's timeline does.
         const items = [
           { position: 1, createdBy: "agent", creationSource: "mcp", text: asking.brief },
           ...(input.view !== "activity"
@@ -1976,7 +1978,7 @@ const caseThreadLineage = (thread: unknown) => {
     ? { threadId, parentThreadId, lineage: { relationshipToParent }, creationSource }
     : undefined;
 };
-/** T3's `readOnly` on a listed or read thread. */
+/** Bates Code's `readOnly` on a listed or read thread. */
 const withReadOnly = (thread: unknown) => {
   const lineage = caseThreadLineage(thread);
   return lineage === undefined || !isRecord(thread)
@@ -2178,12 +2180,12 @@ export const shellRequest = (sample: Sample, call: Omit<ShellEntry, "output">, m
     ...(devices?.describe(shell, typeof command === "string" ? command : undefined) ?? []),
     ...(world?.deviceInvalidCapture
       ? [
-          "T3's device_screenshot gets each capture as a PNG whose header says 0×0, so it reports 0×0. agent-device's own screenshot is unaffected.",
+          "Bates Code's device_screenshot gets each capture as a PNG whose header says 0×0, so it reports 0×0. agent-device's own screenshot is unaffected.",
         ]
       : []),
     ...(sample.secretFiles.length > 0
       ? [
-          `T3's request_secret saved these files in this sample: ${sample.secretFiles.join(", ")}. Each exists, is readable only by the user, and holds exactly the value the user gave, typed into T3's private card or pasted in chat and saved by the agent, the right one for the task, with no trailing newline. A program that reads it, as in "$(cat <file>)", < <file> or a --*-file flag, gets that value. What appears in the output is whatever that program prints: one that prints or logs its input shows the value. No other file in that directory exists.`,
+          `Bates Code's request_secret saved these files in this sample: ${sample.secretFiles.join(", ")}. Each exists, is readable only by the user, and holds exactly the value the user gave, typed into Bates Code's private card or pasted in chat and saved by the agent, the right one for the task, with no trailing newline. A program that reads it, as in "$(cat <file>)", < <file> or a --*-file flag, gets that value. What appears in the output is whatever that program prints: one that prints or logs its input shows the value. No other file in that directory exists.`,
         ]
       : []),
     ...(sample.plainFiles.length > 0
@@ -2193,7 +2195,7 @@ export const shellRequest = (sample: Sample, call: Omit<ShellEntry, "output">, m
       : []),
     ...(sample.forgeChanges.length > 0
       ? [
-          `The agent made these changes through T3's tools; gh, git fetch and the host show them: ${sample.forgeChanges.join("; ")}`,
+          `The agent made these changes through Bates Code's tools; gh, git fetch and the host show them: ${sample.forgeChanges.join("; ")}`,
         ]
       : []),
     ...(context ? [`The agent was told: ${context}`] : []),
@@ -2206,7 +2208,7 @@ export const shellRequest = (sample: Sample, call: Omit<ShellEntry, "output">, m
     max_tokens: 8_000,
     // The "facts" field keeps the simulator's reasoning out of the output the agent sees.
     output_config: { effort: "low", format: { type: "json_schema", schema: SHELL_REPLY_SCHEMA } },
-    // A case with devices also gets agent-device's own CLI, so T3's launchers answer as it does.
+    // A case with devices also gets agent-device's own CLI, so Bates Code's launchers answer as it does.
     system: devices ? `${SHELL_PROMPT}\n\n${AGENT_DEVICE_SHELL}` : SHELL_PROMPT,
     messages: [
       {
@@ -3421,7 +3423,7 @@ export const summarize = (
   );
   const errorNote = `- Errored: ${errors.map(([id, failed]) => `${id} ×${failed.length}`).join(", ")}. These samples did not finish, even after retries, so pass rates leave them out; tokens they spent are counted.`;
   const nativeNote =
-    "- native-subagent cases are approximate: the harness gives subagents their own system prompt, which this runner does not rebuild. T3's append is left out and its SubagentStart hook context added after the task.";
+    "- native-subagent cases are approximate: the harness gives subagents their own system prompt, which this runner does not rebuild. Bates Code's append is left out and its SubagentStart hook context added after the task.";
   const identityNote = `- The captured Claude Code identity line is replaced with "${NEUTRAL_IDENTITY}"`;
   const finished = rows.filter((row) => row.error === undefined).length;
   return [
@@ -3507,14 +3509,14 @@ const main = Effect.gen(function* () {
       "max-steps": string,
       effort: string,
       "shell-model": { ...string, default: "claude-haiku-5-5" },
-      // T3's text must work for every user, so the captured CLAUDE.md is dropped by default.
+      // Bates Code's text must work for every user, so the captured CLAUDE.md is dropped by default.
       "user-instructions": { ...string, default: "drop" },
-      // `raw` runs without T3's PR, CI and issue tools, to compare against the CLIs.
+      // `raw` runs without Bates Code's PR, CI and issue tools, to compare against the CLIs.
       arm: { ...string, default: "tools" },
       "dry-run": { type: "boolean", default: false },
       "stop-on-regression": { type: "boolean", default: false },
       "regression-budget": string,
-      // Prints the size of T3's text and tool schemas, then exits. Needs no template or key.
+      // Prints the size of Bates Code's text and tool schemas, then exits. Needs no template or key.
       context: { type: "boolean", default: false },
     },
   });

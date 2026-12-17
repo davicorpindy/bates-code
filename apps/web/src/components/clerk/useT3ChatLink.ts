@@ -32,7 +32,7 @@ function reportFailure(title: string, cause: unknown, m: M) {
   });
 }
 
-/** Starts and removes the T3 Chat link that raises the T3 Connect tunnel cap. */
+/** Starts and removes the T3 Chat link that raises the Bates Connect tunnel cap. */
 export function useT3ChatLink() {
   const m = useMessages();
   const linkState = useManagedRelayT3ChatLink();

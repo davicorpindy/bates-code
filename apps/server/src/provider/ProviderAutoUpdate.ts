@@ -27,7 +27,7 @@ export const sweep = Effect.fn("ProviderAutoUpdate.sweep")(function* (
       current.autoUpdateProviders &&
       current.enableProviderUpdateChecks &&
       !(yield* KeepAwake.hasProviderWork) &&
-      // Other T3 servers on this machine run the same CLIs and publish their work as a lease.
+      // Other Bates Code servers on this machine run the same CLIs and publish their work as a lease.
       !(yield* machineBusy)
     );
   }).pipe(

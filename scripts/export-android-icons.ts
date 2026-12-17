@@ -14,8 +14,8 @@ import sharp from "sharp";
 type IconVariant = "dev" | "nightly" | "prod";
 
 const ADAPTIVE_CANVAS = 432;
-const TEXT = { x: 15.53, y: 37, width: 94.5, height: 57 };
-const WORDMARK_FRACTION = 0.48;
+const TEXT = { x: 28, y: 24, width: 72, height: 80 };
+const WORDMARK_FRACTION = 0.4;
 const COMPOSER_CANVAS_PT = 1024;
 const SVG_DENSITY = 300;
 const OUTPUT_DIRECTORY = "apps/mobile/assets";
@@ -75,11 +75,15 @@ const readLayerSource = Effect.fn("androidIcons.readLayerSource")(function* (
 const renderForeground = Effect.fn("androidIcons.renderForeground")(function* (
   repositoryRoot: string,
   size: number,
+  monochrome = false,
 ) {
   const text = yield* readLayerSource(repositoryRoot, "prod", "text.svg");
-  const paths = text.match(/<path[^>]*\/>/g) ?? [];
+  const rawPaths = text.match(/<path[^>]*\/>/g) ?? [];
+  const paths = monochrome
+    ? rawPaths.map((entry) => entry.replace(/fill="[^"]*"/g, 'fill="#FFFFFF"'))
+    : rawPaths;
   return yield* rasterize(
-    "foreground",
+    monochrome ? "monochrome-mark" : "foreground",
     canvasSvg(size, `<g transform="${wordmarkTransform(size)}">${paths.join("")}</g>`),
     size,
   );
@@ -153,9 +157,10 @@ const exportAndroidIcons = Effect.gen(function* () {
   const path = yield* Path.Path;
   const repositoryRoot = path.resolve(import.meta.dirname, "..");
   const wordmark = yield* renderForeground(repositoryRoot, ADAPTIVE_CANVAS);
+  const monochromeMark = yield* renderForeground(repositoryRoot, ADAPTIVE_CANVAS, true);
   const outputs = [
     ["android-icon-foreground.png", wordmark],
-    ["android-icon-mark.png", wordmark],
+    ["android-icon-mark.png", monochromeMark],
     [
       "android-icon-background-dev.png",
       yield* renderDevelopmentBackground(repositoryRoot, ADAPTIVE_CANVAS),

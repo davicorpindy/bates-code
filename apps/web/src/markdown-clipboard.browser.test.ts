@@ -41,10 +41,10 @@ describe("restoring pasted Markdown links", () => {
     {
       case: "bare web addresses that URL normalization rewrites",
       plain:
-        "See https://t3.codes, https://de.wikipedia.org/wiki/Straße, https://T3.CODES/docs, https://t3.codes:443/docs, http://t3.codes:80/docs, https://t3.codes?q=1, and https://t3.codes#top.",
-      html: '<p>See <a href="https://t3.codes/">https://t3.codes</a>, <a href="https://de.wikipedia.org/wiki/Stra%C3%9Fe">https://de.wikipedia.org/wiki/Straße</a>, <a href="https://t3.codes/docs">https://T3.CODES/docs</a>, <a href="https://t3.codes/docs">https://t3.codes:443/docs</a>, <a href="http://t3.codes/docs">http://t3.codes:80/docs</a>, <a href="https://t3.codes/?q=1">https://t3.codes?q=1</a>, and <a href="https://t3.codes/#top">https://t3.codes#top</a>.</p>',
+        "See https://batescode.dev, https://de.wikipedia.org/wiki/Straße, https://BATESCODE.DEV/docs, https://batescode.dev:443/docs, http://batescode.dev:80/docs, https://batescode.dev?q=1, and https://batescode.dev#top.",
+      html: '<p>See <a href="https://batescode.dev/">https://batescode.dev</a>, <a href="https://de.wikipedia.org/wiki/Stra%C3%9Fe">https://de.wikipedia.org/wiki/Straße</a>, <a href="https://batescode.dev/docs">https://BATESCODE.DEV/docs</a>, <a href="https://batescode.dev/docs">https://batescode.dev:443/docs</a>, <a href="http://batescode.dev/docs">http://batescode.dev:80/docs</a>, <a href="https://batescode.dev/?q=1">https://batescode.dev?q=1</a>, and <a href="https://batescode.dev/#top">https://batescode.dev#top</a>.</p>',
       expected:
-        "See https://t3.codes, https://de.wikipedia.org/wiki/Straße, https://T3.CODES/docs, https://t3.codes:443/docs, http://t3.codes:80/docs, https://t3.codes?q=1, and https://t3.codes#top.",
+        "See https://batescode.dev, https://de.wikipedia.org/wiki/Straße, https://BATESCODE.DEV/docs, https://batescode.dev:443/docs, http://batescode.dev:80/docs, https://batescode.dev?q=1, and https://batescode.dev#top.",
     },
     {
       case: "links inside a numbered list whose plain text writes the numbers",

@@ -12,9 +12,24 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import { Command, Flag } from "effect/cli";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import sharp from "sharp";
 
 import { BRAND_ASSET_PATHS, DEVELOPMENT_PUBLIC_ICON_OVERRIDES } from "./lib/brand-assets.ts";
 import { encodePngIco, readPngDimensions, WINDOWS_ICON_SIZES } from "./lib/icon-export.ts";
+
+const COMPOSER_CANVAS_PT = 1024;
+const MACOS_CANVAS_SIZE = 1024;
+const MACOS_BODY_SIZE = 824;
+const MACOS_INSET = 100;
+const SHARP_SVG_DENSITY = 300;
+const NIGHTLY_CLOUDS = [
+  { file: "cloud-lower-left.svg", scale: 25, translation: [-309.6375, 268.66077693836917] },
+  {
+    file: "cloud-upper-right.svg",
+    scale: 15,
+    translation: [387.9605131881942, -134.30064713259117],
+  },
+] as const;
 
 const DESIGN_GENERATION = 26;
 const ICON_COMPOSER_EXECUTABLE_PARTS = [
@@ -427,7 +442,7 @@ const resolveIconComposerTool = Effect.fn("iconExport.resolveIconComposerTool")(
         version: tool.value.version,
       });
     }
-    return tool.value;
+    return Option.some(tool.value);
   }
 
   const selectedDeveloperDirectory = yield* readSelectedDeveloperDirectory();
@@ -467,12 +482,7 @@ const resolveIconComposerTool = Effect.fn("iconExport.resolveIconComposerTool")(
       right.bundleVersion.localeCompare(left.bundleVersion, undefined, { numeric: true }),
     );
   const newestTool = compatibleTools[0];
-  if (newestTool) return newestTool;
-
-  return yield* new IconExportToolResolutionError({
-    reason: "not-found",
-    designGeneration: DESIGN_GENERATION,
-  });
+  return newestTool ? Option.some(newestTool) : Option.none<IconComposerTool>();
 });
 
 const renderIcon = Effect.fn("iconExport.renderIcon")(function* (
@@ -609,6 +619,260 @@ const renderVariant = Effect.fn("iconExport.renderVariant")(function* (
   ]);
 });
 
+const fullBleedSvg = (svg: string): string =>
+  svg.replace(/<rect width="128" height="128" rx="10"\/>/, '<rect width="128" height="128"/>');
+
+const rasterizeSvg = (
+  sourcePath: string,
+  svg: string,
+  width: number,
+  height = width,
+): Effect.Effect<Buffer, IconExportRenditionError> =>
+  Effect.tryPromise({
+    try: () =>
+      sharp(Buffer.from(svg), { density: SHARP_SVG_DENSITY })
+        .resize(width, height)
+        .png()
+        .toBuffer(),
+    catch: (cause) =>
+      new IconExportRenditionError({
+        sourcePath,
+        outputPath: sourcePath,
+        expectedSize: width,
+        cause,
+      }),
+  });
+
+const readAssetLayer = Effect.fn("iconExport.readAssetLayer")(function* (
+  sourceRoot: string,
+  fileName: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const assetPath = path.join(sourceRoot, "Assets", fileName);
+  return yield* fs.readFileString(assetPath).pipe(
+    Effect.mapError(
+      (cause) =>
+        new IconExportFileSystemError({
+          operation: "read-file",
+          path: assetPath,
+          cause,
+        }),
+    ),
+  );
+});
+
+const buildSquirclePath = (x: number, y: number, size: number): string => {
+  const p = (nx: number, ny: number) =>
+    `${(x + nx * size).toFixed(2)} ${(y + ny * size).toFixed(2)}`;
+  return [
+    `M ${p(0.5, 0)}`,
+    `H ${p(0.71, 0).split(" ")[0]}`,
+    `C ${p(0.855, 0)} ${p(0.915, 0)} ${p(0.9575, 0.0425)}`,
+    `C ${p(1, 0.085)} ${p(1, 0.145)} ${p(1, 0.29)}`,
+    `V ${p(1, 0.71).split(" ")[1]}`,
+    `C ${p(1, 0.855)} ${p(1, 0.915)} ${p(0.9575, 0.9575)}`,
+    `C ${p(0.915, 1)} ${p(0.855, 1)} ${p(0.71, 1)}`,
+    `H ${p(0.29, 1).split(" ")[0]}`,
+    `C ${p(0.145, 1)} ${p(0.085, 1)} ${p(0.0425, 0.9575)}`,
+    `C ${p(0, 0.915)} ${p(0, 0.855)} ${p(0, 0.71)}`,
+    `V ${p(0, 0.29).split(" ")[1]}`,
+    `C ${p(0, 0.145)} ${p(0, 0.085)} ${p(0.0425, 0.0425)}`,
+    `C ${p(0.085, 0)} ${p(0.145, 0)} ${p(0.29, 0)}`,
+    "Z",
+  ].join(" ");
+};
+
+const buildSquircleMaskSvg = (size: number): Buffer =>
+  Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><path d="${buildSquirclePath(0, 0, size)}" fill="#ffffff"/></svg>`,
+  );
+
+const renderVariantSizeWithSharp = Effect.fn("iconExport.renderVariantSizeWithSharp")(function* (
+  sourceRoot: string,
+  variant: IconVariant,
+  size: number,
+) {
+  const backgroundSvg = fullBleedSvg(yield* readAssetLayer(sourceRoot, "background.svg"));
+  const base = yield* rasterizeSvg(variant.source, backgroundSvg, size);
+  const overlays: Array<{ input: Buffer; left?: number; top?: number }> = [];
+
+  if (variant.label === "development") {
+    const annotationsSvg = yield* readAssetLayer(sourceRoot, "annotations.svg");
+    overlays.push({ input: yield* rasterizeSvg(variant.source, annotationsSvg, size) });
+  } else if (variant.label === "preview") {
+    const k = size / COMPOSER_CANVAS_PT;
+    for (const cloud of NIGHTLY_CLOUDS) {
+      const width = Math.max(1, Math.round(64 * cloud.scale * k));
+      const height = Math.max(1, Math.round(32 * cloud.scale * k));
+      const left = Math.round((COMPOSER_CANVAS_PT / 2 + cloud.translation[0]) * k - width / 2);
+      const top = Math.round((COMPOSER_CANVAS_PT / 2 + cloud.translation[1]) * k - height / 2);
+      const cloudSource = yield* readAssetLayer(sourceRoot, cloud.file);
+      const cloudPng = yield* rasterizeSvg(variant.source, cloudSource, width, height);
+      const x0 = Math.max(0, left);
+      const y0 = Math.max(0, top);
+      const x1 = Math.min(size, left + width);
+      const y1 = Math.min(size, top + height);
+      if (x1 > x0 && y1 > y0) {
+        const clipped = yield* Effect.tryPromise({
+          try: () =>
+            sharp(cloudPng)
+              .extract({ left: x0 - left, top: y0 - top, width: x1 - x0, height: y1 - y0 })
+              .png()
+              .toBuffer(),
+          catch: (cause) =>
+            new IconExportRenditionError({
+              sourcePath: variant.source,
+              outputPath: variant.source,
+              expectedSize: size,
+              cause,
+            }),
+        });
+        overlays.push({ input: clipped, left: x0, top: y0 });
+      }
+    }
+  }
+
+  const markSvg = yield* readAssetLayer(sourceRoot, "text.svg");
+  const markSize = size <= 32 ? size : Math.round(size * 1.0625);
+  const markInset = Math.floor((markSize - size) / 2);
+  const markFull = yield* rasterizeSvg(variant.source, markSvg, markSize);
+  const markCropped =
+    markSize === size
+      ? markFull
+      : yield* Effect.tryPromise({
+          try: () =>
+            sharp(markFull)
+              .extract({ left: markInset, top: markInset, width: size, height: size })
+              .png()
+              .toBuffer(),
+          catch: (cause) =>
+            new IconExportRenditionError({
+              sourcePath: variant.source,
+              outputPath: variant.source,
+              expectedSize: size,
+              cause,
+            }),
+        });
+  overlays.push({ input: markCropped });
+
+  const composed = yield* Effect.tryPromise({
+    try: () => sharp(base).composite(overlays).png().toBuffer(),
+    catch: (cause) =>
+      new IconExportRenditionError({
+        sourcePath: variant.source,
+        outputPath: variant.source,
+        expectedSize: size,
+        cause,
+      }),
+  });
+
+  const mask = yield* rasterizeSvg(variant.source, buildSquircleMaskSvg(size).toString(), size);
+  return yield* Effect.tryPromise({
+    try: () =>
+      sharp(composed)
+        .composite([{ input: mask, blend: "dest-in" }])
+        .png()
+        .toBuffer(),
+    catch: (cause) =>
+      new IconExportRenditionError({
+        sourcePath: variant.source,
+        outputPath: variant.source,
+        expectedSize: size,
+        cause,
+      }),
+  });
+});
+
+const renderMacosPreTahoeWithSharp = Effect.fn("iconExport.renderMacosPreTahoeWithSharp")(
+  function* (sourceRoot: string, variant: IconVariant) {
+    const body = yield* renderVariantSizeWithSharp(sourceRoot, variant, MACOS_BODY_SIZE);
+    const shadowSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${MACOS_CANVAS_SIZE}" height="${MACOS_CANVAS_SIZE}" viewBox="0 0 ${MACOS_CANVAS_SIZE} ${MACOS_CANVAS_SIZE}"><defs><filter id="macShadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000000" flood-opacity="0.45"/></filter></defs><path d="${buildSquirclePath(MACOS_INSET, MACOS_INSET, MACOS_BODY_SIZE)}" fill="#000000" filter="url(#macShadow)"/></svg>`;
+    const shadowLayer = yield* rasterizeSvg(variant.source, shadowSvg, MACOS_CANVAS_SIZE);
+
+    return yield* Effect.tryPromise({
+      try: () =>
+        sharp({
+          create: {
+            width: MACOS_CANVAS_SIZE,
+            height: MACOS_CANVAS_SIZE,
+            channels: 4,
+            background: { r: 0, g: 0, b: 0, alpha: 0 },
+          },
+        })
+          .composite([
+            { input: shadowLayer, left: 0, top: 0 },
+            { input: body, left: MACOS_INSET, top: MACOS_INSET },
+          ])
+          .png()
+          .toBuffer(),
+      catch: (cause) =>
+        new IconExportRenditionError({
+          sourcePath: variant.source,
+          outputPath: variant.outputs.macos,
+          expectedSize: MACOS_CANVAS_SIZE,
+          cause,
+        }),
+    });
+  },
+);
+
+const renderVariantWithSharp = Effect.fn("iconExport.renderVariantWithSharp")(function* (
+  repositoryRoot: string,
+  variant: IconVariant,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const sourcePath = path.join(repositoryRoot, variant.source);
+  const sourceExists = yield* fs.exists(sourcePath).pipe(
+    Effect.mapError(
+      (cause) =>
+        new IconExportFileSystemError({
+          operation: "check-path",
+          path: sourcePath,
+          cause,
+        }),
+    ),
+  );
+  if (!sourceExists) {
+    return yield* new IconExportSourceMissingError({ sourcePath: variant.source });
+  }
+
+  const renditionCache = new Map<number, Buffer>();
+  const render = Effect.fn("iconExport.renderVariantWithSharp.rendition")(function* (size: number) {
+    const cached = renditionCache.get(size);
+    if (cached) return cached;
+    const buffer = yield* renderVariantSizeWithSharp(sourcePath, variant, size);
+    renditionCache.set(size, buffer);
+    return buffer;
+  });
+
+  const ios = yield* render(1024);
+  const macos = yield* renderMacosPreTahoeWithSharp(sourcePath, variant);
+  const icoRenditions = yield* Effect.forEach(
+    WINDOWS_ICON_SIZES,
+    (size) => render(size).pipe(Effect.map((contents) => ({ size, contents }))),
+    { concurrency: 1 },
+  );
+  const ico = yield* Effect.try({
+    try: () => encodePngIco(icoRenditions),
+    catch: (cause) => new IconExportEncodingError({ variant: variant.label, cause }),
+  });
+
+  return new Map<string, Buffer>([
+    [variant.outputs.ios, ios],
+    [variant.outputs.macos, macos],
+    [variant.outputs.universal, ios],
+    [variant.outputs.appleTouch, yield* render(180)],
+    [variant.outputs.webIcon192, yield* render(192)],
+    [variant.outputs.webIcon512, yield* render(512)],
+    [variant.outputs.favicon16, yield* render(16)],
+    [variant.outputs.favicon32, yield* render(32)],
+    [variant.outputs.faviconIco, ico],
+    [variant.outputs.windowsIco, ico],
+  ]);
+});
+
 const writeAtomically = Effect.fn("iconExport.writeAtomically")(function* (
   repositoryRoot: string,
   relativePath: string,
@@ -703,33 +967,39 @@ export const exportBrandIcons = Effect.fn("exportBrandIcons")(function* (checkOn
   const fs = yield* FileSystem.FileSystem;
   const repositoryRoot = yield* RepositoryRoot;
   const tool = yield* resolveIconComposerTool();
-  const temporaryDirectory = yield* fs
-    .makeTempDirectoryScoped({
-      prefix: "t3-icon-export-",
-    })
-    .pipe(
-      Effect.mapError(
-        (cause) =>
-          new IconExportFileSystemError({
-            operation: "make-temp-directory",
-            path: "system temporary directory",
-            cause,
-          }),
-      ),
+  const temporaryDirectory = Option.isSome(tool)
+    ? yield* fs
+        .makeTempDirectoryScoped({
+          prefix: "bates-icon-export-",
+        })
+        .pipe(
+          Effect.mapError(
+            (cause) =>
+              new IconExportFileSystemError({
+                operation: "make-temp-directory",
+                path: "system temporary directory",
+                cause,
+              }),
+          ),
+        )
+    : undefined;
+  if (Option.isSome(tool)) {
+    yield* Console.log(
+      `Exporting icons with Icon Composer ${tool.value.version}, design generation ${DESIGN_GENERATION}.`,
     );
-  yield* Console.log(
-    `Exporting icons with Icon Composer ${tool.version}, design generation ${DESIGN_GENERATION}.`,
-  );
+  } else {
+    yield* Console.log(
+      "Exporting icons with sharp SVG compositor (Icon Composer ictool not installed).",
+    );
+  }
 
   const generated = new Map<string, Buffer>();
   for (const variant of ICON_VARIANTS) {
     yield* Console.log(`Rendering ${variant.label} from ${variant.source}...`);
-    const variantAssets = yield* renderVariant(
-      tool.path,
-      repositoryRoot,
-      temporaryDirectory,
-      variant,
-    );
+    const variantAssets =
+      Option.isSome(tool) && temporaryDirectory !== undefined
+        ? yield* renderVariant(tool.value.path, repositoryRoot, temporaryDirectory, variant)
+        : yield* renderVariantWithSharp(repositoryRoot, variant);
     for (const [relativePath, contents] of variantAssets) {
       generated.set(relativePath, contents);
     }

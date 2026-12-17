@@ -92,7 +92,7 @@ export const layerWithLinkState = <E = never>(
       const hostedAppUrl = yield* agentApprovalAppUrlConfig.pipe(
         Effect.orElseSucceed(() => DEFAULT_HOSTED_APP_URL),
       );
-      // T3 Connect serves this host, so the owner can approve on the hosted app by signing in there.
+      // Bates Connect serves this host, so the owner can approve on the hosted app by signing in there.
       const hostedApprovalUrl = (issuer: string, search: string) =>
         readLinkState().pipe(
           Effect.flatMap((state) =>

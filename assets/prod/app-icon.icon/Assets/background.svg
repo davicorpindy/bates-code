@@ -1,0 +1,21 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="batesSlate" x1="16" y1="0" x2="112" y2="128" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1E2430"/>
+      <stop offset="0.55" stop-color="#12151C"/>
+      <stop offset="1" stop-color="#0A0C11"/>
+    </linearGradient>
+    <radialGradient id="batesTopGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(94 20) rotate(132) scale(86 72)">
+      <stop stop-color="#F59E0B" stop-opacity="0.14"/>
+      <stop offset="0.52" stop-color="#334155" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#0A0C11" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="frame">
+      <rect width="128" height="128" rx="10"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="128" height="128" fill="url(#batesSlate)"/>
+    <rect width="128" height="128" fill="url(#batesTopGlow)"/>
+  </g>
+</svg>

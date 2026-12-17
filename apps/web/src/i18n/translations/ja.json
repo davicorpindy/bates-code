@@ -23,11 +23,10 @@
   "ece7c59acc26a52f": "差分を解決しています",
   "72ff7998c0bc5796": "ファイルをチェックアウトしています",
   "f999afca00c8768e": "停滞中",
-  "1c0b60942485e277": ["T3 Code の更新は ", ["organization"], " が管理しています。"],
-  "3790963245580be2": [
-    "T3 Code の更新は ",
+  "39f12093d6144f2d": [["organization"], " manages Bates Code updates."],
+  "375590bc7316d8c9": [
     ["organization"],
-    " が管理しています。インストールできるのは安定版のみです。"
+    " manages Bates Code updates. Only stable releases can be installed."
   ],
   "78f24f0bffc911e5": [["organization"], " により、スレッドは「要承認」に制限されています。"],
   "3d01047596ba4f86": [
@@ -44,7 +43,7 @@
     ["organization"],
     " のポリシーでは、他のデバイスからの接続は許可されていません。"
   ],
-  "9f63780fba436eaf": [["organization"], " のポリシーでは、T3 Connect は許可されていません。"],
+  "2f668707fe2f3698": [["organization"], "'s policy does not allow Bates Connect."],
   "ce3cd163937e0408": [["organization"], " のポリシーでは、Webhook タスクは許可されていません。"],
   "dd55ffa14363ed2b": [
     ["organization"],
@@ -58,12 +57,12 @@
     ["organization"],
     " のポリシーでは、プロジェクトのワークツリーレイアウトコマンドは許可されていません。"
   ],
-  "b13dfb8a465528df": [
-    "エージェントが ",
+  "7a95f0e8c48fcf55": [
+    "Prepare context while the agent works with ",
     ["providers"],
-    " で作業中にコンテキストを準備します。",
+    ". For ",
     ["openCode"],
-    " では、次に T3 Code がサーバーを起動したときに変更が反映されます。Codex のテストでは待ち時間が 7～8 秒から 約 20 ミリ秒に短縮されました。Codex にはリモート圧縮 v2 が必要で、変更は次のターンで反映されます。"
+    ", changes apply the next time Bates Code starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn."
   ],
   "5d32a2f2dc3fa825": "デフォルトを使用",
   "9166fb07e13f1ba7": "戻ってきたとき",
@@ -72,7 +71,7 @@
   "173fdc5b4643db9d": "このマシンにはインストールされていません。",
   "844111bf06abda7b": "Cookie を読み取るにはキーチェーンへのアクセスが必要です。",
   "5200d1e06ba2b6af": "キーチェーンに暗号化キーがありません。そのブラウザーに一度サインインしてから、再試行してください。",
-  "5ca851d41763ed6e": "システム設定 → プライバシーとセキュリティで T3 Code にフルディスクアクセスを許可してから、再試行してください。",
+  "7a9bd8f5fddbf1af": "Give Bates Code Full Disk Access in System Settings → Privacy & Security, then retry.",
   "0014fd338f658c7e": "Cookie データベースを読み取れるように、先にブラウザーを終了してください。",
   "a9c9b92f663fa340": "このプラットフォームでは、このブラウザーからインポートできません。",
   "d8429a8868b599d8": "システムのキーリングにアクセスできませんでした。デスクトップのキーリングが実行中でロック解除されていることを確認してから、再試行してください。",
@@ -222,11 +221,11 @@
   "883d489d2c10e9c0": [["machine"], " への移動を承認"],
   "9438f05ee269d191": "拒否しました",
   "d507ee6caf81d7fd": "終了",
-  "127f416f5b8ac336": "macOS では、ローカルエージェントとそのツールのメモリ使用量が T3 Code の合計に含まれることがあります。",
-  "0720c6a62e83b5b4": [
-    "ローカルエージェントとそのツールは約 ",
+  "549dba5bccd53f65": "macOS can include local agents and their tools in Bates Code’s memory total.",
+  "97c012008f34af7b": [
+    "Local agents and their tools use about ",
     ["usage"],
-    " を使用しています。macOS では、この使用量が T3 Code の合計に含まれることがあります。"
+    ". macOS can include this in Bates Code’s memory total."
   ],
   "cd1f04ec5213bc69": [["reason"], " としてクローズしました"],
   "37e7b53aa3d58048": "クローズしました",
@@ -2401,9 +2400,9 @@
   "01072a167f10eb08": "圧縮しています…",
   "cd7b04b6cf312a8e": "キャッシュの期限切れ前に自動圧縮しました",
   "29996e99c60908c9": "送信前にコンテキストを圧縮しました",
-  "b4dc01021faf4127": "公開 URL を使うには、この環境を T3 Connect にリンクしてください。",
-  "c197c95f5ed66584": "このアドレスを呼び出せるのはこのコンピューターだけです。公開 URL を使うには T3 Connect をリンクしてください。",
-  "656bc2938fa43ab7": "この環境のアドレスに到達できる場所ならどこでも動作します (Tailscale や独自のプロキシ経由など)。公開 URL を使うには T3 Connect をリンクしてください。",
+  "74d68f9a3b8f36e0": "Link this environment to Bates Connect for a public URL.",
+  "099cf56b81dccf04": "Only this computer can call this address. Link Bates Connect for a public URL.",
+  "c55f087d486591c1": "Works wherever this environment's address is reachable, for example over Tailscale or your own proxy. Link Bates Connect for a public URL.",
   "50bf2c8a1914d74d": "このサーバーにはもう登録されていません",
   "ff740b9a85183f7a": "他のワークフローの一部として実行",
   "3a22d6e521b377c5": "手動で開始",
@@ -2440,7 +2439,7 @@
   ],
   "f2364cf2e915fb11": "WebSocket の認可証明を作成できませんでした。",
   "fa218ed09d743bea": "クラウドのサインインが変更されました。環境を認可するには、もう一度サインインしてください。",
-  "b333695edbedd54d": "T3 Connect のサインインが読み込まれるのを待っています。",
+  "8c44f2f2542868f8": "Waiting for the Bates Connect sign-in to load.",
   "84d2e00915e85ac4": "環境の認可証明を作成できませんでした。",
   "bb92b468263bf828": "環境の認可キーを読み込めませんでした。",
   "10a08bee0ec77b65": "環境の資格情報の更新がタイムアウトしました。",
@@ -2449,45 +2448,37 @@
     ["host"],
     " に接続するには、アプリを更新するか、互換性のあるリリースを使用してください。"
   ],
-  "c74f5d4944999841": [
-    "このクライアントには新しいサーバーが必要です。接続するには ",
+  "2dbe39b9ddb3c844": [
+    "This client requires a newer server. Update Bates Code on ",
     ["host"],
-    " の T3 Code を更新してください。"
+    " to connect."
   ],
   "061db4286660c980": "このデバイスはオフラインです",
-  "7ada273df5553bca": "このデバイスは T3 Connect のサインイン情報を読み込み中です",
+  "e4902c5303c483ae": "This device is still loading its Bates Connect sign-in",
   "bc1e9f13486ec3a5": [["host"], " はこのデバイスの承認を待っています"],
-  "48914c27b7c236c1": [["host"], " の T3 Code は古いバージョンです"],
+  "61c95ef3a8720fd7": [["host"], " runs an older Bates Code"],
   "1264a8595d7f54c0": "このデバイスの時計がずれています",
-  "7f1fbbeca06af652": [["host"], " はあなたの T3 Connect アカウントにリンクされていません"],
-  "a74cb03733de05dd": "T3 Connect がエラーを返しました",
   "9cb566bb725d2984": [["host"], " のトンネルはまだ設定中です"],
-  "57dea97fc7fb406f": [["host"], " で T3 Connect が有効になっていません"],
+  "03c949b17ea57e02": ["Bates Connect is not turned on for ", ["host"]],
   "ec84381209552a7a": [["host"], " のトンネルはオフラインです"],
-  "ff7dd3aab2eb7853": [
-    "トンネルは動作していますが、",
-    ["host"],
-    " の T3 Code が応答しませんでした"
-  ],
-  "d5e292bd317ce0f5": [["host"], " の T3 Code から予期しない応答がありました"],
+  "4ff18abd703da6a2": ["Tunnel works, but Bates Code on ", ["host"], " did not answer"],
+  "0078749988524e2f": ["Bates Code on ", ["host"], " sent an unexpected answer"],
   "1eaee247ae41504e": [["host"], " のトンネルアドレスを解決できませんでした"],
   "e10f24b8aaffb6cc": [["host"], " のトンネルへの安全な接続に失敗しました"],
   "89afd6fd3f7e1da0": [["host"], " のトンネルが接続を拒否しました"],
   "b55a208cde6310e5": [["host"], " が時間内に応答しませんでした"],
   "0e7c41f9168ff3d4": "このデバイスは接続を準備できませんでした",
-  "232d79ff914c910d": "T3 Connect がこのデバイスのサインインを受け付けませんでした",
-  "c987a6d0235cc6c4": "このデバイスから T3 Connect に接続できません",
+  "07fbe214ec6da403": "Bates Connect did not accept this device's sign-in",
+  "cf5f0fa209349010": "This device can't reach Bates Connect",
   "8f820ec6dbabefd2": ["このデバイスから ", ["host"], " のトンネルに接続できません"],
-  "5ec39810fe974f5c": ["T3 Connect が ", ["host"], " のトンネルに接続できませんでした"],
-  "51ae508ed80acee6": [["host"], " の T3 Code がこのデバイスを受け付けませんでした"],
-  "0bdc021cb93821d7": [["host"], " の T3 Code が応答しませんでした"],
+  "4a9e40a75ea62fec": ["Bates Connect could not reach ", ["host"], "'s tunnel"],
   "bb54c41bcdcd711b": [
     ["host"],
     " で [設定] > [共有とアクセス] を確認するか、`t3 connect status` を実行してください。"
   ],
-  "b3fb340aca1c3cf1": "このデバイスをインターネットに接続してください。T3 Code は自動的に再接続します。",
-  "6c121f1343c70355": "しばらくお待ちください。T3 Code は自動的に再試行します。",
-  "50aa3d832d08ed63": "待機が続く場合は、このデバイスで T3 Code を再読み込みまたは再起動してください。",
+  "3a5f98e6ba97cf7b": "Connect this device to the internet. Bates Code reconnects on its own.",
+  "edc157e99509839c": "Wait a moment. Bates Code retries on its own.",
+  "d7cc0123d47cb1e0": "If it keeps waiting, reload or restart Bates Code on this device.",
   "d8acbd125d2486c5": [
     ["host"],
     " に接続済みのデバイスで [設定] > [共有とアクセス] を開き、",
@@ -2505,41 +2496,41 @@
     ["code"],
     "` を実行してください。"
   ],
-  "2cdb53a074eaf3e2": [["host"], " の T3 Code を更新してください。"],
+  "f08c0bb265fd7570": ["Update Bates Code on ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "このデバイスと ",
     ["host"],
     " で日付と時刻の自動設定をオンにしてから、再試行してください。"
   ],
-  "959db46811a67482": "このデバイスがホストと同じ T3 Connect アカウントにサインインしているか確認してください。",
-  "08623649139481e8": [
+  "253167c7b81d15cf": [
+    "This device's session on ",
     ["host"],
-    " で [設定] > [共有とアクセス] を開き、T3 Connect をオンにしてください。"
+    " expired. Retry, or sign out of Bates Connect and sign in again."
   ],
-  "5aa542d96a0586e4": "1 分ほどお待ちください。T3 Code は自動的に再試行します。",
-  "da20a85d67fc4a71": "数分お待ちください。T3 Code は自動的に再試行します。",
   "e3f82d69d5f4af68": "失敗が続く場合は、診断情報をコピーして報告してください。",
-  "22c061bbf746d551": [
-    ["host"],
-    " がスリープしておらず、T3 Code が実行中であることを確認してください。"
-  ],
+  "57576be444a606f1": ["Make sure ", ["host"], " is awake and Bates Code is running on it."],
   "39eb7a38b5f05efa": [
     ["host"],
     " の VPN や Tailscale の出口ノードがトンネル (ポート 7844) をブロックしている可能性があります。オフにするか、トンネルを許可してください。"
   ],
-  "3819e28f9f4791d8": [["host"], " で T3 Code を開くか再起動してください。"],
+  "0e5a876718d2314b": ["Open or restart Bates Code on ", ["host"], "."],
   "9bf7e48e6694d2cf": [["host"], " がスリープしておらず、オンラインであることを確認してください。"],
-  "66be29976146fa46": "このデバイスで T3 Code を再起動してください。",
+  "e3773f281ca0b9e6": "Restart Bates Code on this device.",
   "a06bdd94d9a766d7": [
     "失敗が続く場合は、このデバイスから ",
     ["host"],
     " を削除して追加し直してください。"
   ],
-  "a300aff809415eee": "T3 Connect からサインアウトして、もう一度サインインしてください。",
+  "df1932b128db2ee2": "Sign out of Bates Connect and sign in again.",
   "e074b845dd506894": "このデバイスのインターネット接続を確認してください。",
-  "886730f4461ac81a": "このデバイスの VPN、ファイアウォール、広告ブロッカーが T3 Connect をブロックしている可能性があります。",
+  "f25fd5b772f67478": "A VPN, firewall, or ad blocker on this device can block Bates Connect.",
   "78e71c35396e1200": "このデバイスの VPN、ファイアウォール、DNS フィルターがトンネルをブロックしている可能性があります。",
   "1a91e028fcc66d25": "別のネットワークを試すか、Tailscale アドレスなどの直接ルートを追加してください。",
+  "9223bf20d70dab68": [
+    "This device's sign-in to ",
+    ["host"],
+    " does not grant the required access. Retry, or sign out of Bates Connect and sign in again."
+  ],
   "a13e24621d73dee1": [
     "このデバイスの ",
     ["host"],
@@ -2547,11 +2538,11 @@
     ["host"],
     " の新しいペアリングリンクでもう一度ペアリングしてください。"
   ],
-  "af6e26f55b8534f4": [["host"], " で T3 Code が実行中であることを確認してください。"],
+  "92cb7ef0c05f7e64": ["Make sure Bates Code is running on ", ["host"], "."],
   "908211dc25baaa25": "再試行してください。失敗が続く場合は、診断情報をコピーしてください。",
   "d794ec1b0592d85a": "このデバイス",
   "febd60fc49e52e52": [["host"], " のトンネル"],
-  "77cf0dd437e97fc8": [["host"], " の T3 Code"],
+  "9add7c3581cab7c6": ["Bates Code on ", ["host"]],
   "19525502f7f9d83d": "原因",
   "142615b813f083e3": "HTTP ステータス",
   "5097e97ca9105f0b": "試行回数",
@@ -2565,12 +2556,12 @@
   "1a0b465bc6ae14a6": [["host"], " は保存されたどのルートでも応答しませんでした。"],
   "f5ab5f07f6647836": ["接続プロファイル ", ["connectionId"], " は利用できません。"],
   "1b71a62f4551088c": ["接続の資格情報 ", ["connectionId"], " は利用できません。"],
-  "14c3786a3f156c23": [
-    "このアドレスでは別の T3 Code が動作しています（",
-    ["expected"],
-    " ではなく ",
+  "4844f0ae9b7883b8": [
+    "This address now runs a different Bates Code install (",
     ["actual"],
-    "）。この接続を削除して、もう一度追加してください。"
+    ", not ",
+    ["expected"],
+    "). Remove this connection and add it again."
   ],
   "6a7eefcdebd51956": "環境の資格情報が無効です。",
   "0a923bdf389555ac": "環境の資格情報に必要なアクセス権がありません。",
@@ -2580,18 +2571,19 @@
   "c168c9fffdde7ad8": "環境が接続を認可できませんでした。",
   "306dc7a7b3d1ea18": [["host"], " が ", ["seconds"], " 秒間フリーズしました"],
   "3fefb8cc98706b0e": ["CPU が過負荷です (", ["cpuCount"], " コアで負荷 ", ["load"], ")。"],
-  "c8b5aa11f271a13f": [["host"], " の T3 Code はビジー状態で応答できませんでした。"],
+  "d8069cc87c4659b6": ["Bates Code on ", ["host"], " was too busy to answer."],
   "8abbb805af80b2a5": "ペアリングの詳細が無効です。",
   "f0d1a3ad1f6a872f": [
     "そのアドレスは別のマシンである ",
     ["host"],
     " につながります。代わりに独立した環境として追加してください。"
   ],
+  "30f69f8e1fc09959": "Only an address Bates Connect found can be paired directly.",
   "9e0bfb0117e752dd": "環境の URL が無効です。",
   "78b74c9039fcde9a": "編集できるのは保存済みのベアラー環境のみです。",
   "3aebd53b885b54da": "保存済みのベアラー資格情報は利用できません。",
-  "b621c5f18bf15dbe": [["host"], " の T3 Code は自動で更新できないため、手動で更新してください。"],
-  "eb5348123c451d7e": [["host"], " は互換性のある T3 Code のバージョンで復帰しませんでした。"],
+  "4461080f0fe17ed8": ["Update Bates Code on ", ["host"], " manually; it cannot update itself."],
+  "e2efd8ce047c3a1e": [["host"], " did not come back on a compatible Bates Code version."],
   "967e098b5f1cd486": "利用可能",
   "7ca97056e5a14fad": "オフライン",
   "e5178e2feb17b236": "接続しています...",
@@ -2661,7 +2653,7 @@
   "4f334daae8d6f5fd": "このブラウザーはデバイスの WebRTC ストリームを受信できません。",
   "f1b60a28c714227b": "このブラウザーは Android のストリームをデコードできません (WebCodecs が利用できません)。",
   "65dacd78e64ee408": "このブラウザーはこのデバイスのストリームをデコードできません (WebCodecs が利用できません)。",
-  "d3136d981487784d": "DNS またはファイアウォールが T3 Connect をブロックしている可能性があります。別の Wi-Fi やモバイルデータなど、別のネットワークをお試しください。",
+  "6f77f17a1986e339": "Your DNS or firewall may be blocking Bates Connect. Try another network, such as a different Wi-Fi or mobile data.",
   "6fe2a1d2cdd2b639": "過負荷、スリープ中、またはネットワークから切断されている可能性があります。",
   "94bf1f38fc8b649e": [["host"], " は 60 秒以内にメッセージを確認しませんでした。"],
   "43f8b64a91308514": "Git URL",
@@ -2698,9 +2690,9 @@
   "c0f95819f7b40c4a": "リレーが認証済みリクエストを拒否しました。",
   "d97bd3895f42af39": "リレーが期限切れの環境リンク証明を拒否しました。",
   "ef1c3cc4ca798ef0": ["リレーが環境リンク証明を拒否しました (", ["reason"], ")。"],
-  "f1d9007e232392b0": "リレーにこの環境の有効なリンクがありません。T3 Connect から登録解除された場合は、そのマシンで再度リンクしてください。",
-  "8589743dd6d95593": "この環境の T3 Connect トンネルはまだ設定中です。",
-  "7ce2293d65777d54": "この環境はエージェントのアクティビティを公開するためだけにリンクされているため、接続を受け付けられません。そのコンピューターで [設定] > [共有とアクセス] を開き、T3 Connect をオンにしてください。",
+  "52c5cde0ee9d639e": "Relay has no active link for this environment. If it was deregistered from Bates Connect, link it again on that machine.",
+  "07b58c9ddb46da79": "The environment's Bates Connect tunnel is still being set up.",
+  "ebd7ca3fbb7c0e4e": "This environment is linked only to publish agent activity, so it cannot accept connections. On that computer, open Settings > Sharing & access and turn Bates Connect on.",
   "0185144978496216": ["リレーが環境への接続リクエストを拒否しました (", ["reason"], ")。"],
   "7862e9408c2e2094": "リレーが環境への接続リクエストを拒否しました。",
   "a7ae4d73f8f95762": ["リレーが環境のエンドポイントに到達できませんでした (", ["reason"], ")。"],
@@ -2718,14 +2710,14 @@
     ["reason"],
     ")。"
   ],
-  "9d908d3bc33e3492": [
-    "リレーがリンクを拒否しました: このアカウントのマネージドトンネルはすでに上限の ",
+  "b3b5d156143899c4": [
+    "Relay refused the link: this account already has its maximum of ",
     ["maxTunnels"],
-    " 個に達しています。環境のリンクを解除するか、Web 版またはデスクトップ版の T3 Connect アカウント設定で有料の T3 Chat アカウントをリンクしてください。Pro ではデフォルトの上限が ",
+    " managed tunnels. Unlink an environment, or link a paid T3 Chat account in your Bates Connect account settings on web or desktop. Pro raises the default limit to ",
     ["pro"],
-    " 個、Premier では ",
+    " and Premier to ",
     ["premier"],
-    " 個に増えます。"
+    "."
   ],
   "393dd3ea657c1ffd": [
     "リレーがリンクを拒否しました: このアカウントのマネージドトンネルはすでに上限の ",
@@ -2741,7 +2733,7 @@
   "95690dfe04bff138": ["リレーで内部エラーが発生しました (", ["reason"], ")。"],
   "451052f59781a678": "リレーがリクエストを完了する前にタイムアウトしました (HTTP 504)。数分後にもう一度お試しください。失敗が続く場合は、報告時にトレース ID をコピーしてください。",
   "cd1b7f7fe4209f60": ["リレーが予期しない HTTP ", ["status"], " を返しました。"],
-  "9aaa21da01497d8d": "しばらくオフラインだったため、T3 Connect トンネルが削除されました。再接続するには、そのコンピューターで T3 Code を起動し、最新バージョンに更新してください。",
+  "ba2aa85d3b0be270": "Offline for a while, so its Bates Connect tunnel was removed. Start Bates Code on that computer and update it to the latest version to reconnect.",
   "2047a3b7ca77f365": "リレーの DPoP 証明キーを読み込めませんでした。",
   "9516251633488486": "リレーの DPoP アクセストークンの交換がタイムアウトしました。",
   "1860144bdea16f13": "リレーの環境一覧の取得がタイムアウトしました。",
@@ -2792,14 +2784,15 @@
   "732a89aba392f0e2": "リレーが予期しない DPoP アクセストークンのスコープを付与しました。",
   "5f452876d6f22e93": "リレートークンの DPoP 証明を作成できませんでした。",
   "5ccb5d6ac62fb4c4": "リレーリクエストの DPoP 証明を作成できませんでした。",
-  "6901989f53524711": "T3 Connect のセッショントークンを取得できませんでした。",
-  "33a1468c910c1c59": "T3 Connect のセッショントークンの取得がタイムアウトしました。",
-  "8d8c6560ae7c6983": "T3 Connect のセッショントークンは利用できません。",
-  "5dcd1920bf4390e5": "環境の登録を解除する前に T3 Connect にサインインしてください。",
-  "90eecee7de5a621f": "T3 Chat をリンクする前に T3 Connect にサインインしてください。",
-  "165d0f587b040a74": "T3 Chat のリンクを解除する前に T3 Connect にサインインしてください。",
-  "4ab74e5b04bcbbdb": "リレーのデータを読み込む前に T3 Connect にサインインしてください。",
-  "f50c2c167df8c59e": "T3 Connect のデータを読み込めませんでした。",
+  "79d8dbbecb05adb3": "Could not obtain the Bates Connect session token.",
+  "6bdf13f09e4d3444": "Timed out obtaining the Bates Connect session token.",
+  "01e9fa3535ac51b9": "The Bates Connect session token is unavailable.",
+  "7e3dc7dc5f0f7718": "Sign in to Bates Connect before deregistering an environment.",
+  "97141fb79ba4013c": "Sign in to Bates Connect before linking T3 Chat.",
+  "a91bdf1e4ffb2b6f": "Sign in to Bates Connect before unlinking T3 Chat.",
+  "846fa7e75a53625a": "Sign in to Bates Connect before adding or rejecting a machine.",
+  "3b5fc472e4b34dd9": "Sign in to Bates Connect before loading relay data.",
+  "f2061abc4d19607c": "Could not load Bates Connect data.",
   "3d04fa76db44a4c8": ["この接続には ", ["scope"], " が必要です。"],
   "849d98121b8e81c5": [["host"], " は接続されていません。"],
   "0521142bfed308ba": [
@@ -2853,7 +2846,7 @@
     ]
   ],
   "5906e2d9c2a37c35": ["「", ["name"], "」は添付ファイルの上限 ", ["size"], " を超えています。"],
-  "7a852a806bf97a90": "このアカウントでは T3 Connect 経由でその環境に到達できませんでした。",
+  "494c3e8c70d5723f": "Could not reach that environment through Bates Connect with this account.",
   "2cab5cc58b8bf952": "デバイスツールのバージョンはまだ確認されていません。",
   "faf9a54c3da0cfa0": "デバイスハブ",
   "dd60f32ec278b01d": "エージェントツール",
@@ -2879,7 +2872,7 @@
   "805d4132c9755233": "バージョンはまだ確認されていません。ホストに再接続してバージョンを確認してください。",
   "ee8f10f9673d9aa2": "更新を保留中です。必要なツールは次回使用時に自動的にインストールされます。ホストにはネットワーク接続が必要です。古いインストールはフォールバックとして使用されません。",
   "97ecf466ac79272d": "必要なツールは必要に応じて自動的にインストールされます。バージョンの確認では何もインストールや起動はしません。",
-  "6f99299bcc321604": "この環境の T3 サーバーは、自身とその SSH ホストのデバイスツールのバージョンを決定します。新しいツールのバージョンを受け取るには、そのサーバーを更新してください。ブラウザーやモバイルアプリだけを更新しても、リモートサーバーは更新されません。",
+  "3e2874c580ac1dbe": "This environment's Bates Code server chooses device tool versions for itself and its SSH hosts. Update that server to receive newer tool versions; updating only your browser or mobile app does not update a remote server.",
   "eb6ece736b73c30b": "環境リクエストを認可するための DPoP 署名者がありません。",
   "1cc3606699b32265": "環境リクエストの認可証明を作成できませんでした。",
   "80f2e896f90df81a": "環境は接続されていません。",
@@ -3142,12 +3135,11 @@
   "94e485621988ab44": ["パス: ", ["path"]],
   "ff56417bdb195448": ["環境: ", ["environment"]],
   "d4c2ae84e841347e": ["グループ化された ", ["count"], " 件のプロジェクトエントリを削除します。"],
-  "883dcb0264d65bf1": "それらのスレッドとアーカイブ済みのスレッドは T3 Code から削除されます。プロバイダーのセッションは保持されます。",
-  "f8991a490732b907": "アーカイブ済みのスレッドは T3 Code から削除されます。プロバイダーのセッションは保持されます。",
+  "f9afbe99cbee4ab7": "Those threads and any archived threads are deleted from Bates Code. Provider sessions are kept.",
+  "3a3a1c70fdb4d782": "Any archived threads are deleted from Bates Code. Provider sessions are kept.",
   "bebcd316dae945d9": "削除されるのはプロジェクトのエントリだけで、ディスク上のファイルは削除されません。",
   "35dbd4fa0d95b57e": "このグループ化されたプロジェクト内の他のエントリには影響しません。",
   "0e54bead1984a4c7": "この操作は元に戻せません。",
-  "fc2ffe5f298d89fa": "この環境のセッションは無効になりました (invalid_credential)。ページを再読み込みするか、T3 Code を終了して開き直してください。",
   "f35ed412353e4761": "環境が PR のリクエストに応答しませんでした。",
   "fbd8f6c6e68baa18": "環境が削除されました。",
   "d08ccb18ce9f350f": "環境の HTTP 接続の準備ができていません。",
@@ -3209,7 +3201,7 @@
     " への切り替えを再試行してください。"
   ],
   "bea831d808c58a30": "サーバーの更新に失敗しました：",
-  "806f44c2bf6a1aa6": "T3 Code ツール",
+  "0684c997e17456ec": "Bates Code tools",
   "4794fd5ae2302a97": ["常に許可：", ["count"], " 件"],
   "7d58eea9b7b3617b": "環境のデータを同期できませんでした。",
   "1f18ce565b54190e": [
@@ -3400,7 +3392,7 @@
   "86fd5e56fce46f08": "設定されたフック",
   "983f531acc51c3c2": "なぜこれを尋ねられているのですか？",
   "2f74dfe54d8347e3": "フルアクセスでは承認がスキップされますが、エージェント自身の設定にある確認ルールがこの操作に一致するため、確認が求められます。このプロンプトを止めるには、そのルールを削除するか対象を絞ってください。",
-  "ec72bcb7a2beb08b": "フルアクセスでは承認がスキップされますが、エージェントには設定でスキップできない独自の安全確認がいくつかあります (パスを検証できない削除など)。T3 Code ではオフにできないため、リクエスト内容を確認し、想定どおりであれば承認してください。",
+  "add3daef3816e9bd": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. Bates Code can't turn these off, so check the request and approve it if it's what you expect.",
   "1c7d050a23500052": [
     [
       "count",
@@ -4166,87 +4158,87 @@
       }
     ]
   ],
-  "f07ed192005ff2e7": [
+  "0c328a24231b30cc": [
     [
       "status",
       "select",
       {
-        "completed": "T3 スレッドを作成しました",
-        "declined": "T3 スレッドの作成は拒否されました",
-        "failed": "T3 スレッドを作成できませんでした",
-        "inProgress": "T3 スレッドを作成しています",
-        "other": "T3 スレッドを作成しています",
-        "stopped": "T3 スレッドの作成を中止しました"
+        "completed": "Created Bates threads",
+        "declined": "Declined to create Bates threads",
+        "failed": "Failed to create Bates threads",
+        "inProgress": "Creating Bates threads",
+        "other": "Creating Bates threads",
+        "stopped": "Stopped creating Bates threads"
       }
     ]
   ],
-  "8cba2374c6af2325": [
+  "7f4ca8355154caa4": [
     [
       "status",
       "select",
       {
-        "completed": "T3 スレッドを開始しました",
-        "declined": "T3 スレッドの開始は拒否されました",
-        "failed": "T3 スレッドを開始できませんでした",
-        "inProgress": "T3 スレッドを開始しています",
-        "other": "T3 スレッドを開始しています",
-        "stopped": "T3 スレッドの開始を中止しました"
+        "completed": "Started a Bates thread",
+        "declined": "Declined to start a Bates thread",
+        "failed": "Failed to start a Bates thread",
+        "inProgress": "Starting a Bates thread",
+        "other": "Starting a Bates thread",
+        "stopped": "Stopped starting a Bates thread"
       }
     ]
   ],
-  "7143e444132a8d5a": [
+  "8ffadc61b329ab5a": [
     [
       "status",
       "select",
       {
-        "completed": "T3 スレッドを一覧表示しました",
-        "declined": "T3 スレッドの一覧表示は拒否されました",
-        "failed": "T3 スレッドを一覧表示できませんでした",
-        "inProgress": "T3 スレッドを一覧表示しています",
-        "other": "T3 スレッドを一覧表示しています",
-        "stopped": "T3 スレッドの一覧表示を中止しました"
+        "completed": "Listed Bates threads",
+        "declined": "Declined to list Bates threads",
+        "failed": "Failed to list Bates threads",
+        "inProgress": "Listing Bates threads",
+        "other": "Listing Bates threads",
+        "stopped": "Stopped listing Bates threads"
       }
     ]
   ],
-  "9361a5a94ab1a281": [
+  "ddc64e410ecb0f58": [
     [
       "status",
       "select",
       {
-        "completed": "T3 スレッドを読み取りました",
-        "declined": "T3 スレッドの読み取りは拒否されました",
-        "failed": "T3 スレッドを読み取れませんでした",
-        "inProgress": "T3 スレッドを読み取っています",
-        "other": "T3 スレッドを読み取っています",
-        "stopped": "T3 スレッドの読み取りを中止しました"
+        "completed": "Read a Bates thread",
+        "declined": "Declined to read a Bates thread",
+        "failed": "Failed to read a Bates thread",
+        "inProgress": "Reading a Bates thread",
+        "other": "Reading a Bates thread",
+        "stopped": "Stopped reading a Bates thread"
       }
     ]
   ],
-  "6a0a61799496d235": [
+  "3b687af1e1596a73": [
     [
       "status",
       "select",
       {
-        "completed": "T3 スレッドに送信しました",
-        "declined": "T3 スレッドへの送信は拒否されました",
-        "failed": "T3 スレッドに送信できませんでした",
-        "inProgress": "T3 スレッドに送信しています",
-        "other": "T3 スレッドに送信しています",
-        "stopped": "T3 スレッドへの送信を中止しました"
+        "completed": "Sent to a Bates thread",
+        "declined": "Declined to send to a Bates thread",
+        "failed": "Failed to send to a Bates thread",
+        "inProgress": "Sending to a Bates thread",
+        "other": "Sending to a Bates thread",
+        "stopped": "Stopped sending to a Bates thread"
       }
     ]
   ],
-  "3632732db1ce1416": [
+  "ba0fbbf9cbf5a463": [
     [
       "status",
       "select",
       {
-        "completed": "T3 スレッドを待機しました",
-        "declined": "T3 スレッドの待機は拒否されました",
-        "failed": "T3 スレッドを待機できませんでした",
-        "inProgress": "T3 スレッドを待っています",
-        "other": "T3 スレッドを待っています",
-        "stopped": "T3 スレッドの待機を中止しました"
+        "completed": "Waited for a Bates thread",
+        "declined": "Declined to wait for a Bates thread",
+        "failed": "Failed to wait for a Bates thread",
+        "inProgress": "Waiting for a Bates thread",
+        "other": "Waiting for a Bates thread",
+        "stopped": "Stopped waiting for a Bates thread"
       }
     ]
   ],
@@ -4278,17 +4270,17 @@
       }
     ]
   ],
-  "0f51af35ebc9e0b0": [
+  "68fb80a88efcf3d1": [
     [
       "status",
       "select",
       {
-        "completed": "T3 スレッドの中断をリクエストしました",
-        "declined": "T3 スレッドの中断は拒否されました",
-        "failed": "T3 スレッドを中断できませんでした",
-        "inProgress": "T3 スレッドを中断しています",
-        "other": "T3 スレッドを中断しています",
-        "stopped": "T3 スレッドの中断を中止しました"
+        "completed": "Requested an interrupt of a Bates thread",
+        "declined": "Declined to interrupt a Bates thread",
+        "failed": "Failed to interrupt a Bates thread",
+        "inProgress": "Interrupting a Bates thread",
+        "other": "Interrupting a Bates thread",
+        "stopped": "Stopped interrupting a Bates thread"
       }
     ]
   ],
@@ -4936,17 +4928,17 @@
       }
     ]
   ],
-  "8b317df13b514c87": [
+  "cf34d7f7e27af0d8": [
     [
       "status",
       "select",
       {
-        "completed": "T3 スレッドのメタデータを更新しました",
-        "declined": "T3 スレッドのメタデータの更新は拒否されました",
-        "failed": "T3 スレッドのメタデータを更新できませんでした",
-        "inProgress": "T3 スレッドのメタデータを更新しています",
-        "other": "T3 スレッドのメタデータを更新しています",
-        "stopped": "T3 スレッドのメタデータの更新を中止しました"
+        "completed": "Updated Bates thread metadata",
+        "declined": "Declined to update Bates thread metadata",
+        "failed": "Failed to update Bates thread metadata",
+        "inProgress": "Updating Bates thread metadata",
+        "other": "Updating Bates thread metadata",
+        "stopped": "Stopped updating Bates thread metadata"
       }
     ]
   ],
@@ -5333,7 +5325,7 @@
   "dd4c9171aa1932db": "コンテキストを引き継ぎました",
   "93518930036bf744": "スレッドをフォークしました",
   "680804065f42e3a9": "スレッドを作成しました",
-  "40a7e6fe2f6fce24": "T3 チームへのフィードバック",
+  "85bc79094b5b7654": "Feedback for the Bates Code team",
   "fd895c390f33d87d": "このスレッドを移動",
   "804788512db53b4b": [["target"], " をリンク"],
   "3731506899160dae": "ツール呼び出し",
@@ -5409,9 +5401,9 @@
   "db5c97ba37b447fc": "リレーの表示",
   "ab1791be94df42b5": "マネージドリレーの接続状態を確認します。",
   "c4753af3e09f2b90": "リレーの管理",
-  "33b60e0f1fb5dd0a": "リレー設定を更新するか、T3 Connect のリンクを解除します。",
+  "9c52a8fd5644edf8": "Update relay preferences or unlink Bates Connect.",
   "131302c65dab486f": "リレーを設定（管理者）",
-  "e1b7c11173f4c01a": "T3 Connect と、信頼できるペアリング認証情報の発行元を設定または変更します。",
+  "8b98af55b74b6b1e": "Set up or replace Bates Connect, including its trusted pairing credential issuer.",
   "b71c623f6b725126": "このセッションの権限を表示するには、この環境に接続してください。",
   "e15223b5e89cdd51": "この環境はセッションを受け付けませんでした。再接続してもう一度お試しください。",
   "599f8a0035749616": "権限を確認できませんでした。自動的に再試行しています。",
@@ -5438,15 +5430,15 @@
   "b6696b946a92478c": [["name"], " (セットアップ、対応済み時)"],
   "28876a1af0f91aaf": [["name"], " (セットアップ)"],
   "88cabe9d3d76aa3c": [["name"], " (対応済み時)"],
-  "1d532ae8b2574e59": [
-    "このプロンプトは ",
+  "d647422d44d254ed": [
+    "This prompt is longer than ",
     ["maxLength"],
-    " 文字を超えているため、T3 Code は開きませんでした。"
+    " characters, so Bates Code did not open it."
   ],
-  "6c259b0d84925fb1": "このプロンプトには非表示の文字しか含まれていないため、悪意のあるものである可能性があります。T3 Code は開きませんでした。",
-  "5ce2e1997e265e92": "このリンクは T3 Code が読み取れないプルリクエストを指しています。",
+  "705e0cd03fe3821f": "This prompt had only hidden characters, so it may be malicious. Bates Code did not open it.",
+  "83ce21550d8362e6": "This link names a pull request Bates Code cannot read.",
   "7e2a2a42f64ae9aa": "このリンクにはプロンプトがありません。",
-  "a1c2c8fb58478ef7": "このリンクは T3 Code が読み取れないリポジトリを指しています。",
+  "8b608f412551cc19": "This link names a repository Bates Code cannot read.",
   "f6dd82054d2c8b75": [
     "停止すると、",
     ["environment"],
@@ -5495,15 +5487,15 @@
   "40c8e225eed10ca7": "スケジュールタスクを更新",
   "0e50139ae52e8574": "スケジュールタスクを削除",
   "426e688beafeafb5": "シークレットを求める",
-  "65c6ae1b8c479bd9": "T3 スレッドを作成",
-  "0bf893cf81f4d690": "T3 スレッドを開始",
-  "991645bf3b64de7e": "T3 スレッドを一覧表示",
-  "fd3ad10da61be23e": "T3 スレッドを読み取る",
-  "a4ec28193a956093": "T3 スレッドに送信",
-  "aff5dac41c1f2c66": "T3 スレッドを待機",
+  "1ec10a5a0e9afefe": "Create Bates threads",
+  "3654456bbb2ae1a5": "Start a Bates thread",
+  "b1c56a447e5c0537": "List Bates threads",
+  "1837f94ca7e07570": "Read a Bates thread",
+  "a4d6b4cc35516538": "Send to a Bates thread",
+  "db6de42990528123": "Wait for a Bates thread",
   "6c0f36e93d8e8707": "ワークフローを停止",
   "ad9eee7524568002": "バックグラウンドの待機を更新",
-  "19b48fcc52328f1a": "T3 スレッドを中断",
+  "fb2f76862e4be14c": "Interrupt a Bates thread",
   "c2df5bdda884d8bc": "スレッドを Git ワークツリーに引き継ぐ",
   "d27ed5407327d529": "スレッドのワークツリーの状態を取得",
   "fc504215ae399b8d": "プレビューブラウザーの状態を取得",
@@ -5550,7 +5542,7 @@
   "b8f026420851a65e": "スレッドの内容を検索",
   "5f92fd5ae0997594": "スレッドの移動を読み取る",
   "51dba0dc3fafe4af": "スレッドを整理",
-  "aabc7679b1936396": "T3 スレッドのメタデータを更新",
+  "5232a0502c6082ef": "Update Bates thread metadata",
   "bfe15d7f26aa7012": "ワークスペースのブランチを一覧表示",
   "509b376752a0aaac": "プレビュータブを一覧表示",
   "289a225a6b746ff3": "プレビュータブを閉じる",
@@ -5909,7 +5901,7 @@
   "6d29eb163aa86dc7": [["duration"], " 後に期限切れ"],
   "33097b99f6ffff3b": "このファイルはこのコンピューターでは利用できません。",
   "5e082ee6394012c0": "ファイルをドラッグできません",
-  "e053282fe38fdc95": "バージョンが一致しません。クライアントとサーバーを同じ T3 Code バージョンに揃えてください。",
+  "3481d47fd1f2d2fb": "Version mismatch. Try syncing the client and server to the same Bates Code version.",
   "5a9071da109c45cb": "そのテーマファイルは有効な JSON ではありません。",
   "891e0ec4c7b45484": "VS Code テーマ",
   "a7bcc4ed3e4e3383": "その VS Code テーマには \"editor.background\" の色がないため、パレットを作成できません。",
@@ -5972,7 +5964,7 @@
     ["port"],
     " は別のマシンで動いており、現在このポートは転送できません。"
   ],
-  "fe1dd442722d35a9": "T3 Connect のリンク状態を読み取れませんでした。",
+  "6072e9591de0d8b7": "Could not read Bates Connect link state.",
   "1bd3d2043eeca3bf": "DPoP キーのストレージを開けませんでした。",
   "2921b05cd53a6a10": "DPoP キーを読み取れませんでした。",
   "5794512fbf5eb6cb": "DPoP キーを書き込めませんでした。",
@@ -5984,12 +5976,12 @@
   "71ef516a6e88d519": "DPoP 証明キーを読み込めませんでした。",
   "3f9563182b529c14": "DPoP 証明に署名できませんでした。",
   "ff1dd4ea3170126c": "リレークライアントが利用可能か確認できませんでした。",
-  "a70625f38285bc8f": [
-    "T3 Code は ",
+  "6e0a80bf72dd9cf4": [
+    "Bates Code cannot install the relay client automatically on ",
     ["platform"],
     "-",
     ["arch"],
-    " にリレークライアントを自動インストールできません。"
+    "."
   ],
   "d65253205c9f4a93": "リレークライアントのインストールを確認できませんでした。",
   "4a5bb477d80642f2": "リレークライアントのインストールがキャンセルされました。",
@@ -6003,32 +5995,32 @@
   "81f6e90eef5f263d": ["環境に到達できませんでした: ", ["detail"]],
   "6c350cb3d31f0b1f": "環境のクラウドリンク状態を読み取れませんでした。",
   "e7ed649228ac3e85": ["環境のクラウドリンクの状態を読み取れませんでした: ", ["detail"]],
-  "f99a177868fc0817": "T3 Connect を確認できませんでした。",
-  "06a651fec1e45057": ["T3 Connect を確認できませんでした: ", ["detail"]],
+  "88f9f9669a7a93d9": "Could not check Bates Connect.",
+  "b8050314dd756460": ["Could not check Bates Connect: ", ["detail"]],
   "b2c710b504122c28": "環境のクラウド設定を更新できませんでした。",
   "8a14edbbeff4ced8": ["環境のクラウド設定を更新できませんでした: ", ["detail"]],
   "fdbd1c065b321168": "環境とクラウドのリンクを解除できませんでした。",
   "c95c7a4b64686703": ["環境とクラウドのリンクを解除できませんでした: ", ["detail"]],
-  "df6ab8940d546eec": "ローカルでは切断しましたが、T3 Connect からこの環境の削除が確認されませんでした",
+  "19de8a7606fe5207": "Disconnected locally, but Bates Connect did not confirm it removed this environment",
   "49976d69bc531856": [["name"], " は構成されていません。"],
   "8644905e6409f91f": [["url"], " が失敗しました"],
   "f8df23da823ee450": "環境リンク証明を取得できませんでした。",
   "0bb9f236205a2fd7": ["環境のリンク証明を取得できませんでした: ", ["detail"]],
   "e2899c8054fbb173": "環境のリレーアクセスを構成できませんでした。",
   "c378c8beacc25fb8": ["環境のリレーアクセスを構成できませんでした: ", ["detail"]],
-  "e8ff40bafb2c5f3f": "T3 Connect がタイムアウトしました。もう一度お試しください。",
-  "a5caf3bdb8b7f889": "T3 Connect に接続できませんでした。ネットワークを確認してください。",
-  "f8dffda1d3226be0": "T3 Connect を利用できません。もう一度お試しください。",
-  "23b3f2a1a09d7f81": "T3 Connect のアクセスを更新できませんでした。",
+  "de7d29392820c0f5": "Bates Connect timed out. Try again.",
+  "89099c836fba2985": "Could not reach Bates Connect. Check your network.",
+  "83875cf987e4cd2c": "Bates Connect is unavailable. Try again.",
+  "a43a02590319ffea": "Could not update Bates Connect access.",
   "385a9f8ad88f5675": [["message"], " トレース ID: ", ["traceId"]],
-  "ebd5f3f3d85b74f5": "T3 Connect を更新できませんでした",
+  "f6f5cc345d6d843b": "Could not update Bates Connect",
   "2ca15ba9ec14d00b": "トレース ID をコピー",
   "a5f88f29cfa6eec8": "先に環境を選択してください。",
-  "1bd57949b37ef271": "この接続には T3 Connect 設定の表示と管理の権限が必要です。",
-  "5bc460c4c96a778f": "現在の T3 Connect 設定を読み取れるようになるまでお待ちください。",
-  "835eef455a42162d": "ここでは切断しましたが、T3 Connect にはまだ表示されています。アカウントで削除してください。",
-  "05b23bfec4b2894d": "有効にする前に T3 Connect にサインインしてください。",
-  "36d30c17a8318d98": "この接続から T3 Connect を設定するには、リレーの設定権限が必要です。",
+  "7dd759d808cbf5df": "This connection needs permission to view and manage Bates Connect settings.",
+  "8e45a826342f57fb": "Wait until the current Bates Connect settings can be read.",
+  "3a00628d6eb9211a": "Disconnected here, but Bates Connect still lists it. Remove it in Account.",
+  "9013d16c393e297f": "Sign in to Bates Connect before enabling this.",
+  "31a19d44317c1f9e": "This connection needs the relay configuration permission to configure Bates Connect.",
   "4dab407e4b5bb516": "相手のマシン上のフォルダーを選択してください。",
   "36ece9a6a959f73c": "クローンを開始できませんでした。",
   "26ae99e654c28a70": "このマシン",
@@ -6281,7 +6273,7 @@
   "a3bf0c85c10be78d": "サイドチャットからサイドチャットは開始できません。",
   "809d0e3585ae77f9": "サブエージェントのスレッドではサイドチャットを開始できません。",
   "2bf8fbd744403f7e": "サイドチャットの準備がまだできていません。しばらくしてからもう一度お試しください。",
-  "d8eefaa63f4e7c6d": "サイドチャットを使うには、この環境の T3 Code サーバーを更新してください。",
+  "8f8b2c346b7e55ca": "Update this environment's Bates Code server to use side chats.",
   "7ce4baaec52762dd": "サイドチャットを開始するには、メインウィンドウに戻ってください。",
   "04c97ae61f290b83": "サイドチャットは最初のメッセージの後に開始できます。",
   "48b6684ebd5e0190": "スレッドのワークツリーの準備ができると利用できます。",
@@ -6347,7 +6339,7 @@
   "7ad1ff3a368cfe88": "新しいスレッドの作成先...",
   "571ffaa4bc0b1432": "プロジェクトなしで新しいスレッド",
   "9a9813c9ac981d18": "問題をトリアージ",
-  "e11e974339bb75ad": "エージェントが T3 Code の問題を調査し、Issue の作成を手伝います",
+  "0968c23729894843": "An agent investigates a Bates Code problem and helps file an issue",
   "f6386ab1adfc0f0a": "現在のスレッド内を検索",
   "0a11016604287688": "ブラウザーでページ内を検索",
   "1e4799a24780496c": "プロンプトのリンクをコピー",
@@ -6364,7 +6356,7 @@
   "5e80a98bcdfca4b7": "WSL のフォルダーを開く",
   "62b66356b58cb841": "プルリクエストを開く",
   "6e63446be265174c": "Issue を開く",
-  "c239ef746faef305": "他のアプリで T3 Code を使用 (MCP)",
+  "ca502d4db75beca6": "Use Bates Code in another app (MCP)",
   "c4a57796810f295b": "ワークフローを開く",
   "cb786d50180baabf": "使用量を開く",
   "43bf8f748f083289": "次のワークスペース領域にフォーカス",
@@ -6677,7 +6669,7 @@
   "2c7dd1701c1e4878": "プロバイダーは差分なしでファイルの内容を記録しました。",
   "7af7238975f15a8f": "コードを読み込んでいます...",
   "0b9f7b7a24d4faf3": ["マシン、", ["label"]],
-  "6d1ddb14a32cd331": "T3 Code 環境",
+  "8e00097d7e60ff9d": "Bates Code environment",
   "6f06b922ea9c03e7": "このアプリにないマシン",
   "ad68fc61081a248e": "クラウド VM",
   "4d1054ac404cc03d": "Linux/WSL",
@@ -7004,9 +6996,9 @@
   "809d74fd98dd8b0f": "機能ブランチをチェックアウトして続行",
   "cfb1a85746fe42a4": "スターを付けています…",
   "567b7f461cf778d0": "スターをありがとうございます!",
-  "db949852ac5b4c41": "T3 Code の成長の大きな助けになります。",
+  "6da8e6e5327cbefd": "It really helps Bates Code grow.",
   "3c5be802ccc64b05": "GitHub を開く",
-  "dd3a8796f47ecdb8": "T3 Code を気に入っていただけましたか？",
+  "4457ec9644636f84": "Enjoying Bates Code?",
   "99020a2649fd8ba8": "GitHub でスターを付けてお知らせください!",
   "0bd1b8f50cb4b363": "GitHub でスターを付ける",
   "a9c009ddc444e832": "閉じる",
@@ -7014,7 +7006,7 @@
   "ae659281075cedc6": "コンピューターが接続されていません",
   "3ad17519c118edf8": "電源を入れ直すか、別のコンピューターを接続してください。",
   "1fa714c0c7855545": "エージェントはあなたのコンピューターで実行されます。",
-  "5ba39b13f1bfe4f5": "エージェントはあなたのコンピューターで実行されます。まずそのコンピューターで T3 Code を起動してください。",
+  "ba284a45a31b9b87": "Your agents run on your computer. Start Bates Code there first.",
   "0e2f68b7c6915c72": "環境を開く",
   "6b4bbecf3df324fa": "サインインを再試行",
   "83be7aade7ff6360": "サインイン済み",
@@ -7344,7 +7336,7 @@
   "d71dae2d1974f886": ["終了するにはもう一度 ", ["shortcut"], " を押します"],
   "95edd468c7119d8f": "ビューを再度開けませんでした",
   "158a785cabe10dda": "ワークスペースパネル",
-  "bd64f274f3a7c225": "ブラウザーのプレビューは T3 Code デスクトップアプリでのみ利用できます。",
+  "ed6cd575bfdff554": "Browser previews are only available in the Bates Code desktop app.",
   "0391227db64b87f9": "ターミナルはプロジェクトのスレッドからのみ利用できます。",
   "102c7f0fb471514a": "ファイルはプロジェクトが開いているときのみ利用できます。",
   "f50dec606ae09c8d": "差分は Git リポジトリ内のサーバースレッドでのみ利用できます。",
@@ -7461,9 +7453,10 @@
   "a44c52a5872e5f6a": "更新コマンドをクリップボードにコピーできませんでした。",
   "d301890d58e8e79d": "再起動コマンドをコピーする際にクリップボード API を利用できませんでした。",
   "2bf4d5fc40e2f0fa": "再起動コマンドをクリップボードにコピーできませんでした。",
-  "5212684812814585": [
+  "09c4c4434e3a8945": [
+    "Update the Bates Code desktop apps on ",
     ["servers"],
-    " の T3 Code デスクトップアプリを更新しますか？それらのマシンでアプリが終了し、再起動します。"
+    "? They will close and relaunch on those machines."
   ],
   "4b615738deb70c94": "すべて更新",
   "fcd997c4fbc229c5": "更新コマンドをコピーしました",
@@ -7481,9 +7474,10 @@
     "` を使って再起動してください。インストール済みの t3 コマンドは更新されません。"
   ],
   "bb3c0629dd10fa7b": "更新コマンドをコピーできませんでした",
-  "1b9a7ec8537ef018": [
+  "65a768b949027bca": [
+    "Update the Bates Code desktop app that runs the ",
     ["serverLabel"],
-    " を実行している T3 Code デスクトップアプリを更新しますか？そのマシンでアプリが終了し、再起動します。"
+    "? It will close and relaunch on that machine."
   ],
   "791034d8f578b489": "更新コマンドをコピー",
   "e57d9acafee56822": "再起動コマンドをコピー",
@@ -8056,9 +8050,9 @@
   "d8b012879dd4aea8": ["画像の添付ファイル、", ["name"], "、", ["size"]],
   "c8cd74c7315ff2e9": ["利用できないコンテキスト、", ["label"]],
   "37f1cbba3275d771": "このインストールは正しいアーキテクチャを使用しています。",
-  "0a9ab095e055f9f1": "この Mac は Apple Silicon ですが、T3 Code はまだ Rosetta で Intel ビルドを実行しています。ネイティブの Apple Silicon ビルドに切り替えるには、利用可能な更新をダウンロードしてください。",
-  "f7fa423b8e364a86": "この Mac は Apple Silicon ですが、T3 Code はまだ Rosetta で Intel ビルドを実行しています。ダウンロードした Apple Silicon ビルドをインストールするには再起動してください。",
-  "8f474b265b1c1c18": "この Mac は Apple Silicon ですが、T3 Code はまだ Rosetta で Intel ビルドを実行しています。次回のアプリ更新でネイティブの Apple Silicon ビルドに置き換えられます。",
+  "a90c388624cf0698": "This Mac has Apple Silicon, but Bates Code is still running the Intel build under Rosetta. Download the available update to switch to the native Apple Silicon build.",
+  "84712b5026efa8b5": "This Mac has Apple Silicon, but Bates Code is still running the Intel build under Rosetta. Restart to install the downloaded Apple Silicon build.",
+  "68bba298f1d9a07c": "This Mac has Apple Silicon, but Bates Code is still running the Intel build under Rosetta. The next app update will replace it with the native Apple Silicon build.",
   "58403ab5a809153d": [
     "更新 ",
     ["version"],
@@ -8093,12 +8087,12 @@
   "da7dbb06eb0521bc": "最新の状態です",
   "1d45e88138b4a837": "更新をダウンロードできます",
   "f44a122983fb1952": "更新をインストールできます",
-  "3ac5c5f3a546423a": [
-    "更新 ",
+  "b511094cc44a09e1": [
+    "Install update ",
     ["version"],
-    " をインストールして T3 Code を再起動しますか？\n\n実行中のタスクはすべて中断されます。準備ができていることを確認してから続行してください。"
+    " and restart Bates Code?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing."
   ],
-  "3675d866837f3ca0": "更新をインストールして T3 Code を再起動しますか？\n\n実行中のタスクはすべて中断されます。準備ができていることを確認してから続行してください。",
+  "14a340dfd620613d": "Install update and restart Bates Code?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing.",
   "592fa6b64e637926": "このビルドでは自動更新を利用できません。",
   "21f3082feec7a4a3": "更新を利用できません",
   "785d723afe13e35d": "更新を確認",
@@ -8223,20 +8217,20 @@
     ["label"],
     " に接続されます。代わりに独立した環境として追加してください。"
   ],
-  "5931f5f876e1383d": [
+  "d725eba84fff3a62": [
     ["label"],
-    " では T3 Code ",
+    " runs Bates Code ",
     ["serverVersion"],
-    " が実行されていますが、このデスクトップは ",
+    ", but this desktop is ",
     ["appVersion"],
-    " のため、サーバーがペアリングを受け付けられませんでした。",
+    ", and that server could not accept its pairing. Restart the Bates Code server on ",
     ["label"],
-    " の T3 サーバーを再起動して ",
+    " so it runs ",
     ["appVersion"],
-    " を実行してから、再試行してください。"
+    ", then retry."
   ],
-  "c491de1edb2de01a": "この環境を接続するには T3 Connect にサインインしてください。",
-  "1ffd2114f5398807": "T3 Connect のセッションを利用できません。",
+  "161b6932845272ce": "Sign in to Bates Connect to connect this environment.",
+  "789a499d29792512": "The Bates Connect session is unavailable.",
   "584160a2f4e6cbc8": ["デスクトップのプライマリ資格情報を読み込めませんでした: ", ["cause"]],
   "a35015b99f6767d7": "SSH 環境はデスクトップアプリでのみ利用できます。",
   "56bf3393b6277ba5": ["SSH 環境を切断できませんでした: ", ["cause"]],
@@ -8399,7 +8393,7 @@
   "d13cfe60eca8e859": ["最初のコミットなしで ", ["name"], " を作成しました"],
   "9415847bb6dca558": [["error"], " プロジェクトは ", ["path"], " にあります。"],
   "6d9a543832f6486a": [["error"], " このクライアントが同期されると、サイドバーに表示されます。"],
-  "d2c9a067a5175e4c": "T3 Code はプロジェクトを追加できませんでした。",
+  "eda64e4f25153939": "Bates Code could not add the project.",
   "fb68ae7ea4686b5e": "選択した環境に接続して、もう一度お試しください。",
   "12c17fc60b42a941": [["environment"], " を接続して、もう一度お試しください。"],
   "03a98c96b3759e56": ["現在の環境の ", ["title"]],
@@ -8433,7 +8427,7 @@
     ["command"],
     " を実行してください。"
   ],
-  "540d71acaee1e158": "T3 Code は新しいスレッドを開けませんでした。",
+  "4405267978942610": "Bates Code could not open a new thread.",
   "6e01e12de3f3f856": "このマシンはプロジェクトなしでスレッドを開始できません。",
   "2154e532c4f5d9e7": "トリアージを開始しています…",
   "73a5d7d37a9886ae": "スレッドの操作を利用できません",
@@ -8658,7 +8652,7 @@
     " に再接続してください。"
   ],
   "886648d451e3a22e": "プレビューはデスクトップ専用です",
-  "5941315e5a7107f4": "アプリ内プレビューを使うには、デスクトップアプリで T3 Code を開いてください。",
+  "7214180b1d548314": "Open Bates Code in the desktop app to use the in-app preview.",
   "ea57f4b5a0a6b25f": [
     [
       "mode",
@@ -8736,12 +8730,12 @@
   "47ab21883dc618d5": "このページを別のウィンドウで開いてください",
   "9da717fbc5b08a6d": "安全のため、エージェントのサインインは他のサイト内では承認できません。",
   "292e4d639a9c548c": "サインインを読み込めませんでした",
-  "a8a2b3f10923f3d5": "T3 Connect のサインインが読み込まれませんでした。接続を確認してから、もう一度お試しください。",
+  "3219485055e2461f": "Bates Connect sign-in did not load. Check your connection, then try again.",
   "8083855caa76e0e9": "エージェントのサインイン",
-  "d932b7ebd3eaf0d5": "T3 Connect に接続しています",
+  "0f08e7dae19e7bc3": "Connecting to Bates Connect",
   "c676da8becd21c5a": "アカウントを読み込んでいます。しばらくお待ちください。",
   "d6c43dfe20214413": "サインインして承認",
-  "28febb238a1a8954": "この環境にリンクされているアカウントで T3 Connect にサインインしてください。",
+  "f5f36c98eca984bb": "Sign in to Bates Connect with the account this environment is linked to.",
   "f1002e7e5d33605c": "代わりにサインインコードを使用",
   "5913b58cf86d9b58": "別のアカウントを使用",
   "cbb0ab0547a749c5": "読み取り専用",
@@ -8828,15 +8822,15 @@
   ],
   "c54cc9c75db9dc58": "自分で開始したばかりのサインインだけを承認してください。",
   "e9f4b93c4ec30453": "サインインコード",
-  "33194f3e1b80f838": [
-    "[他のアプリで T3 Code を使用 (MCP)]、[設定] → [共有とアクセス]、またはこのマシンで",
+  "83288b9cba3c4a7d": [
+    "Get one from Use Bates Code in another app (MCP), Settings → Sharing & access, or",
     " ",
     {
       "t": "code",
       "i": 1,
       "c": "t3 auth pairing create"
     },
-    " を実行して取得します。"
+    " on this machine."
   ],
   "49e3cf16b3ac3e5f": "アクセス",
   "9699d255b374e215": "許可する操作",
@@ -9336,7 +9330,7 @@
   "2b36dc7c5be8ad4e": "次のメディア",
   "49e543f73bb88d18": "この環境に再接続してから、もう一度メディアを開いてください。",
   "d6b607cda6d4b09c": "環境から無効なメディア URL が返されました。",
-  "4e0710d19dfc2e7e": "このレポートを T3 チームに送信しますか？",
+  "a5245b8801f31e61": "Send this report to the Bates Code team?",
   "87d0ae0723ba75d1": "この内容だけがこのマシンから送信されます。「送信」を押すまで何も送信されません。",
   "bf19826f81484328": "会話を含める",
   "ddb7e6f8ce99e657": "このマシンでエージェントを実行できる人だけが、送信または拒否できます。",
@@ -9570,16 +9564,16 @@
     },
     " アプリを読み込めません"
   ],
+  "ef47a048cf9e1394": ["Turn off ", ["server"], " for agents in Bates Code"],
   "247271111f0b1553": [["server"], " にサインイン"],
   "44217ed844aab32e": [["server"], " へのサインインを今後求めない"],
   "7833bb766b06f6d4": "今後表示しない",
-  "6a8ce5846e51d3bd": ["T3 Code のエージェントで ", ["server"], " をオフにする"],
   "34866ffe6c166212": "オフにする",
   "f43fa890850a3e27": "オフ",
-  "2354a8fa6832f30f": ["T3 Code のエージェントで ", ["server"], " を再びオンにする"],
   "6e033e6754f40bdd": "オンにする",
+  "dd79393ea27cf7b3": "Servers from your agents' own configs. Adding one copies it to Bates Code without changing their files.",
   "03266c0790a8be16": [["server"], " にサインインしました"],
-  "f52e87345a345e4a": [["server"], " は T3 Code でのサインインが必要です"],
+  "7247f9f603c2b31d": [["server"], " needs a sign-in in Bates Code"],
   "40444c5493b45927": "エージェントがこのサーバーを使うにはサインインが必要です。ブラウザでサインインを完了してください。",
   "8aecbd38f1facf71": "ブラウザーでアクセスを許可してください。その後、読み込まれない場合があるページが開きます。そのページのアドレスをコピーして、ここに貼り付けてください。",
   "2281dc87b05d4a4c": "サインインを開始しています…",
@@ -9866,13 +9860,13 @@
   "0a390286be34ef82": "保存中",
   "aa48b4d278b7fae5": "入力欄で編集中",
   "49414ffb9aed57ab": "キューから削除",
-  "de5c52c3f47ff209": "T3 Code から送信",
+  "08c892ca305a974c": "Sent by Bates Code",
   "ded43a280aed9f20": "スレッドを開く",
   "7635dd64bbbe10ec": "自動化を開く",
   "6f0e108a57a89d78": "プルリクエストを利用できません",
-  "41a63028636d3638": "プルリクエストを参照するには、この環境の T3 Code サーバーを更新してください。",
+  "5dc5c4993f631c1f": "Update this environment's Bates Code server to browse pull requests.",
   "9d4dd7d1d3c2c1bf": "Issue を利用できません",
-  "c9036646186708d6": "Issue を参照するには、この環境の T3 Code サーバーを更新してください。",
+  "b990d1e8e3fa6e1b": "Update this environment's Bates Code server to browse issues.",
   "d11234c744676a1e": [["label"], "を表示"],
   "993dcd04611f9571": "安全に保存",
   "c4e024a0269050de": ["サイドチャット「", ["title"], "」を削除しますか？"],
@@ -10616,7 +10610,7 @@
   "75cdbffdefbbae3a": "超高速モード オン",
   "79c3a186139f8c86": "高速モード オン",
   "a772b49a38a3db40": "何が問題でしたか？",
-  "0cb5a221e9e13a4e": "エージェントはここで T3 Code のログとソースを読み取り、修正の適用や投稿の前に確認します。",
+  "a9a4df501ef33c6c": "The agent reads Bates Code's logs and source here, and asks before it applies a fix or posts anything.",
   "b29e1856c4aab31f": "このマシン",
   "275a97b4af3c6482": "ターミナル用のコマンドをコピー",
   "e7588632064e0364": "コピーしました",
@@ -11147,7 +11141,7 @@
   "491887c4084c9d9a": "サーバーを切断できませんでした",
   "edf6969e56e3b571": "切断に失敗しました。",
   "bc57fdef2cf44507": [["environment"], " サーバー"],
-  "b83f5703f97a76a1": "サーバー",
+  "3fa234700f678885": "server",
   "d64269d2c1506700": "このサーバーのスレッドを非表示にします。[環境] で再びオンにできます。",
   "b06850d51cab5711": [["environment"], " はこのデバイスの承認を待っています"],
   "a6528cf818473317": [["environment"], " に再接続しています"],
@@ -11200,11 +11194,11 @@
   "5f22769ea6e0ca23": "モバイルクライアント",
   "e3fdf96d0915cc82": "環境から通知を受け取るモバイルデバイスです。",
   "fe4e834cd36123fe": "モバイルクライアントはありません",
-  "3260726e13a6882b": "プッシュ通知とライブアクティビティを受け取るには、スマートフォンに T3 Code をインストールして T3 Connect にサインインしてください。",
+  "321023311eba08b3": "Install Bates Code on your phone and sign in to Bates Connect to get push notifications and Live Activities.",
   "de111af2fe5653a6": "モバイルクライアントを読み込めませんでした",
-  "789f6d23627d33da": "T3 Connect の設定",
-  "095fd3460c161958": "T3 Connect アカウントにはもう登録されていません。",
-  "fba00de8e861f8c1": "T3 Connect の設定",
+  "2c574a47deebdb01": "Bates Connect settings",
+  "763d7ecf11399d49": "It's no longer on your Bates Connect account.",
+  "73d02636f8604eb0": "Bates Connect settings",
   "9bcc27e193d36027": [
     {
       "i": 1,
@@ -11213,31 +11207,31 @@
     " をこのデバイスから削除しますか？"
   ],
   "e4881cc289fa945c": "ここに保存されているペアリング、資格情報、キャッシュされたスレッドが削除されます。",
-  "eb464eca3db75e1b": [
-    "T3 Connect アカウントには残り、ホストの枠も使用し続けます。枠を空けるには",
+  "4ddabcc87bcb1497": [
+    "It stays on your Bates Connect account and keeps its host space. Deregister it in",
     " ",
     {
       "i": 1,
       "v": "v"
     },
-    " で登録を解除してください。"
+    " to free it."
   ],
-  "2addce828118b02b": [
-    "T3 Connect アカウントは変更されません。そちらで登録を解除するには",
+  "daaa40de68157342": [
+    "This doesn't change your Bates Connect account. To deregister it there, use",
     " ",
     {
       "i": 1,
       "v": "v"
     },
-    " を使用してください。"
+    "."
   ],
   "3bd17825c03a079e": "このデバイスから削除",
-  "16a86ee8ddca9ea4": [
-    "有料の T3 Chat アカウントをリンクすると、T3 Connect トンネルを増やせます (Pro で最大 ",
+  "4145b722ca8a9589": [
+    "Link a paid T3 Chat account for more Bates Connect tunnels: up to ",
     ["pro"],
-    " 個、Premier で最大 ",
+    " with Pro, ",
     ["premier"],
-    " 個)。"
+    " with Premier."
   ],
   "b585750ca136f35d": "リンクされていません",
   "9a17753b519411c1": "リンクは t3.chat で確認します。",
@@ -11284,7 +11278,7 @@
     "してトンネルを増やす"
   ],
   "c62b030942233a2e": "T3 Chat のリンクを読み込めませんでした",
-  "2b1386a3500f4e07": "この T3 Connect サーバーは T3 Chat のリンクをサポートしていません。",
+  "c657455c9f973542": "This Bates Connect server does not support T3 Chat linking.",
   "ac298836b1483a1a": [
     {
       "t": "a",
@@ -11293,8 +11287,8 @@
     },
     " で確認してから、[更新] を選択してください。"
   ],
-  "cf09d31e268af127": "T3 Connect を再試行",
-  "6fa695d3a822bb9e": "T3 Connect にサインイン",
+  "a3d9d449b72ded10": "Retry Bates Connect",
+  "6ee6c4f4e071f78d": "Sign in to Bates Connect",
   "e6c774f715d65012": "リンク日は不明です",
   "94faa9bf76c95da8": [["date"], " にリンク"],
   "d72c13c30407b66f": "マネージドトンネル",
@@ -11303,7 +11297,7 @@
   "531e92cd18322177": "登録を解除しています…",
   "69ab232e17f6e4b2": "登録を解除",
   "5edb5dd2581f34f0": "サーバーの登録を解除しました",
-  "e9942aa9c39c7e16": "T3 Connect のアクセスが取り消され、ホストの枠が 1 つ空きました。",
+  "b3892163716e046b": "Bates Connect access was revoked and a host space is now available.",
   "899d14ca4313cbfc": "サーバーの登録を解除できませんでした。",
   "c99e8d1021a90ea8": "サーバーの登録を解除できませんでした",
   "e8205a3b0f0edb04": "あなたのアカウントに登録されている環境です。このデバイスの接続は設定で管理します。",
@@ -11317,25 +11311,25 @@
     },
     "」はこのアカウントから削除されます。"
   ],
-  "f5dfd8cd69fc27fd": "T3 Connect のアクセスが取り消され、マネージドトンネルは削除され、ホストの枠が 1 つ空きます。デバイスのローカル接続は変更されません。",
+  "4f36b4c34b6b8693": "Bates Connect access will be revoked, any managed tunnel will be removed, and a host space will become available. Local connections on your devices are not changed.",
   "7364ee75aca1673d": "T3 Chat でアップグレード",
-  "aba7671e39196e96": "T3 Connect の環境を読み込めませんでした",
+  "35dc3a97c3917546": "Could not load Bates Connect environments",
   "6e9c36110fff2893": "環境を読み込んでいます…",
-  "9a436356fa2081b5": "T3 Connect の環境はありません",
-  "a781423e2493c002": "環境のローカルの設定からリンクすると、T3 Connect 経由で利用できるようになります。",
+  "54d09e1b9f4690be": "No Bates Connect environments",
+  "f45c6eeec0aaed96": "Link an environment from its local Settings to make it available through Bates Connect.",
   "48beca36dbecf6fa": "リンクを開始できませんでした",
   "242daa80a976a113": "T3 Chat のリンクを解除できませんでした",
-  "afae21a9147c094f": "T3 Connect のルートを追加しました",
+  "7ac5c287a92008f8": "Bates Connect route added",
   "3012aa4f77a3c1cb": "環境を追加しました",
-  "156c6b6e6375a621": [
+  "47d31a91f71be656": [
     ["environment"],
-    " は、他のルートに到達できない場合に T3 Connect にフォールバックします。"
+    " falls back to Bates Connect when its other routes are unreachable."
   ],
-  "a6a6f858f8f062a2": ["T3 Connect 経由で ", ["environment"], " に接続しています。"],
-  "a66adbf37d8ff53b": "T3 Connect の環境に接続できませんでした。",
+  "957f15f12153095b": ["Connecting to ", ["environment"], " through Bates Connect."],
+  "af0ac853568e4f46": "Could not connect the Bates Connect environment.",
   "2b8428279389cdb2": "環境に接続できませんでした",
   "a96f5ab812199261": "オフラインのようです。",
-  "8085d385a04ac120": "T3 Connect なしで保存しました",
+  "445fae67a8d21d22": "Saved without Bates Connect",
   "3f8d665962f5a2a4": "追加されていません",
   "129078f5268de503": "リレーはオンライン",
   "05ef30f104d234b1": "リレーはオフライン",
@@ -11353,21 +11347,21 @@
   "44a4ac4b96c80f53": "リンクに承認リクエストがありません。ターミナルで `t3 connect` を再実行し、新しく表示された URL を開いてください。",
   "07f8d431b51259fc": "ブラウザーでの承認",
   "4875506ed308b0d1": "ターミナルを接続しています",
-  "1bde34f41322fad2": "CLI 用の T3 Connect を承認するためにリダイレクトしています…",
-  "b46b0a7d4c171cdd": "CLI 用の T3 Connect の承認を続けるには、サインインしてください。",
+  "20f3be9d02c2ac2d": "Redirecting to authorize Bates Connect for your CLI…",
+  "89a65aa66960a718": "Sign in to continue authorizing Bates Connect for your CLI.",
   "b3a5fbbe45a4bf16": "公開",
   "08f25beb431e8577": "デバイスを接続",
-  "b0ad338a0a19ec63": "T3 Connect が有効です",
-  "550072068803281e": "この環境は T3 Connect 経由で他のデバイスから利用できます。",
+  "79fe0cec21aa4db4": "Bates Connect enabled",
+  "03c1f870fa066f2e": "This environment is available to your other devices through Bates Connect.",
   "383fb443fa6bb964": "この環境はエージェントのアクティビティをモバイルクライアントに公開しています。",
-  "0dfb79192e603a95": "T3 Connect をセットアップ",
+  "3353aac5ab7a9936": "Set up Bates Connect",
   "087be4f220cd9c0d": "有効にしています…",
   "f60a8d6d329437a6": "この環境を公開",
-  "f2b1b2f5a90c10f5": "T3 Connect 経由で、この環境を他のデバイスから利用できるようにします。",
+  "4db32eb52723a537": "Make this environment available to your other devices through Bates Connect.",
   "33a5b339776a29de": "エージェントのアクティビティを公開",
   "61b9f342dda10bd9": "プッシュ通知とライブアクティビティのために、この環境のアクティビティをモバイルクライアントに送信します。",
   "597e777d938cc3f1": "新しいデバイスに承認を要求",
-  "24cb12984b89efcc": "T3 Connect アカウントにサインインしたデバイスは、ここに接続済みの誰かが承認するまで待機します。",
+  "161acb27385bc1b4": "Devices that sign in to your Bates Connect account wait until someone already connected here approves them.",
   "830c0d59f168e295": "デバイス同士をつなぎましょう。この環境を公開し、他のデバイスをまとめて接続できます。",
   "caaf2ca5395728f5": "今後表示しない",
   "fb4516dffeebe159": "完了",
@@ -11380,20 +11374,20 @@
   "cc1b93a186ef9ecd": "実行ファイルを検証しています",
   "3d8d39f959fa89d0": "インストールを有効化しています",
   "3b60fb128c3c1e17": "リレークライアントをインストールしますか？",
-  "cf6558acffa20924": "T3 Code は、T3 Connect 経由で安全にアクセスできるよう、この環境を準備しています。",
-  "c9916e8ceda11dc2": "この環境を T3 Connect 経由で利用できるようにするには、リレークライアントが必要です。",
+  "8370730ca95e23d9": "Bates Code is preparing this environment for secure access through Bates Connect.",
+  "428339974d1a9318": "Bates Code needs the relay client to make this environment available through Bates Connect.",
   "6ea64dac7a097177": [["step"], " / ", ["total"]],
   "8ad71d41ce8a808e": "リレークライアントのインストールの進行状況",
-  "2eadb8e0944eeee6": "リレークライアントのインストール中は T3 Code を開いたままにしてください。",
+  "6ef028424d0af384": "Keep Bates Code open while the relay client is installed.",
   "0932e0330e2f409d": "マネージドリレークライアント",
-  "09e245b0d699fee4": [
-    "T3 Code はバージョン",
+  "455b7f1c04e6bd4d": [
+    "Bates Code will download and install version",
     " ",
     {
       "i": 1,
       "v": "v"
     },
-    " をローカルにダウンロードしてインストールします。"
+    " locally."
   ],
   "f042fc0f38af7e57": "ダウンロードしてインストール",
   "07aba5247a9f1d38": [
@@ -11416,7 +11410,7 @@
     " 個のトンネルを使えます。"
   ],
   "72ed38b42795f9db": [["limit"], " 個中 ", ["used"], " 個のトンネルを使用中"],
-  "40dbbd6107c419b3": "使用中の T3 Connect トンネル",
+  "57d060010465cc3d": "Bates Connect tunnels in use",
   "be7772d0ebb06b2d": "Tailscale に切り替えるか、T3 Chat のサブスクリプションをリンクしてトンネルを増やしてください (ごめんなさい!)",
   "a774184c3c531c9b": "Tailscale に切り替えるか、T3 Chat のサブスクリプションをアップグレードしてトンネルを増やしてください (ごめんなさい!)",
   "a9a310f1ecb28055": "Tailscale に切り替えるか、使わなくなった環境の登録を解除してください (ごめんなさい!)",
@@ -11443,7 +11437,9 @@
   "be40f211fbbc30c2": "SSH の確認プロンプトが失敗しました。",
   "525b4957642458df": "この SSH の確認プロンプトは期限切れです。もう一度接続してください。",
   "f76ea65218a25f9f": "SSH の確認が必要です",
-  "cfbb06329c48922a": [
+  "6ad6d405a430bed4": [
+    "Enter the password or verification code required by",
+    " ",
     {
       "t": "code",
       "i": 1,
@@ -11452,7 +11448,7 @@
         "v": "v"
       }
     },
-    " が要求するパスワードまたは確認コードを入力してください。T3 Code は応答をローカルの SSH プロセスに渡し、このホストで再利用するためにメモリに保持します。ディスクには書き込みません。"
+    ". Bates Code passes your response to the local SSH process and keeps it in memory to reuse for this host. Bates Code does not write it to disk."
   ],
   "1c26f62937f27d39": "SSH キーでパスワードを代用できる場合もありますが、サーバーによっては確認コードが必要です。",
   "542ef10ed251b050": "折りたたみコマンドがタイムアウトしました。",
@@ -12351,38 +12347,39 @@
   "e97ae06dbdd1bb66": "アクセス",
   "11940688ec3a7047": "接続",
   "f5ccb1b5c018dcf4": "まず環境に接続してください。",
-  "035b7343f23df8b2": "このビルドでは T3 Connect を利用できません。",
+  "5a9a71f57f66eead": "Bates Connect is not available in this build.",
   "3086b6040d9dca6a": "アプリにできること",
   "b3ef59c48894e675": [["app"], " に何を許可しますか？"],
   "d3be0244005cb3ff": "確認なしでコマンドを実行し、ファイルを編集します",
   "832bf164aa82a72b": ["このデバイスには ", ["environment"], " のアクセス管理の権限が必要です。"],
   "cf4ca2ac7999d102": ["このデバイスは ", ["environment"], " でこれを許可できません。"],
-  "c93c25f45e6809ae": [["environment"], " の T3 Connect はオフラインです"],
-  "9a99e1e22d33fb41": [["environment"], " の T3 Connect を確認できません"],
-  "e1c4765720caf75a": "T3 Connect にサインイン",
+  "e9cad7a6d34b9811": [["environment"], "'s Bates Connect is offline"],
+  "91daeb7c6f9c7b68": ["Can't check Bates Connect on ", ["environment"]],
+  "62626a58032b9850": "Sign in to Bates Connect",
   "4f22714726648d59": [
     "Poke や Claude などのアプリはクラウドで実行されます。",
     ["environment"],
     " に到達するには公開アドレスが必要です。"
   ],
-  "411a35d2618dc960": [
-    "T3 Connect は ",
+  "2dfdfecb1332c558": [
+    "Bates Connect gives ",
     ["environment"],
-    " にそのアドレスを提供します。各アプリには引き続きあなたの承認が必要です。"
+    " that address. Each app still needs your approval."
   ],
   "0433d09e488ada99": ["まず ", ["environment"], " に接続してください。"],
-  "dfeb121b3d5b58c6": [["environment"], " の T3 Code を更新"],
+  "777deb92c39fba81": ["Update Bates Code on ", ["environment"]],
   "77270e69fabec88c": ["このデバイスには ", ["environment"], " のリレー表示の権限が必要です。"],
   "a9698336bd4db2c3": ["対処法: ", ["fix"]],
-  "36416b5a3acb3ea3": [["environment"], " で T3 Connect をオンにする"],
+  "1f6d44d57aabc732": ["Turn on Bates Connect for ", ["environment"]],
   "764176096fdf8d5b": [["environment"], " はルーターの設定なしで公開 https アドレスを取得します。"],
   "8997cba2abc2b94f": "使用できるのは、あなたが承認したアプリだけです。設定でオフにできます。",
   "e0ba31a8b02bd1a8": "オンにする",
   "92fb7ae87f357ba8": "トンネルを管理",
-  "f035d15b725e7af5": "アプリがサインインページを開いたら、許可する操作を選び、T3 Connect アカウントで承認してください。",
-  "815797a8ec35954c": [
+  "6805785371fb6e9c": "When the app opens the sign-in page, choose what it may do and approve with your Bates Connect account.",
+  "84460a200488ae42": [
+    "When ",
     ["app"],
-    " がサインインページを開いたら、許可する操作を選び、T3 Connect アカウントで承認してください。"
+    " opens the sign-in page, choose what it may do and approve with your Bates Connect account."
   ],
   "c9891dc3d7c338f5": "URL",
   "1f2cb8dd96ddd135": "メッセージ",
@@ -12406,14 +12403,15 @@
   "a25aa3b0fd78e5ae": [["label"], " をコピー"],
   "af036929f69c9eca": ["リンク済み: ", ["environments"]],
   "9ec433045537acfc": "再確認",
-  "88f60e3d23ebcdd8": "T3 Connect を確認しています…",
-  "5492129175e04f8d": "T3 Connect アカウントのトンネルを使い切りました。",
-  "303d2bfe3f92dfd1": [
+  "f43efddfcc3454ae": "Checking Bates Connect…",
+  "d0672f6b0ff67dfa": "Your Bates Connect account is out of tunnels.",
+  "9e0d07f7e9e1da85": [
+    "Restart Bates Code on ",
     {
       "i": 1,
       "v": "v"
     },
-    " で T3 Code を再起動してください。"
+    "."
   ],
   "82b53d699f86a160": "どのアプリですか？",
   "9df5ffc1581d2291": "その他…",
@@ -12457,7 +12455,7 @@
   "aad799ddb3be5d22": "URL をコピーしました",
   "066001599b487d19": ["メッセージをコピーして ", ["app"], " を開く"],
   "f4b1dbf0f214c2f8": "メッセージをコピーしました",
-  "1049e069e412a33c": "T3 Connect に接続できませんでした。",
+  "ddbfcf71bcf1c14e": "Could not reach Bates Connect.",
   "78a3e2dfa09aa9e0": "このメディアは利用できません。プレビューを開き直してください。",
   "8d312dd412580772": "この環境に再接続して、もう一度お試しください。",
   "8a46b319e4725444": "画像をコピーできません。安全なブラウザー接続を使用するか、画像を保存してください。",
@@ -12502,7 +12500,7 @@
   "4c55f95d7bf70897": "設定を読み取れませんでした",
   "a88b5d1676f9a308": "接続中です",
   "a57764994115b134": "保存された設定を読み込めませんでした。",
-  "ea18b97c64846a15": "T3 Code はこのワークスペースを確認できませんでした。",
+  "845e676f5e3e3460": "Bates Code could not confirm this workspace.",
   "cc423ba542c74378": "再読み込み",
   "148cf2b3cf1dc68a": "サインインコードのコピー中にクリップボード API を利用できません。",
   "462408c0af7ee994": "サインインコードをクリップボードにコピーできませんでした。",
@@ -12657,9 +12655,9 @@
   ],
   "7f07dbeb56cf7789": ["プロジェクトを再確認できませんでした。", ["error"]],
   "37594e7aadec2c39": "スマートフォン",
-  "a561dea696a57dbd": "iPhone と Android 向けの T3 Code アプリ",
-  "d555ef79e7e50037": "T3 Connect を確認",
-  "13cf23e550bff7c3": "T3 Connect はオンですが、アプリからこのコンピューターに接続できません。",
+  "bda2c5d2674f8912": "Bates Code app for iPhone and Android",
+  "2928c070bf1ed713": "Check Bates Connect",
+  "ee8ab17b098ba847": "Bates Connect is on, but the app cannot reach this computer.",
   "2a87380f9cfca8b4": "サインインしました。アプリから接続できるよう、このコンピューターを共有してください。",
   "cbd74fb932556cd7": "コマンドを確認してから、Enter を押して実行してください。",
   "e0d076c5eb27f9e9": "セットアップ用のターミナルを開けませんでした。",
@@ -12706,17 +12704,17 @@
   ],
   "e91952ce5869d80c": "たった今",
   "216ab7514aea1d61": "エージェントなしで開始",
-  "3ea437f214bc0c1d": "戻る",
-  "b089e0792d542bed": [
-    "T3 Code はアプリの改善のために仮名化された製品の使用状況データを収集します。オプトアウトの方法は",
+  "8fa7f4a8cd558aac": [
+    "Bates Code collects pseudonymous product usage data to improve the app. To opt out, see the",
     " ",
     {
       "t": "a",
       "i": 1,
-      "c": "プライバシーポリシー"
+      "c": "privacy policy"
     },
-    " をご覧ください。"
+    "."
   ],
+  "3ea437f214bc0c1d": "戻る",
   "b33f35083757b42c": [
     {
       "t": "a",
@@ -12737,13 +12735,13 @@
   "41c978af6006ea19": "ACP Registry のその他のエージェント",
   "2e2db5059c528f47": "参照",
   "53d6f3510e1d2505": "プロジェクトを取り込む",
-  "01c6bbc1f4d6794d": [
-    "T3 Code は、",
+  "0ba7ca0d4b890ca3": [
+    "Bates Code can read your ",
     {
       "i": 1,
       "v": "v"
     },
-    " のセッション履歴を読み取り、作業したフォルダとその git リモートを見つけることができます。"
+    " session history to find the folders you worked in, and their git remotes."
   ],
   "f38cfff76578bff1": "プロジェクトを探す",
   "1c90379ba4454864": "これらのエージェントの使用状況も表示する（上限の確認のためにサインイン情報を読み取る場合があります）",
@@ -12761,12 +12759,12 @@
     },
     " の履歴から"
   ],
-  "0070a15f6b693068": "スマートフォンで T3 Code を使う",
+  "5094c0417bf6de4a": "Use Bates Code on your phone",
   "37c66042ce1906da": "スマートフォンでスキャンしてアプリを入手してください。",
-  "1b4364ef89b07f35": "T3 Connect を確認できませんでした。",
+  "b8ed29b5818367d8": "Could not check Bates Connect.",
   "7b10d40dd15938e5": "スマートフォンからこのコンピューターに接続できます。同じアカウントでアプリにサインインしてください。",
-  "8330812e7b81f020": "このコンピューターでは T3 Connect がオンです。同じアカウントでアプリにサインインしてください。",
-  "b625d6ba3be34a56": "ここで T3 Connect にサインインしてから、同じアカウントでアプリにサインインしてください。",
+  "305e324bbba3d60a": "Bates Connect is on for this computer. Sign in to the app with the same account.",
+  "53ae58e21b7423d5": "Sign in to Bates Connect here, then in the app with the same account.",
   "fc05a3512bf05489": "確認しています…",
   "8ea6b18a95b11d41": [
     "このターミナルで",
@@ -12863,7 +12861,7 @@
   ],
   "ea8745cfdf25286d": "Cookie を消去",
   "2f7b5572591cd41e": "キャッシュを消去",
-  "08f60905277199d4": "プレビューは T3 Code デスクトップアプリでのみ利用できます。",
+  "e216ead8614dba66": "Preview is only available in the Bates Code desktop app.",
   "4c3c081c81a78125": "ブラウザーのプレビューを操作するには、プレビューへのアクセス権を付けてこのクライアントをもう一度ペアリングしてください。",
   "62b5ae473fdf126c": [["url"], " を履歴から削除"],
   "88520f583bd9918c": "詳細を非表示",
@@ -12931,7 +12929,7 @@
   "b0a1af4e89b4e8f3": "選択した要素をキャプチャできませんでした",
   "41ac21fdaa637d6d": "注釈はスクリーンショットなしで保持されました。",
   "9549a160004549ab": "ページが読み込まれませんでした。ページが表示されるまで要素の選択は利用できません",
-  "770d6036de8dbcb7": "このタブは T3 Code デスクトップアプリで開いています。",
+  "42e20188f5f4ff27": "This tab is open in the Bates Code desktop app.",
   "f106196e1bc1a00a": "プレビューをポップアウトできません",
   "0e3e43dd1a4b9723": "フローティングのブラウザープレビュー",
   "8e68e7854bab1b9f": "ポップアウトしたプレビューを閉じる",
@@ -12962,20 +12960,25 @@
   "38227f5b6b4c543f": "このプロンプトを開く",
   "167cf684e9d85641": "下書きとして開きます。[送信] を押すまで何も実行されません。",
   "7c0f0bd5e505a698": "このスレッドを開く",
-  "f66c1ed8d17e4dd5": "実行中のマシンに接続していれば、T3 Code で開きます。",
+  "c629cd87a3eaa1b5": "It opens in Bates Code if you're connected to the machine it runs on.",
   "cbc73ea0c2e9b6cb": "あなたのスレッドの 1 つを開きます。",
   "368639f5fb5b6e49": ["プルリクエスト ", ["pullRequest"]],
   "b70691c3397cbb6f": ["リポジトリ ", ["repository"]],
   "cd186c9e57ca07aa": ["モデル ", ["model"]],
-  "69ece49dd9a80d0f": [
+  "ed5421132ee7321b": [
     [
       "count",
       "plural",
       {
-        "other": [
-          "T3 Code は ",
+        "one": [
+          "Bates Code removed ",
           ["count"],
-          " 個の隠し文字を削除しました。送信する前にプロンプトを読んでください。"
+          " hidden character. Read the prompt before you send it."
+        ],
+        "other": [
+          "Bates Code removed ",
+          ["count"],
+          " hidden characters. Read the prompt before you send it."
         ]
       }
     ]
@@ -12984,7 +12987,7 @@
   "60abb7032bfcfda5": "デスクトップアプリで開く",
   "74da45ffb53c3ab1": "このプロンプトには隠し文字が含まれていました。悪意がある可能性があります",
   "2053d7c11214c657": "ここで続行",
-  "5765f408ae142259": "T3 Code を入手",
+  "fd9d554746f38d29": "Get Bates Code",
   "d2e48075c05360e5": "選択を記憶する",
   "f3498c9e655a4498": [
     "リンクで指定された ",
@@ -12999,7 +13002,7 @@
     " で提供されていないため、そのプロバイダーのデフォルトのモデルを使用します。"
   ],
   "4b20f4873b1cf837": "現在、プロジェクトなしでスレッドを開始できるマシンがありません。",
-  "fb8af8e37b486a3b": "このマシンはリンクからクローンできません。T3 Code を更新するか、コマンドパレットからリポジトリをクローンしてください。",
+  "1a773b2d61ac096e": "This machine cannot clone from a link. Update Bates Code on it, or clone the repository from the command palette.",
   "d15324f768b3e25e": "クローンは開始されましたが、プロジェクトが表示されませんでした。",
   "59be9c259fa76f57": [["repository"], " をクローンしています"],
   "1fe57bd1a1dcff23": "クローンが完了したら、もう一度このリンクを開いてください。",
@@ -13036,9 +13039,15 @@
   "3e42814d5a07cf27": "リンク",
   "2fa87a620c5db1e0": "プルリクエストをリンク",
   "d623762e04508b76": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " が ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     " へのマージを希望しています"
   ],
   "0c29d9cc83d6b7a4": "メンテナーのアクセス設定を保存できませんでした",
@@ -14477,7 +14486,7 @@
   "a29603c0eaad2794": "プルリクエストを検索、または label:bug",
   "15ee8bc75c1646fe": "先にプルリクエストを選択してください",
   "73b5306b70c02abc": "プルリクエストを読み込んでいます…",
-  "7b70b87449bbc2ac": "プルリクエストを参照するには T3 Code サーバーを更新してください。",
+  "917fa50f8fd60000": "Update your Bates Code servers to browse pull requests.",
   "afacf4f25b6a2a2a": [["error"], " 最後に読み込んだプルリクエストを表示しています。"],
   "0dbb6316a2cd3f42": "プルリクエストを更新しています",
   "46980a32845968e2": "さらに読み込んでいます",
@@ -14492,7 +14501,14 @@
   "90084d8fffa782d8": "あなたがリンク",
   "d7ed527e069220cf": "このスレッドから作成",
   "8f6d43742110dd63": "エージェントがリンク",
-  "a3d03da7c8b9912e": [{ "i": 1, "v": "v" }, " ", "にリンク"],
+  "a3d03da7c8b9912e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "にリンク"
+  ],
   "3b86a20ad2f01d95": "スタックで検出",
   "edd5611a96a67013": "除外済み",
   "3d6039f3e56f6448": "ホストの状態を待っています",
@@ -14524,8 +14540,24 @@
   "4b45e056cfaefaf6": "スレッドから除外",
   "5f029a6440de2840": "リンクされた項目を利用できません",
   "f4c3f09d10b451b3": "スレッドの環境を利用できません。",
-  "d2645d42c8609ac7": [["count", "plural", { "other": [["count"], " 件リンク済み"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], " 件オープン"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件リンク済み"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件オープン"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "監視中: チェックの完了、コメントの追加、ブランチの競合が発生するとエージェントが起動します",
   "15a560968264b0ed": "開く",
   "a4e0e1e0bad3dcd8": "リンクされたプルリクエストはありません",
@@ -14839,7 +14871,7 @@
   "20f3cb39c1f669d7": "ACP プロバイダーを無効にできませんでした",
   "47d6ece51d3ebbb2": "ACP エージェントからログアウトできませんでした",
   "d625821545e3ae43": "ネイティブセッション",
-  "d92270ccb20ba9fd": "エージェントが保持している会話を T3 のスレッドとして再開します。",
+  "e6dcbdd696d24e10": "Resume agent-owned conversations as Bates threads.",
   "e516960215bf709e": "セッションをインポートする前にプロジェクトを追加してください。",
   "8b3cdd5bc557db66": "ログアウトしています",
   "5271f62a8c9e39ef": "ログアウト",
@@ -14902,8 +14934,8 @@
   "b9ef8b708adba03c": "バックエンドにはローカルの SSH 構成、エージェント、トンネルを使用します。",
   "e147ee6a5a38e6cd": "ホスト",
   "5e11277c0af743da": "完全なペアリング URL をここに貼り付けると、両方のフィールドが自動的に入力されます。",
-  "4573320c3e8ab4b7": "このマシンはあなたの T3 Connect アカウントにあります。フォールバックルートとして使用できます。",
-  "7a790e431eace2aa": "T3 Connect を追加",
+  "6e06372b20ca116d": "This machine is on your Bates Connect account. Use it as a fallback route.",
+  "14ee8c5329b45fc6": "Add Bates Connect",
   "5cb52026e1ff75f1": "SSH ホストまたはエイリアス",
   "41f365a84e96f8ec": "ホストを読み込んでいます…",
   "1c39480bc32ff60c": [
@@ -15176,7 +15208,15 @@
   "e05df18a60c4310e": "共有ポリシー",
   "1a242d5421628927": "購読した間隔が経過した後に、バックグラウンド作業を実行してよいかを制御します。",
   "77fdf9a4e5c0285d": "リモートブランチの状態をバックグラウンドで更新します。",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "秒" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "秒"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "プロバイダーの状態確認の間隔",
   "bae66b38e31db722": "プロバイダーの利用可否、バージョン、認証状態を更新します。モデルカタログの更新はプロバイダーの更新確認に従います。",
   "4105164e21ea3baf": "ホストの電源モニター",
@@ -15215,8 +15255,8 @@
   "cd5e05a529847cb4": "システム設定を開けませんでした。もう一度 [許可] を試してください。",
   "47fc369e9a4a7dd4": "フルディスクアクセス",
   "a7d90441942c4c42": ["このインポートのために ", ["browser"], " の Cookie を読み取ります。"],
-  "77251d338cdf52b3": "まだアクセス権が必要です。許可したばかりの場合は、T3 Code を終了して開き直してから、インポートを再試行してください。",
-  "21e392c4f60f319d": "許可した後もアクセスが反映されない場合は、T3 Code を終了して開き直してから、インポートを再試行してください。",
+  "8c1df76a57d8c04d": "Access is still required. Quit and reopen Bates Code if you just allowed it, then retry the import.",
+  "16a0fd2067e6ba45": "If access doesn't update after you allow it, quit and reopen Bates Code, then retry the import.",
   "e4955b221bd7c8ed": "プロファイルの上限に達しました。インポート先の既存のプロファイルを選択してください。",
   "85ad4f28189b521f": "インポート元",
   "d61bde17529b8cf1": "インポート先",
@@ -15281,20 +15321,21 @@
     " が開いているため、まだ Cookie を読み取れません。終了してから続行してください。"
   ],
   "33e46d95a6e43975": "終了しました",
-  "9623c035979e93f8": [
-    "T3 Code に ",
+  "0c5ce9f345f5b223": [
+    "Let Bates Code read ",
     {
       "i": 1,
       "v": "v"
     },
-    " の Cookie の読み取りを許可"
+    "’s cookies"
   ],
-  "a3129436abe86cbd": [
+  "20bacdb074baaa1e": [
+    "To import cookies from ",
     {
       "i": 1,
       "v": "v"
     },
-    " から Cookie をインポートするには、T3 Code にフルディスクアクセスが必要です。システム設定でオンにしてから戻り、インポートを完了してください。インポートが終わったら再び取り消せます。"
+    ", Bates Code needs Full Disk Access. Turn it on in System Settings, then come back to finish the import. You can revoke it again once the import is done."
   ],
   "defcbc970d66a405": [
     {
@@ -15348,7 +15389,7 @@
   "23c1cb8450787fa4": "変更を準備しています…",
   "e5303c69b96c06dc": "変更を確認",
   "c2ab637b0bf64772": "デスクトップに接続しています…",
-  "a0b6b4d806b5ec1a": "ショートカットの接続を完了するには T3 Code を再起動してください。",
+  "b955ca2c557f7d0f": "Restart Bates Code to finish connecting your shortcut.",
   "85474a0da7454f91": "デスクトップのショートカット設定ファイルを使用します。カスタムの --config や NIRI_CONFIG で場所が変わる場合があります。",
   "b62fb1454a000d47": "デスクトップのショートカット設定ファイルを使用します。Omarchy では、デフォルトのファイルではなく独自のバインディングファイルを使用してください。",
   "1fea9b88e86bfcea": ["バックアップ: ", ["path"]],
@@ -15362,10 +15403,10 @@
   "256a718904049152": "ショートカット",
   "8e69f303e7e62311": "ショートカットを押してください。Esc でキャンセルします。",
   "8ab8ef3dc5c9ccbe": "保存されるのはこれらの変更だけです。バックアップを残します。",
-  "95e47bf4ef6fd9ca": "T3 Code にデスクトップの設定の読み取りを許可してください。変更は保存前にここで確認できます。",
+  "f26f4a244f8632d4": "Allow Bates Code to read your desktop settings. You'll review any changes here before saving.",
   "0f3ce8b38a3b806f": "トラブルシューティング",
   "b472a7b2482b54bf": "設定ファイル",
-  "09015c1f17899798": "T3 Code は、このファイルがインクルードしているファイルも読み取ります。",
+  "df58de8cb96ebb61": "Bates Code also reads any files included by this file.",
   "527020f2ae8b43af": [
     {
       "i": 1,
@@ -15377,14 +15418,14 @@
   "e1fcc4b74faaae02": "ショートカットを削除…",
   "efa55bbb1d3aa45e": "変更を確認",
   "3e02b74615e20d82": "手動セットアップ",
-  "5d5c589966c37d41": [
-    "停止するには T3 Code でキャプチャをオフにしてください。キーを解放するには ",
+  "746fde7c29dc7128": [
+    "Turn capture off in Bates Code to stop it. Remove the shortcut from",
+    " ",
     {
       "i": 1,
       "v": "v"
     },
-    " ",
-    "からショートカットを削除してください。"
+    " to free up the keys."
   ],
   "4bf700ad94c0c486": "ショートカットを追加しました",
   "cfbbe439fd61d6dd": "接続する ChatGPT アカウント",
@@ -15394,7 +15435,7 @@
   "647aa17e2ff223b1": "接続を削除",
   "182883a609f139c2": "ChatGPT で続行",
   "6b9b6ebc5d641bc1": "ChatGPT プランが接続されています",
-  "8eadb8b01f860f30": "T3 Code での対象となる使用には ChatGPT プランが使われます。共有の使用量とクレジットの設定は ChatGPT で管理してください。",
+  "8f7f04b63a1afdbd": "Eligible usage in Bates Code uses your ChatGPT plan. Manage your shared usage and any credit settings in ChatGPT.",
   "9fab133b45263f32": [
     {
       "i": 1,
@@ -15410,12 +15451,12 @@
   "e2965944edd98775": "t3 をインストールできませんでした",
   "53d25c6a8148e181": "t3 を削除できませんでした",
   "c5e4d388ae5d901d": "t3 を PATH に追加できませんでした",
-  "c194e14b8355cfd1": [
-    "新しいターミナルでは ",
+  "c350860faa685a21": [
+    "Another t3 at ",
     ["path"],
-    " にある別の t3 が先に実行されます。T3 Code の t3 を使うには、それを削除してください。"
+    " runs first in a new terminal. Remove it to use Bates Code's."
   ],
-  "003d296d65c98d09": "T3 Code の CLI を、どのターミナルからでも `t3` として実行できるようにします。",
+  "3c576f859dd95db0": "Run Bates Code's CLI as `t3` from any terminal.",
   "497204e7b2dfae2d": [
     ["path"],
     " にインストールしました。使うには新しいターミナルを開いてください。"
@@ -15521,10 +15562,10 @@
   "73e395d4cb08ad28": "Codex をインストールしています。",
   "2d911c334e9f2a0d": "Codex を確認しています。",
   "cbbe7293960a5d6f": ["インストール済みの Codex を使用中 · v", ["version"], "。"],
-  "8ab39dcbb580141d": ["T3 Code が管理 · v", ["version"], "。"],
+  "3db3a33ea01f09c1": ["Managed by Bates Code · v", ["version"], "."],
   "ce84e0c74d921247": "インストール済みの Codex を使用中。",
-  "971ac9e4c3a1fbad": "T3 Code が管理しています。",
-  "76b43259ce12e1d7": "T3 Code が Codex をダウンロードして管理します。",
+  "43a1b5dc360561ae": "Managed by Bates Code.",
+  "0383291c375e4d14": "Bates Code downloads and manages Codex for you.",
   "66f98835467ce801": "サインインを完了しています...",
   "222f13f4adfb81ed": ["OpenAI で ", ["email"], " として続行してください。"],
   "ba40572040ee5f0f": "ブラウザーでサインインを完了してください。",
@@ -15545,7 +15586,7 @@
   "06356117a40f80ea": "アカウントを再接続",
   "564d9e9e3de4ea8d": "Codex のセットアップの状態を読み取れませんでした。再接続して、もう一度お試しください。",
   "9a12ec418f919ea5": "バイナリのパス",
-  "1e1898a41b16669f": "T3 Code が選択しました。",
+  "348a1de65454efce": "Selected by Bates Code.",
   "5154ad8f04662671": "Codex のバイナリのパス",
   "3dade534f028d632": "ランタイムのパスを読み取れませんでした",
   "9fe8ab688d5a67b8": "CODEX_HOME のパス",
@@ -15565,7 +15606,7 @@
     },
     " としてサインインしています。"
   ],
-  "631ca7968ee42f73": "サインイン後に T3 Code に戻らない場合は、最後の localhost ページの URL を貼り付けてください。",
+  "333a10a9f2d403bd": "If sign-in doesn't return to Bates Code, paste the URL from the final localhost page.",
   "90f46dbf8782cfde": "接続",
   "2c2103f711ffceb5": "ブラウザーでサインインを試す",
   "f2400365e53495c3": "その他の接続方法",
@@ -15574,7 +15615,7 @@
   "c4e68ca143d1cb28": "アカウントを変更",
   "d356add77d113720": "切断",
   "ad6392ce4488c5dc": "既存の CLI を使用",
-  "a7c971fa72a5be93": "T3 Connect のデバイス",
+  "00d8a3a2f9ae685d": "Bates Connect devices",
   "9cadf972da80c2d7": [["name"], " を取り消しますか？"],
   "495adccdce09ec07": "デバイスを取り消せませんでした",
   "485d8d60c22f0aaa": [
@@ -15605,7 +15646,7 @@
       "v": "v"
     }
   ],
-  "220872060b083701": "T3 Connect 経由で接続したデバイスはまだありません。",
+  "91df9ee453d92410": "No device has connected through Bates Connect yet.",
   "4de11659532e840c": "失敗",
   "1bd6cbce8aeaade3": "未確認",
   "7c40c7c6662797ee": "接続の診断情報をコピーする際にクリップボード API を利用できませんでした。",
@@ -15706,7 +15747,7 @@
   "4b3ae2362abf9fda": "WSL バックエンド",
   "40054beb65cb31c5": "(デフォルト)",
   "d239ed7c6e542da6": "WSL のみ",
-  "b9afdfa7a2a0bdc8": "WSL バックエンドのみを実行します。変更すると T3 Code が再起動します。",
+  "1b1695b4dd8c85ef": "Run only the WSL backend. Bates Code restarts when this changes.",
   "ba3bf51fa2a6ae22": "WSL のみを実行",
   "6a8d63ab52d247dd": "Tailscale Serve を使用して、このバックエンドを MagicDNS の HTTPS URL で公開します。",
   "98d6a6eacdf5ff2b": "Tailscale HTTPS を有効にする",
@@ -15733,8 +15774,8 @@
   "a353886ba6693ab7": "承認済みクライアント",
   "320abbac2c297ca3": "ネットワークアクセスを有効にしますか？",
   "e3f8e8aa11137a18": "ネットワークアクセスを無効にしますか？",
-  "3b8f7de77090e308": "他のデバイスからネットワーク経由で T3 Code に接続できるようにします。アクセスを許可するにはデバイスをペアリングしてください。T3 Code が再起動します。",
-  "c54e82dfb776c756": "ローカルネットワーク経由で接続しているデバイスは切断されます。T3 Connect や Tailscale HTTPS などの既存のトンネルは引き続き動作します。T3 Code が再起動します。",
+  "b8980846b861a8fd": "Let your other devices connect to Bates Code over the network. Pair devices to give them access. Bates Code will restart.",
+  "b33a092228f08e5e": "Devices connected over your local network will disconnect. Existing tunnels, such as Bates Connect or Tailscale HTTPS, keep working. Bates Code will restart.",
   "cbe80eca0e698d0a": "再起動して有効にする",
   "2628614d596fcd69": "再起動して無効にする",
   "a2d5eb6f5a1d67ea": "WSL をオフにして Windows に戻しますか？",
@@ -15743,12 +15784,12 @@
   "25514bc3306419ab": "WSL バックエンドを起動",
   "05274816cd0b8669": "WSL バックエンドのみを実行しますか？",
   "c3e67c8230a47a12": "Windows バックエンドを再度有効にしますか？",
-  "3cc29418bc44d000": "T3 Code は Windows バックエンドで再起動します。WSL で開いたスレッドとプロジェクトはディストリビューション内に安全に残り、WSL を再度有効にすると再び利用できるようになります。",
-  "fe18ba9e7509e759": "WSL バックエンドが停止します。WSL で開いたスレッドとプロジェクトはディストリビューション内に安全に残りますが、WSL を再度有効にするまで T3 Code では利用できません。",
-  "fbf7274fe7a1fbfe": "T3 Code は新しいディストリビューションで WSL バックエンドを再起動します。現在のディストリビューションで実行中のセッションは中断されます。",
+  "f318891c12230642": "Bates Code will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.",
+  "e2aa4a19e5e4be88": "The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in Bates Code until you re-enable WSL.",
+  "e1e2caec8fc16097": "Bates Code will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.",
   "bf5ef5a44a36a059": "WSL バックエンドを Windows バックエンドと並行して実行しますか？それとも Windows バックエンドを停止して WSL のみを使用しますか？後で設定から変更できます。",
-  "0255a98cce960cf6": "T3 Code が再起動し、WSL バックエンドのみを起動します。この設定をオフに戻すまで、Windows 側のプロジェクトにはアクセスできません。",
-  "1014abcc6eb046f1": "T3 Code が再起動し、WSL と並行して Windows バックエンドを再び起動します。",
+  "bc4d8ddfa1b3e1b6": "Bates Code will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.",
+  "ff168b24d800340d": "Bates Code will restart and bring the Windows backend back up alongside WSL.",
   "033c5775e5fb5b00": "WSL のみを使用",
   "c920939b5c6dd8af": "両方のバックエンドを実行",
   "81c78109f4ae0e38": "Windows に切り替え",
@@ -15778,10 +15819,10 @@
   "5efa21c55ba2ac54": "この接続ではアクセスリンクを作成できますが、承認済みクライアントは表示できません。",
   "40335d08877bc746": "適用しています…",
   "84fc63fcbcce915e": "Tailscale HTTPS を無効にしますか？",
-  "ffc4349140138783": "T3 Code は Tailscale Serve なしでローカルバックエンドを再起動します。",
+  "353c2c2c96488d57": "Bates Code will restart the local backend without Tailscale Serve.",
   "336b538d6e55ed78": "再起動しています…",
   "cd7ad8d91a063d09": "Tailscale HTTPS をセットアップしますか？",
-  "fba4061567111460": "T3 Code は Tailscale Serve を有効にしてローカルバックエンドを再起動し、HTTPS トラフィックをこのバックエンドにプロキシするよう Tailscale に依頼します。",
+  "bf034e45a7f82e4a": "Bates Code will restart the local backend with Tailscale Serve enabled and ask Tailscale to proxy HTTPS traffic to this backend.",
   "2a0148ea9068a814": "HTTPS ポート",
   "7f4f2ba57d3d1c76": "1〜65535 のポートを入力してください。",
   "82af9c66caf2f40c": "HTTPS エンドポイント",
@@ -15813,12 +15854,12 @@
   "60edca873aeab5aa": "これらのデータベースには、履歴のクリーンアップで解放された領域がまだ残っています。各マシンでコマンドを実行して回収してください。バックグラウンドサービスが再起動します。デスクトップアプリが環境をホストしている場合は、先にアプリを終了してください。",
   "63e94f9165c2d8be": [["environment"], " の ", ["amount"]],
   "5e566004b35a229c": [["environment"], " の ", ["amount"], " を回収中"],
-  "b1212aaa86cd9e37": ["そちらの T3 Code は再起動し、約 ", ["minutes"], " 分で復帰します。"],
+  "4bd0d1685ec51adf": ["Bates Code there restarts and is back in about ", ["minutes"], " min."],
   "891e6a0042a5823d": [["environment"], " の領域を回収できませんでした"],
-  "ef19ce3a31623053": [
-    "そちらの T3 Code を再起動します。約 ",
+  "712ed95c92cb1472": [
+    "Restarts Bates Code there. It will be offline for about ",
     ["minutes"],
-    " 分間オフラインになります。"
+    " min."
   ],
   "127d03b4d22e1c7e": ["前回の試行は失敗しました: ", ["reason"]],
   "2b083cdcf213ce2f": "回収",
@@ -15835,17 +15876,18 @@
     },
     " を回収しますか？"
   ],
-  "40864ced7f2450e1": [
+  "e3330425d84e95f8": [
+    "Bates Code on ",
     {
       "i": 1,
       "v": "v"
     },
-    " の T3 Code は停止してデータベースを再構築し、再び起動します。約 ",
+    " stops, rebuilds its database, and starts again. It will be offline for about ",
     {
       "i": 2,
       "v": "v"
     },
-    " 分間オフラインになります。再起動すると実行中のエージェントは停止します。"
+    " min. Running agents stop when it restarts."
   ],
   "c56b618d212bf018": "再起動して回収",
   "2f712bd044f73b7d": "環境を確認しています…",
@@ -15966,7 +16008,7 @@
   "d489f6ab9a0ef0cd": "リソース履歴",
   "2f19f17367b3ab23": "リソース履歴を更新",
   "cb4cf9fd738f6d4d": "CPU 時間",
-  "4721d7f4ca1f7953": "選択した期間における T3 サーバーのルートプロセスとその子孫の、おおよそのアクティブ CPU 時間です。サンプリングされたプロセスが CPU を使用している間だけ増加し、期間が移動すると古いサンプルは除外されます。",
+  "c0800ff209535fcb": "Approximate active CPU time for the Bates Code server root process and its descendants during the selected window. It grows only while sampled processes use CPU and older samples leave as the window moves.",
   "683c45c1912cd9de": "サンプル",
   "c3b9d0afcb711282": "サーバーがメモリに保持しているプロセスのサンプルです。サーバーは診断を開いている間だけサンプリングし、サーバーの再起動時にリセットされます。",
   "6fc1033f8bf7f4ed": "間隔",
@@ -16085,7 +16127,9 @@
   "ead3fcfb887f845b": "ルートを追加",
   "cc0b642bad761dcd": "使用中",
   "9270e2da9105b813": "サインインが拒否されました",
+  "4756c9532bee31ff": "Removed when you sign out of Bates Connect or switch accounts.",
   "191fa21f1cfda1ef": "ホストがこのデバイスのサインインを拒否しました。「ルートを追加」でこのアドレスを再度ペアリングしてください。",
+  "9ca1de0bb8df1855": "Pair this address so it keeps working without Bates Connect. The host lists this device under Sharing & access.",
   "219bc3612d646a01": "ルートを削除",
   "e2095f820dbc3072": [["route"], " 経由"],
   "b6c07ff58fac32f9": "このブラウザ",
@@ -16179,9 +16223,9 @@
       }
     ]
   ],
-  "63227b6956602b1e": [
+  "6e753637b1dca714": [
     ["label"],
-    "、T3 Connect アカウントにあり、このアプリには未追加。",
+    ", on your Bates Connect account, not added to this app. ",
     ["status"]
   ],
   "386326d53cb75a3d": [["status"], "。リンクは不明"],
@@ -16423,9 +16467,9 @@
   "82af8a0e0d14fc69": "カスタム検索 URL",
   "31d7676b713825e4": "検索語句が入る位置に %s を使用します。",
   "a34a786b38317a5a": "%s を含む http または https の URL を入力してください。それまでは DuckDuckGo で検索します。",
-  "990d57f287b68a18": "プルリクエストのリンクをクリックすると T3 Code で開きます。オフにすると、他のリンクと同様に Git ホストで開きます。",
-  "7db68e9926f245ec": "「プルリクエストを T3 Code で開く」をデフォルトにリセット",
-  "90aa1603550454ad": "プルリクエストを T3 Code で開く",
+  "49443a5d8866edf2": "Clicking a pull request link opens it in Bates Code. Turn off to open pull request links like any other link, on your git host.",
+  "22a9ec54ba9825fe": "Reset open pull requests in Bates Code to default",
+  "fe94e768977a40b5": "Open pull requests in Bates Code",
   "62017ef7b25bf4cd": "一部の環境でデバイス設定を保存できませんでした",
   "1fa14cc049b3d8bc": [["environments"], " を更新できませんでした。"],
   "b54d5742ca89d371": "更新",
@@ -16656,7 +16700,7 @@
   "0d1271defa812dae": "keybindings.json を開く",
   "ba861fd9cbf4595e": "キーボードショートカットを変更するには環境に接続してください。",
   "d2579ef5c9a5da83": "この接続ではキーボードショートカットを表示できますが、変更はできません。",
-  "64b7e0256ef5677d": "T3 Code はこの条件をまだ認識していません。保存はできますが、ランタイムが提供しない限り一致しない可能性があります。",
+  "c890a1da88203d23": "Bates Code does not recognize this condition yet. It can still be saved, but it may not match unless the runtime provides it.",
   "be1f3ea0fa490562": "両方の条件が当てはまる場合は、最後に一致した割り当てが優先されます。",
   "bc73d7a0c9ccc021": "ビジュアル編集を続けるには、上の式を修正してください。",
   "7189314b73d9fe61": "未割り当て",
@@ -16667,9 +16711,9 @@
   "30744965b7824336": "オフ",
   "67b629d0f2dcabdb": "依頼したとき",
   "7649181bd2173f19": "自動",
-  "a0027242afc82925": "エージェントは T3 チームにフィードバックを送信しません。",
-  "a5660eb857f3a3e2": "依頼すると、エージェントが T3 Code についての短いレポートを表示し、承認した場合に T3 チームへ送信します。",
-  "f3bab99c3035d8e4": "エージェントが自ら遭遇した T3 Code の問題も報告します。たとえば、T3 ツールの失敗などです。",
+  "8775eb8ca6f5bc0f": "Agents send no feedback to the Bates Code team.",
+  "f7e793b3630eab42": "When you ask, agents show you a short report about Bates Code and send it to the Bates Code team if you approve.",
+  "9704c92ed7846527": "Agents also report Bates Code problems they hit on their own, such as an internal tool that failed.",
   "9d32746c0e493ffb": "ベータ",
   "305873990baf4738": "サイドバーのスレッドをプロジェクトフォルダーにまとめます。ピン留めしたスレッドは上部に残り、スヌーズ中と対応済みはフォルダーの下に表示されます。",
   "36cb362e5532a52c": "シンプルなサイドバーをオフにする",
@@ -16683,10 +16727,9 @@
   "ce10c93218c1a0df": "スレッドグループとそのスレッドをグループのアイコンの色で色付けします。",
   "76d55f86413808ad": "グループの色を背景に表示",
   "0fe6e693462795bc": "ベータ スレッド グループ 色付け 色 背景 ハイライト サイドバー tint colour background",
-  "53d1365efb943e75": "スレッドをゲストと共有します。ゲストはブラウザーでライブで閲覧し、あなたが承認したメッセージを送信できます。ゲストリンクを使うには T3 Connect にサインインしてください。",
   "8d64869059ad6f90": "ゲストリンク",
+  "99721071a70e5499": "Run multi-step workflows from files in the workflows folder of this server's Bates Code home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.",
   "1c1929d5704758d3": "リンクされた環境",
-  "612cd1682e2c6ea7": "このサーバーの T3 ホームにある workflows フォルダーのファイルから、複数ステップのワークフローを実行します。コマンドパレットから開けます。オフの間はそのフォルダーの内容は実行されず、実行はオンに戻るまで待機します。",
   "b43641ed4dc3539a": "ワークフロー",
   "1740c3938dd7faa9": "各ワークフローが履歴に残すスキップされた実行の数です。古いスキップされた実行は削除されます。何かを行った実行は常に残ります。",
   "a8db80235fa5f820": "保持するスキップされた実行をデフォルトに戻す",
@@ -16695,41 +16738,13 @@
   "8c876bf61f962449": "対応しているプロバイダーでは、ターンの後、空の入力欄に次のメッセージの予測を表示します。Web とデスクトップでは Tab、モバイルではスペースで使用します。毎回、プランでキャッシュされたリクエストが 1 つ追加されます。開いているスレッドに変更を反映するには再起動が必要な場合があります。",
   "ab8c13ed56c1c28b": "次のプロンプトを提案",
   "bfe8496c33b2169d": "バックグラウンド圧縮",
-  "4674823505f89562": "エージェントは T3 Code を経由して HTTP MCP サーバーに接続します。T3 Code がサインインを行い、その情報をエージェントの設定に含めません。他の場所でサインインしたサーバーは、ここで改めてサインインします。開いているスレッドは、エージェントの再起動時に切り替わります。",
+  "cafecac989d654ae": "Agents reach HTTP MCP servers through Bates Code, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.",
   "889c35cc22f62748": "MCP ゲートウェイ",
   "a9a30551ce8c448f": "Simlock デバイスホスト",
-  "852caba091be79ab": "Mac では、すべてのファイルを書き込む代わりに、T3 ホームフォルダーにキャッシュしたチェックアウトから新しいワークツリーを複製します。できない場合は Git の通常のチェックアウトを使います。オフにするとキャッシュは削除されます。",
+  "df4016284e814fe7": "On a Mac, clone new worktrees from a checkout cached in the Bates Code home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "eaa192350a5a77de": "高速ワークツリーチェックアウト",
   "c883c4e2a030429c": "選択したマシンでは、エージェントのフィードバックモードが異なります。",
   "81db114dcfa23e26": "エージェントのフィードバック",
-  "ec7623deed751c05": [
-    "スレッドをゲストと共有します。ゲストはブラウザーでライブで閲覧し、あなたが承認したメッセージを送信できます。T3 Connect が必要です。サインインして、",
-    " ",
-    {
-      "t": "Link",
-      "i": 1,
-      "c": "共有とアクセス"
-    },
-    " でこのマシンをリンクしてください。オフにするとすべてのゲストリンクが停止します。"
-  ],
-  "ce6a3933a976ac7e": [
-    "デバイスパネルが、",
-    " ",
-    {
-      "t": "Link",
-      "i": 2,
-      "c": "デバイス"
-    },
-    " で追加した自分の",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "Simlock"
-    },
-    " ",
-    "プールからシミュレーターとエミュレーターを借りられるようにします。アルファ版のため、変更されたり動作しなくなったりする可能性があります。T3 Code が Simlock をインストールすることはありません。"
-  ],
   "3836976622328d61": "ここのエージェントがリンク先でできること",
   "b20c269e7ad96f42": "エージェントがリンク先で得られるアクセス権は、ここでのモードを超えることはありません。フルアクセス未満の場合、このリンクが開始したスレッドだけを変更でき、そのマシン自体のスレッド、プロジェクト、設定は変更できません。",
   "3aea27773d2ebc38": "別のアドレス…",
@@ -16810,7 +16825,7 @@
   "03860d65c4052ab5": "リンク済みのマシンを確認しています…",
   "6ae265d3fb660da8": "リンクされた環境を読み込めませんでした",
   "0b6c86f601844b68": "リンクされた環境はありません",
-  "d50466100b38d76a": "VPS など T3 Code を実行している別のマシンをリンクすると、ここのエージェントがそこでスレッドを起動して操作できます。",
+  "e28250965992e5ce": "Link another machine running Bates Code, such as a VPS, so agents here can launch and drive threads there.",
   "193ef0f7d070bed2": [["via"], " は ", ["target"], " からペアリングコードを取得できませんでした"],
   "bd3cdefd7c725f7f": "代わりに、そのアドレスとそこで発行したペアリングコードを入力してください。",
   "0e731b3862330fb5": "環境をリンクできませんでした",
@@ -16839,10 +16854,10 @@
     " が応答すればそこでのセッションも終了します。"
   ],
   "0c2beb684fd0c722": [["label"], " が応答しませんでした"],
-  "17acf807aa38a29a": [
-    "そこでのセッションも終了するには、",
+  "2ee60dc0fba3e5f4": [
+    "Revoke \"Bates Code · …\" in ",
     ["label"],
-    " の「共有とアクセス」で \"T3 Code · …\" を取り消してください。"
+    "'s Sharing & access to end the session there too."
   ],
   "135dc50eb50cd920": "リンクを削除できませんでした",
   "130e51beb6cf5aad": "環境をリンク",
@@ -16860,25 +16875,23 @@
   "0437f14dc850d81d": [["environment"], " の負荷の優先度"],
   "a49a651079f9664d": "共有プロジェクトの新しいスレッドは、各マシンの優先度で重み付けしたうえで、CPU とメモリの空きが最も多いマシンで開始されます。",
   "eee9cceb562f819c": "この設定を変更できませんでした。",
-  "d05c902c7595fac6": "このコンピューターでエージェントを実行します。オフにすると、T3 Code はリモート環境でのみ使用します。",
+  "a65682e1ab3075c3": "Run agents on this computer. Turn off to use Bates Code only with remote environments.",
   "6dae9abc78e31699": "オフになっています。エージェントはリモート環境でのみ実行されます。",
   "c876a52d35e9bda6": "ローカル環境",
   "98f22d2462790e6b": "ローカル環境をオフにしますか？",
   "b0923967c1b81c03": "ローカル環境をオンにしますか？",
-  "7df5338e0ff40aa1": "T3 Code はこのコンピューターでサーバーを実行せずに再起動します。ここで実行中のエージェントとターミナルは停止し、他のデバイスはこのコンピューターに接続できなくなります。プロジェクト、履歴、リモート環境には影響しません。",
-  "e23483a27292247a": "T3 Code が再起動し、このコンピューターで再びサーバーを実行します。",
+  "1fb1ef4f573833c5": "Bates Code will restart without running a server on this computer. Any agents and terminals running here will stop, and other devices will no longer be able to connect to this computer. Your projects, history, and remote environments are unaffected.",
+  "2fedbb4ff95944f3": "Bates Code will restart and start running a server on this computer again.",
   "ad4c0dc7cb149010": "再起動してオフにする",
   "6cf55bab5d92fa90": "再起動してオンにする",
   "46d479d1b152442f": [["server"], " を保存しました"],
   "d4a54e392cc7b9aa": [["server"], " を追加しました"],
   "f59c4eab59b5c8dd": "MCP サーバーを追加",
   "d3262164682ff1f5": [["server"], " を編集"],
-  "66436082d2f0231b": [["server"], " を T3 Code に追加"],
-  "8c7e8e15a62e2dea": "T3 Code の接続方法",
   "b9c4c7d3dfe7987e": "クライアント登録",
   "e97d4e7821636f8b": "保存済み。入力すると置き換わります。",
   "29dd981bf838aad1": "クライアントにある場合のみ",
-  "a09e9567c6f08d66": ["T3 Code はこれらの設定を引き継ぎません: ", ["settings"], "。"],
+  "dcec7e268b37199b": ["Bates Code doesn't keep these settings: ", ["settings"], "."],
   "be21b2f58d2e4c60": "ヘッダー名",
   "1894118c5ac15892": "変数名",
   "3bcdb4aa83c99ebf": "値",
@@ -16886,7 +16899,7 @@
   "9d81377ebcc1ad8c": [["name"], " の値"],
   "305dbd9eab931373": "ヘッダーを削除",
   "a8f1086a51ee475d": "変数を削除",
-  "6c0859dc1af3b156": "すべてのエージェントが T3 Code から利用します。エージェント自身の設定は変わりません。",
+  "b6e4e65d88ea2eb7": "Every agent gets it from Bates Code. The agent's own config stays as it is.",
   "c6441dec648218e1": "この環境のすべてのエージェントが利用します。",
   "dc634d8a4725cea7": "URL",
   "4b38d6d240fa28ea": "引数（1 行に 1 つ）",
@@ -16905,15 +16918,15 @@
   "8bc4b2121710b2ea": "クライアント登録",
   "5f35cdb6701a255d": "自動",
   "503855211a14e0ae": "手動",
-  "f119b08bc6441449": "Google など、T3 Code によるクライアント登録を許可しないサーバー向けに、サーバーで登録したクライアントを使います。",
-  "86e96d05466345ab": "サーバーが OAuth でサインインし、許可している場合、T3 Code が自動でクライアントを登録します。",
+  "e55d5144e9db6347": "Use a client you registered with the server, for servers such as Google's that don't let Bates Code register one.",
+  "89fe3b0db0ef4ba5": "Bates Code registers a client itself when the server signs in with OAuth and allows it.",
   "43c1f0f9ff920a00": "クライアント ID",
   "c684ff9c409fc8c0": "クライアントシークレット",
   "2645be659a9140fb": "発行者（サーバー自身と異なる場合）",
   "7cdd2d273988c65d": "トークンエンドポイント（発行者のアドレスと異なる場合）",
   "ef9d2fa913e924e7": "この MCP サーバーは存在しません。",
   "27b44316eab62b46": "サーバーを追加",
-  "47ad995f980033f7": "T3 Code にはこの名前のサーバーがすでにあります。",
+  "6c20d243827ddca2": "Bates Code already has a server with this name.",
   "d5ae1220fef464ca": "小文字、数字、- と _ を使い、先頭は文字にしてください。",
   "b8f689eb90bde889": "サーバーを起動するコマンドを入力してください。",
   "5997d8db800cf069": "サーバーの URL を入力してください。",
@@ -16950,21 +16963,6 @@
   "9c44d877725e13a7": "スマートフォンやタブレットからサーバーに接続します。",
   "a70037f5ab490816": [["store"], " のリンク"],
   "cdcdc54a444a3636": "スマートフォンのカメラでスキャンしてください。",
-  "3f2d35c74165d3fb": [
-    "T3 Code で複数の ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " アカウントを管理することはお勧めしません。",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "詳細"
-    }
-  ],
-  "b98758fde5f1896b": "スレッドが完了、失敗したとき、または入力や承認が必要なときにシステム通知を表示します。T3 Code を開いている間、このデバイスに適用されます。",
   "8f3543ce0f2efc8f": "通知には、HTTPS で接続した対応ブラウザーかデスクトップアプリが必要です。「サウンドのみ」は引き続き使用できます。",
   "ef17f1556922239b": "このブラウザーでは通知を利用できません。「サウンドのみ」は引き続き使用できます。",
   "9ee6f063bf6f5ed6": "ブラウザーまたはシステムの設定で通知を許可してから、このオプションをもう一度選択してください。「サウンドのみ」は引き続き使用できます。",
@@ -17418,7 +17416,7 @@
   "49c842ce00271970": "Kiro CLI バイナリのパスです。",
   "8c50f508a32ef536": "この環境上の Muse Code バイナリのパスです。そのホストで muse login を実行してサインインしてください。",
   "55c5e772a15a272b": "OpenCode バイナリのパスです。",
-  "a52641d13d0ce376": "空欄にすると、必要に応じて T3 Code がサーバーを起動します。",
+  "ef31b944b2a9b72e": "Leave blank to let Bates Code spawn the server when needed.",
   "85ed7d87f9d82e97": "ホストに別途保存されます。",
   "05100e67460b0231": "Pi コーディングエージェントのバイナリのパスです。",
   "0cd1d572e8d4d0de": "セッション開始時に pi --mode rpc に渡す追加の CLI 引数です。",
@@ -17467,8 +17465,7 @@
   "e466d65f3252de93": [["provider"], " を更新できませんでした"],
   "f3d22b20bb1626fd": "プロバイダーの更新コマンドを開始できませんでした。",
   "bf8dc75bfb03ff52": "プロバイダーのインスタンスを更新できませんでした",
-  "16cd2351d95d9dbc": "この設定は、この環境で動作している T3 Code のバージョンには存在しません。",
-  "1e152e52e1854268": "この環境はこの設定に対応していません。環境の T3 Code を更新してください。",
+  "2084adc5845ac2a2": "This environment does not support this setting. Update Bates Code on it.",
   "169deb753849aaea": [["provider"], " プロバイダーのインスタンスを削除しますか？"],
   "c7cbf68c5346e288": "プロバイダーのインスタンスを削除できませんでした",
   "e2b388715f77b641": "プロバイダーは削除されましたが、管理対象のファイルが残っています",
@@ -17536,6 +17533,7 @@
   "5970e844f127f37f": "ダウンロードしたランタイムを削除",
   "b539d9ac22f1d10e": "セットアップのステータスを再試行",
   "47707c446d5d4f6b": "今はスキップ",
+  "61ffbbeacb028d54": "Welcome to Bates Code",
   "b745d481a18e6108": "オフ",
   "66767f7dc1521327": "PR の読み取り",
   "37db37a785bc7fb1": "読み取りと操作",
@@ -17545,7 +17543,7 @@
   "e91d7f236678f00d": [["environment"], " のプルリクエストのルーティング"],
   "ae4761ddc038b102": "ここで信頼したマシン同士は、互いのソース管理のアクセス権を通じて PR のデータを読み取れます。両方のマシンで有効にしてください。「読み取りと操作」では、所有するマシンより広い権限が使われる場合があります。この設定はこのデバイスにのみ適用されます。",
   "add9fe899cdbb545": "名前を変更するには、この環境に接続してください。",
-  "b628f596e7e9e45d": "名前を変更するには、この環境の T3 Code を更新してください。",
+  "6ff9bb3d361db297": "Update Bates Code on this environment to rename it.",
   "d9b307729a2ddeaf": "マシン名",
   "7a5b4572ef7aeae7": "環境の名前を変更",
   "5316e9d9a5da0eb9": [["value"], "秒"],
@@ -17701,7 +17699,7 @@
   ],
   "e3f32bcf2e8f7f4e": "操作別の論理バイト数",
   "1f9cf5bf4b81c465": "ネイティブカウンターは、どのプロセスが読み書きしているかを特定します。これらのアプリケーションレベルのカウンターは既知の T3 の操作を特定するため、プロセスの急増を特定の永続化やログの処理と関連付けられます。",
-  "e3349eb2353ee27c": "新しいデバイスの承認がオフになっているため、T3 Connect アカウントにサインインしている取り消し済みのデバイスは自動的に再接続できます。",
+  "2c839592da423cdb": "Approval for new devices is off, so a revoked device signed in to your Bates Connect account can connect again on its own.",
   "080160002915c666": "新しいデバイスに承認を要求",
   "73dd0f86f5363431": "再接続する前に、ここでデバイスを承認する必要があります。",
   "7df42b68a7c35187": ["再接続中: ", ["error"]],
@@ -17728,7 +17726,7 @@
       }
     ]
   ],
-  "356a351409aa54b5": [["label"], " サーバー"],
+  "a9f9d6964d1e0fdd": [["label"], " server"],
   "7c16da895b8f6c2a": "更新",
   "b0c86b3130480d20": [["label"], " をオフにする"],
   "84cc62623bcaa084": [["label"], " をオンにする"],
@@ -17741,8 +17739,8 @@
     "トンネルに接続しました。この URL を ChatGPT などのホスト型エージェントに渡してください: ",
     ["url"]
   ],
-  "eda6494582f84615": [
-    "現在 T3 Connect に接続できません。トンネルが復旧すると、ホスト型エージェントでこの URL を使用できます: ",
+  "cce07d9e6993ba9a": [
+    "Bates Connect is unreachable right now, so a hosted agent can use this URL after the tunnel recovers: ",
     ["url"]
   ],
   "1172f362d3063199": ["この URL を ChatGPT などのホスト型エージェントに渡してください: ", ["url"]],
@@ -17754,38 +17752,38 @@
     "この URL をこの環境にアクセスできるエージェントに渡してください: ",
     ["url"]
   ],
-  "b8f44a763ace96d3": "T3 Connect を有効にする",
-  "fc5549cab6822df0": "あなたのセッションには T3 Connect のアクセスを管理する権限がありません。",
-  "9b086ada248a0cfa": "T3 Connect をリンクしました",
-  "74d6d38817869b6c": "T3 Connect のトンネルを無効にしました",
-  "7ef07a30b9120e57": "T3 Connect のリンクを解除しました",
-  "9ce3c5d5f38998ec": "この環境は T3 Connect 経由で利用できます。",
+  "3911639728cfa568": "Enable Bates Connect",
+  "5f246c61301bd872": "Your session does not have permission to manage Bates Connect access.",
+  "2ccc04d303ef26e0": "Bates Connect linked",
+  "0164ab2998d32285": "Bates Connect tunnel disabled",
+  "13ec35d080a77817": "Bates Connect unlinked",
+  "10af9c9b088c079b": "This environment is available through Bates Connect.",
   "5fe066e3511629ad": "管理対象のトンネルを削除しました。エージェントのアクティビティの公開はオンのままです。",
-  "6268eb400821094a": "この環境は T3 Connect 経由で利用できなくなりました。",
+  "81e121da4cb8b3c4": "This environment is no longer available through Bates Connect.",
   "5039c51daa949346": "エージェントのアクティビティを有効にしました",
   "bb7518996f4e5b4a": "エージェントのアクティビティを無効にしました",
   "1dd3bbf9648270cd": "この環境はエージェントのアクティビティの公開を停止します。",
   "9e1e1979787e6e67": "オフライン中の Webhook を保持します",
   "2cab47bc07d1607d": "Webhook を保持しなくなりました",
-  "f871334ad1caf132": "この環境がオフラインの間、T3 Connect は Webhook のリクエストを最大 24 時間保持します。",
+  "041b752a33f3e24b": "Bates Connect keeps webhook requests for up to 24 hours while this environment is offline.",
   "286fdd2dd3d73246": "オフラインの環境へのリクエストは失敗するようになりました。すでに保持されているものは引き続き配信されます。",
-  "edb54d5ea6d50d9e": "T3 Connect 経由でこの環境を他のデバイスから利用できるようにするには、サインインしてください。",
-  "4f96b56e5ee2e4dc": "この環境は T3 Connect から削除されました。再度リンクするにはオンにしてください。",
-  "ab9e1df2e5b6ad0b": "T3 Connect はオンですが、他のデバイスからこの環境に到達できません。",
-  "62af7bbbac72b205": "T3 Connect はオンです。到達可能性はまだ確認されていません。",
-  "fecead165d17a845": "T3 Connect が同期していません。この環境はエージェントのアクティビティを公開するためだけにリンクされているため、他のデバイスは接続できません。修復するには T3 Connect をオンにしてください。",
-  "96c9afd98d0a44c0": "この環境は T3 Connect から削除されました。再度リンクするには、ホストで `t3 connect link` を実行してください。",
-  "a34cfac991ecd766": "ホストで `t3 connect link` を実行してから、そこで T3 Code を再起動してください。",
+  "14e9c573a490effc": "Sign in to make this environment available to your other devices through Bates Connect.",
+  "d69e59595063d49d": "This environment was removed from Bates Connect. Turn it on to link it again.",
+  "8d1c183751e2b6ba": "Bates Connect is on, but other devices cannot reach this environment.",
+  "ca5b59e3021f5e98": "Bates Connect is on. Reachability has not been checked yet.",
+  "89e3bb02bcc3fc15": "Bates Connect is out of sync. This environment is linked only to publish agent activity, so other devices cannot connect. Turn Bates Connect on to repair it.",
+  "b1d800b84fc560e0": "This environment was removed from Bates Connect. Run `t3 connect link` on the host to link it again.",
+  "2db1b660874174e6": "Run `t3 connect link` on the host, then restart Bates Code there.",
   "6e2e0ba1e1976ebf": "モバイルの通知とライブアクティビティにアクティビティを送信するには、サインインしてください。",
-  "ca17332d83eb1bd3": "T3 Connect を使わずに、モバイルの通知とライブアクティビティにアクティビティを送信します。",
+  "2cc8cf12de852a98": "Send activity to mobile notifications and Live Activities without Bates Connect.",
   "d7034d415686736e": "エージェントのアクティビティをモバイルクライアントに公開",
-  "27a7289166eacd48": "この環境がオフラインの間、Webhook のリクエストを最大 24 時間保持してから配信します。オフの場合、T3 Connect はリクエストを転送するだけで何も保存しません。",
+  "c15eb1d2ece3ae8c": "Keep webhook requests for up to 24 hours while this environment is offline, then deliver them. Off: Bates Connect only forwards requests and stores nothing.",
   "5f669fd5872b89f4": "この環境がオフラインの間、Webhook のリクエストを保持",
-  "3d1d92c9a884cd2a": "新しい T3 Connect デバイスに承認を必須にする",
+  "96572d1d811cc19b": "Require approval for new Bates Connect devices",
   "3bcb3fc1a1c35db7": "あなたのセッションにはアクセスを管理する権限がありません。",
-  "02e1b594e2acb6ed": "T3 Connect",
+  "30e0c6e423c813a0": "Bates Connect",
   "74e07ef595e2da40": "これらの設定を編集するには、「リレーの表示」と「リレーの管理」の両方の権限でこの接続をペアリングしてください。",
-  "381a8aa201ad37bb": "「環境を追加」をクリックして別の環境をペアリングするか、T3 Connect から接続してください。",
+  "1c51edcd125245b0": "Click “Add environment” to pair another environment, or connect one from Bates Connect.",
   "65bd4de1da736b95": "「環境を追加」をクリックして別の環境をペアリングしてください。",
   "579a261154e2db62": "MCP URL をコピー",
   "4a1e6124e121d54f": "トレース ID をコピー",
@@ -17902,7 +17900,7 @@
   "4f24fa4f183c947d": "無効な間隔",
   "20ff7cde5d7004c3": "1 分以上の間隔を入力してください。",
   "5e234c337a1af33b": "ここでは「1 回」を利用できません",
-  "5c0fceefa6b12b2c": "この環境では古い T3 Code が動作しています。1 回限りのタスクをスケジュールするには更新するか、別のスケジュールを選んでください。",
+  "8d1ec585771895c5": "This environment runs an older Bates Code. Update it to schedule a one-time task, or pick another schedule.",
   "99799e968e7056d2": "チェックアウトのパスが必要です",
   "cab08d42617e77cc": "実行するチェックアウトのパスを入力してください。",
   "e9cb2528597b7ea5": "スケジュールタスクを保存できませんでした",
@@ -18045,13 +18043,13 @@
   "64f4418aeb64d5dc": "1Password アカウントを追加してから、プロバイダー変数のソースとして選択してください。",
   "89f807b5e63060fe": "アカウントの表示を切り替え",
   "c65abbd37077ac5b": ["未対応のプロバイダー (", ["kind"], ")"],
-  "4894cdf29cd39a41": [
-    "シークレットプロバイダーを管理するには、",
+  "e594193309931c55": [
+    "Update Bates Code on ",
     {
       "i": 1,
       "v": "v"
     },
-    " の T3 Code を更新してください。"
+    " to manage its secret providers."
   ],
   "13d4f258e93f1dc1": "プロバイダー変数の読み取り元となるシークレットプロバイダーを管理するには、環境に接続してください。",
   "88466f5a03be2419": "環境全体の設定です。変更するには環境を選択してください。",
@@ -18374,9 +18372,9 @@
   ],
   "f21837892a7c1322": "エージェントの確認、プロジェクトのインポート、スマートフォンのセットアップができます。",
   "4caaafb5bd6e5556": "法的情報",
-  "3f03f3e80b3c8c28": "T3 Code が収集する仮名化された製品の使用状況データを含め、データの取り扱いについて。",
+  "a8bae892fcaeda10": "How we handle your data, including the pseudonymous product usage data Bates Code collects.",
   "839480a750be0623": ["データの取り扱いについて。", ["telemetryOff"]],
-  "54519fa37a8ba2b2": "T3 Code が使用する依存関係、アセット、オプションのツールに関する通知。",
+  "fc510761e94edce0": "Notices for dependencies, assets, and optional tools used by Bates Code.",
   "e39a57514be028e9": "レビュー",
   "7c0512387c3a42ea": "安定版",
   "3476687eaa175b32": "Nightly",
@@ -18743,7 +18741,7 @@
   "7c4ba57761477cff": "アプリのテキストのキャプチャを許可できませんでした",
   "f39eb68f8fe1edc6": "このショートカットを確認できませんでした。",
   "33de3826e1268c6a": "ショートカットを押してください。Esc でキャンセルします。",
-  "fe5dae7423558ddf": ["T3 Code はすでにこれを「", ["command"], "」に使用しています。"],
+  "41b1a4477eedd6e9": ["Bates Code already uses this for \"", ["command"], "\"."],
   "eb34ce091b425e55": "ショートカットを確認しています…",
   "8babdbdd84de9c84": "保存できます。",
   "3f6cbae9912730a2": "Ctrl+Shift+2 などのショートカットを試してください。",
@@ -18782,7 +18780,7 @@
   "2d192f49e02b8859": "アクセス",
   "17c269657b2c23a1": "ショートカット",
   "1815b62081d354ef": "拡張機能をインストール",
-  "61012ca3fada17ac": "T3 Code の GNOME 拡張機能を使うと、他のウィンドウをキャプチャして下書きに取り込めます。インストール後に一度サインアウトしてください。",
+  "a26507a4d0d6ed79": "The Bates Code GNOME extension lets you capture other windows and bring them into your draft. Sign out once after installing.",
   "08a52827eb121ee5": "拡張機能をインストールしました",
   "82803d4b15897dd5": "作業内容を保存してから、サインアウトしてもう一度サインインしてください。セットアップはこの画面から続けられます。",
   "7fa9827113b721e0": "拡張機能を更新",
@@ -18790,13 +18788,13 @@
   "c0b46f14d6e28750": "GNOME 拡張機能を許可",
   "18d968335ebca0e2": "GNOME 拡張機能を開いて拡張機能をオンにしてから、もう一度確認してください。",
   "9f3f07294dea7d56": "拡張機能を有効にする",
-  "d68983a388835743": "ウィンドウのキャプチャを開始するには、T3 Code SnapShots を有効にしてください。",
+  "afbf2f4c812d8862": "Enable Bates Code SnapShots to start capturing windows.",
   "a89203266254bb69": "キャプチャの準備ができました",
   "f9e09253d998c3a3": "次に、ショートカットを選択してください。",
   "76a265aaea458a65": "自動キャプチャは利用できません",
   "a34017c7bb90d72b": "コマンドパレットの「スナップショットを撮る」でウィンドウを選択してください。",
   "9368ba432b822921": "拡張機能をセットアップできませんでした",
-  "b699ae86604091ff": "GNOME 拡張機能で T3 Code SnapShots を確認してから、もう一度お試しください。",
+  "78fc4c234d0f7b48": "Check Bates Code SnapShots in GNOME Extensions, then try again.",
   "b330a212b79494e3": "もう一度試しましょう",
   "b2ade4e31e35e148": "スナップショットを確認できませんでした。続行するにはもう一度お試しください。",
   "40ad1b4baf743921": "キャプチャのアクセス権を確認",
@@ -18805,7 +18803,7 @@
   "0cc7fef8947a1735": "キャプチャヘルパーを再インストールしてから、もう一度確認してください。",
   "09b4a36d585552d2": "キャプチャヘルパーを更新",
   "b360e6afc4560223": "スナップショットを許可",
-  "be40edef8eae1849": "T3 Code のキャプチャヘルパーを使うと、他のアプリをキャプチャして下書きに戻れます。T3 Code に含まれています。",
+  "5c3f255a598a3564": "Bates Code's capture helper lets you capture other apps and return to your draft. It's included with Bates Code.",
   "1c17416799e52ded": "毎回ウィンドウを選択",
   "83c414f0c86928ae": "お使いのデスクトップは自動キャプチャに対応していません。代わりにキャプチャするウィンドウを選択します。",
   "f23678ed61f02362": "初めてキャプチャするときに、デスクトップから権限を求められる場合があります。",
@@ -18836,7 +18834,7 @@
   "065d4e8c98bf7fd1": "ヘルパーを再インストール",
   "96f626130ea0ccc5": "キャプチャに対応が必要です。戻ってアクセス権を確認してください。",
   "435b1ca4e061c17d": "このステップを完了できませんでした。もう一度試すか、「詳細」でヘルプを確認してください。",
-  "cb2d986e3d65b30a": "T3 Code に含まれています。ダウンロードは不要です。",
+  "d0e3517a26536296": "Included with Bates Code. No download needed.",
   "e67452f247cc5272": "拡張機能を無効にする",
   "199401965e68b97b": "キャプチャヘルパーを削除",
   "1da20f6040c60f86": [
@@ -19020,7 +19018,6 @@
   "2cc1ee6977e4b43a": "サインインを完了するには、GitHub でアプリを承認してください。",
   "7979a498bb621ce5": "個人用トークンや gh login よりもはるかに高い GitHub API のレート制限。",
   "f3884f4e29e50718": "GitHub でサインイン",
-  "edf393ff951b533a": "T3 Code へようこそ",
   "f932a5c20cca3fa7": "最適な体験のために、以下からサインインしてください",
   "4ce0ed431793c08c": "Google でサインイン",
   "ac1c9d60f51adb0b": "メールでサインイン",
@@ -19265,7 +19262,7 @@
   "4d6851557ad60082": "コミットされていない変更",
   "768b9a26068535b1": "編集された追跡対象ファイル",
   "80efb3b748eec039": ["すべてのマシンで ", ["counts"]],
-  "a075d846d0c9faef": "新しいワークツリーを作成するフォルダーです (D:\\worktrees や ~/worktrees など、どのドライブでも可)。既存のワークツリーは移動しません。空のままにすると T3 ホームフォルダーを使用します。",
+  "f23d38e9ab4bec36": "Folder where new worktrees are created, on any drive, such as D:\\worktrees or ~/worktrees. Existing worktrees stay where they are. Leave empty to use the Bates Code home folder.",
   "d8db23c37e3b4683": "ワークツリーの場所をデフォルトにリセット",
   "06488e13efb35ebc": "ワークツリーの場所",
   "95e2dbc011342486": [["label"], " を減らす"],
@@ -19636,7 +19633,7 @@
   "2d5c2ae988aab0e2": "そのテーマファイルは無効です。",
   "e0dba26c06830eb7": "ファイルを選択",
   "7a0519cb192a9918": "読み込んでいます…",
-  "d9faaa2e9a656592": "T3 Code または VS Code の .json ファイルをドロップ",
+  "57f6f023bdab8aaa": "Drop Bates Code or VS Code .json files",
   "d9b33fc9ec6e71e5": "テーマを追加",
   "bd980445dcea2bc1": "またはファイルをインポート",
   "00980f2deaad3a4c": "テーマの JSON",
@@ -19786,8 +19783,10 @@
   "7f29049c25857579": ["サインアウトしました: ", ["server"]],
   "50c4ca8304c74866": [["server"], " を削除できませんでした"],
   "e63d54d19bfab6c5": [["server"], " を削除しました"],
+  "a428e8f64a1d43f5": ["Remove ", ["server"], " from Bates Code"],
   "3945df5ce3096fc9": ["サインアウト: ", ["server"]],
   "ca1bdac0c5379462": [["server"], " を再確認"],
+  "22c05b8f4b1d505c": ["Turn ", ["server"], " back on for agents in Bates Code"],
   "68175de4e6df4d1d": [["server"], " を削除しますか？"],
   "88159ef0732ea254": [
     [
@@ -19801,18 +19800,18 @@
   ],
   "7acaee18e3a7470e": [["provider"], " でサインインが必要です"],
   "30a9a76e5bc07697": [["provider"], " で起動できませんでした"],
-  "961326a902d7b9df": ["T3 Code から ", ["server"], " を削除"],
-  "84f36e855a325b37": "T3 Code のエージェントはこのサーバーを読み込まなくなります。元の設定は残ります。「エージェントで見つかったサーバー」で再度有効にできます。",
   "ed16b7112186fcee": "エージェントで見つかったサーバー",
   "ac0e43322ffe0fa7": "表示するサーバーの取得元",
-  "79a8700babd53540": "T3 Code に追加済みです。",
-  "4d1ac47e59ac5c68": "T3 Code で非対応の SSE を使っています。",
+  "f014a669b61317a4": "Already in Bates Code.",
+  "0436d76ee8d8c844": "Uses SSE, which Bates Code doesn't support.",
+  "7b1dd874a1d1a6cc": ["Add ", ["server"], " to Bates Code"],
+  "a4d721f5ae8bab52": "How Bates Code reaches it",
   "62f675cebd956a18": "オフ",
-  "e2ee6e4a9f2bcaaa": "設定でオフになっています。T3 Code はサインインを保持しています。",
+  "4aea81575f662a1c": "Turned off in settings. Bates Code still holds its sign-in.",
   "0462bb0803bc46c8": "ローカル",
-  "cc1a9b02fe13c9a9": "このマシンで動作します。T3 Code はサインインを保持しています。",
+  "eb6f493a8986f9ed": "Runs on this machine. Bates Code still holds its sign-in.",
   "4fb23f60717d69d3": "暗号化なし HTTP",
-  "507dc2d8e54de112": "別のマシンへの暗号化されていない HTTP のため、T3 Code はサインイン情報を送りません。T3 Code はサインインを保持しています。",
+  "2ad9b651485242a7": "Plain HTTP to another machine; Bates Code won't send it a sign-in. Bates Code still holds its sign-in.",
   "eb18941d08cbd941": "接続不可",
   "56f2dbd498ad43c7": "サインインの有無を確認するために接続できませんでした。",
   "6e26e63dc5feafca": "ヘッダー使用",
@@ -19822,7 +19821,7 @@
   "9eac33b5dfe37339": "サインインは不要です。すべてのエージェントが利用できます。",
   "c81395b5770debd2": "サインインは不要です。このプロジェクトのすべてのエージェントが利用できます。",
   "df44fd2648fe2216": "このマシンで動作し、エージェントが自分で起動します。",
-  "9707bea3eb79cb1a": "別のマシンへの暗号化されていない HTTP のため、T3 Code はサインイン情報を送りません。",
+  "be6f5553c9b70fdd": "Plain HTTP to another machine; Bates Code won't send it a sign-in.",
   "87f474254f5564fe": "設定でオフになっています。",
   "d7bf7c4fdd617190": "MCP サーバーを確認しています…",
   "0b5843cf39b250c2": "MCP サーバーを確認できませんでした",
@@ -19838,10 +19837,10 @@
   "1513719fec2eab1c": "サインイン済み",
   "09699211838572a5": "サインインが必要",
   "4cfc9c05b5b568d7": "その他のサーバー",
+  "665ec9b2733db79b": "Agents in Bates Code will stop loading this server. The original config stays in place. You can turn it back on under Found in your agents.",
+  "b0323dd50bae70b8": "Bates Code signs out unless another configuration uses this sign-in.",
+  "88b34e052e519e21": "Agents stop getting it from Bates Code.",
   "ce3e67b64d87bb9c": "サインアウトしています…",
-  "1982fcdabf3508e7": "他の設定でこのサインインを使用していない場合、T3 Code はサインアウトします。",
-  "e1c877654d08f0ac": "エージェントは T3 Code から利用できなくなります。",
-  "871c4d2ef9412bb1": "各エージェントの設定ファイルにあるサーバーです。追加すると元のファイルを変えずに T3 Code へコピーします。",
   "7d15dc75ec276b91": "エージェントの設定を読み込んでいます…",
   "14f96c8b70800339": "エージェントの設定を読み込めませんでした",
   "afa0931235ed3081": "MCP サーバーが見つかりません",
@@ -19849,9 +19848,9 @@
   "3a47c1420ef44a91": "すべてのエージェント",
   "e9f4c03a60bb16e0": "取得元",
   "1c5d25b5c3efcf91": "SSE トランスポート",
-  "21e94917129d1ec8": "追加済み",
+  "711c853338aafc45": "Added",
   "3b7f35692d960ae2": "非対応",
-  "954a6cf2ca4a8afd": "追加",
+  "008ad3bd5df0c3bc": "Add",
   "885c3f0f158e54e3": "システムの等幅フォント",
   "fcb3d30a4941a9ff": "インターフェイスのフォントをデフォルトにリセット",
   "cd06083d34011f56": "コードブロックとターミナル以外のすべて。",
@@ -19898,7 +19897,7 @@
   ],
   "203b0c7de6b8a59b": [["label"], " に切り替えますか？"],
   "b12bea69716ccd10": "ここではこのアプリの更新がオフになっているため、切り替えるには自分で再インストールしてください。",
-  "b5e89aa812a44aa8": "再起動後に T3 Code が再び開かない場合は、もう一度開いてください。",
+  "a2c142e2bb8915dc": "If Bates Code does not reopen after it restarts, open it again.",
   "af1ffbe630449b72": [["label"], " に切り替え"],
   "3f2a49a89d19f97d": [
     {
@@ -20082,6 +20081,21 @@
   "111dbc8f88feacff": "一致する言語はありません。",
   "003aa9115365f752": "並べ替え",
   "736406a96ddadcd8": "ダウンロード済みのみ",
+  "af52f2abf8de8c4c": [
+    "We do not recommend managing multiple ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " accounts in Bates Code.",
+    " ",
+    {
+      "t": "a",
+      "i": 2,
+      "c": "More info"
+    }
+  ],
+  "ae92f0a06aeecdd6": "System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while Bates Code is open.",
   "0b5ab0399461fdbd": "既存のものを使用",
   "790951b4fc82052f": "モデルをテスト",
   "a3eda37e8d337ebb": "文を 1 つ話してください。整形はスキップされるため、モデルが聞き取った内容がそのまま表示されます。",
@@ -20164,7 +20178,7 @@
   "d0e96f3fe761fab8": "カスタム API エンドポイント",
   "8666717172688da8": "プロバイダーのステータスを確認しています",
   "e855a298a345f695": "サーバーからインストールと認証の詳細が報告されるのを待っています。",
-  "c0e943a50a58a9bf": "このプロバイダーはインストールされていますが、T3 Code の新しいセッションでは無効になっています。",
+  "14c32a35768b7452": "This provider is installed but disabled for new sessions in Bates Code.",
   "0e32cc7d63961210": "見つかりません",
   "f07b905ec4f8c3cb": "PATH に CLI が見つかりません。",
   "08edaeb8f59af541": ["未認証 · ", ["method"]],
@@ -20217,6 +20231,7 @@
   "12036a935185b94f": "この設定を保存するには環境に接続してください。",
   "a13bf104e9658b64": "この上書きをリセットするには、選択したチェックアウトに接続するか、その環境を更新してください。",
   "ccbf9b85953438d9": "これらの上書きをリセットするには環境に接続してください。",
+  "b3579dccb5544599": "This setting no longer exists in the Bates Code version this environment runs.",
   "bb07d11abf370eed": "バックグラウンドポリシーの詳細",
   "0a8e9faa011e7f80": [["title"], " をデフォルトにリセット"],
   "c0b6755ebd063022": "上書きをデフォルトにリセット",
@@ -20305,7 +20320,7 @@
   "87826b0c9c56666e": "非表示 ツール呼び出し コマンド 編集 検索 作業ログ アクティビティ 静か チャット zen 最終回答のみ tool calls",
   "c5fe746ec731243f": "アクセシビリティ a11y スクリーンリーダー NVDA JAWS VoiceOver Orca ナレーター 音声 読み上げ メッセージ アクティビティ ステップ accessibility",
   "6a6e92b79568d715": "アクセシビリティ a11y スクリーンリーダー NVDA JAWS VoiceOver Orca ナレーター ウィンドウタイトル タブタイトル Alt+Tab タスクバー スレッド ステータス 順序 作業中 承認 accessibility",
-  "88a0f175a2ee5030": "ベータ 共有 ゲスト 招待 リンク チームメイト 閲覧 T3 Connect トンネル beta share guest",
+  "88a0f175a2ee5030": "ベータ 共有 ゲスト 招待 リンク チームメイト 閲覧 Bates Connect トンネル beta share guest",
   "250a9fc4b7e8bbda": "ベータ ワークフロー 永続 実行 自動化 ステップ スケジュール webhook フォルダー beta workflow",
   "ad9c3407cab83d7a": "ワークフロー 履歴 保持 削除 古い スキップ 実行 webhook workflow history retention skipped runs",
   "ab8f35e31aabf233": "ベータ 圧縮 コンテキスト コンテキストウィンドウ 要約 停止 compact Codex Claude Pi OpenCode",
@@ -20443,15 +20458,15 @@
   "8e35418e7d8df684": "マネージドトンネル クラウド 他のデバイス リモート トンネル 上限 T3 Chat tunnel",
   "cbd886a9eb4918dc": "MCP URL",
   "7d0153532b939385": "外部 エージェント chatgpt claude codex ホスト型 ボット oauth サーバー アドレス コピー",
-  "837fdf5088c8882a": "T3 Connect デバイス 承認 拒否 信頼 取り消し ペアリングコード セキュリティ アカウント devices",
+  "837fdf5088c8882a": "Bates Connect デバイス 承認 拒否 信頼 取り消し ペアリングコード セキュリティ アカウント devices",
   "8ff171e5aaff7018": "オフライン中の Webhook を保持",
-  "60669bf712200346": "Webhook オートメーション オフライン キュー メールボックス T3 Connect webhook",
+  "60669bf712200346": "Webhook オートメーション オフライン キュー メールボックス Bates Connect webhook",
   "2871d7ead7da3488": "モバイル プッシュ通知 ライブアクティビティ クラウド トンネル push",
   "918229b38ab2c831": "プレビュートンネル",
   "f3ad6fb1c4a347e5": "localhost ループバック ポートフォワーディング このデバイスで開く ブラウザ タブ ストリーミング セキュリティ port forwarding",
   "c9830652a255727f": "接続 サーバー バックエンド ローカル リモート アクセス 管理者 権限 スコープ ペアリングリンク QR コード 認可済みクライアント セッション 取り消し エンドポイント connections",
   "7a08bf5ecf7df3eb": "リンク ピア 別のマシン VPS エージェント そこで作業 引き継ぎ ペアリングコード link machine",
-  "e20f0878193be8ee": "追加 ペアリング バックエンド ホスト コード SSH 構成 エージェント トンネル 保存済み T3 Connect add pair",
+  "e20f0878193be8ee": "追加 ペアリング バックエンド ホスト コード SSH 構成 エージェント トンネル 保存済み Bates Connect add pair",
   "4bfcc5874edbfbc4": "負荷分散",
   "71d313d6073a3f20": "自動 マシン 環境 リソース CPU メモリ 容量 優先 重み 共有 プロジェクト automatic machine",
   "27c0cd860622936f": "プルリクエストの共有",
@@ -20526,7 +20541,7 @@
   "5d79960ab601b701": "ショートカットを選択",
   "2fbd421139ce3c29": "戻る",
   "c4828c33d09ed09c": "進む",
-  "18600b36873c0a35": "T3 Code ホーム",
+  "0ac333c8003d3b88": "Bates Code home",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -20543,7 +20558,7 @@
   "559c03ba240f117f": "このコンピューターのサーバーはまだ接続されていません",
   "4f9941ad8ed5c541": "接続されたらもう一度お試しください。",
   "9a31dcf7a4717ebd": ["「", ["name"], "」を追加できませんでした"],
-  "b77bc7ec08065beb": "T3 Code はフォルダーのパスを読み取れませんでした。",
+  "5dc73ac684f529d3": "Bates Code could not read the folder's path.",
   "975137f883225ea8": "プロジェクトとして追加できるのはフォルダーのみです",
   "b1334089f58d4000": "スレッドにファイルをドロップすると添付できます。",
   "ba96aa0a018ba351": "フォルダーをドロップしてプロジェクトを追加",
@@ -20560,10 +20575,9 @@
   "20de429f218cecde": [["name"], " が過負荷です"],
   "cc68f10e6c5a1150": "システムがメモリを解放する間、エージェントが待たされ続けるため、応答しなくなる可能性があります。最も大きいエージェントを停止すると、他のエージェントが楽になります。",
   "86bfd4007360f1b2": "ディスクがいっぱいになるとエージェントは失敗します。不要になったワークツリーを削除してください。",
-  "54088d2b7b56b87b": [
-    "T3 Code がデータとワークツリーを保存している場所の残りは ",
+  "a85ebf12a0e73427": [
     ["free"],
-    " です。いっぱいになるとエージェントは失敗します。不要になったワークツリーを削除してください。"
+    " left where Bates Code keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
   ],
   "79c1175191d93fb9": "ほとんどの時間、処理が空き CPU を待っているため、エージェントとビルドの動作が遅くなっています。",
   "a6932d527b6e3772": "ほとんどの時間、処理がディスクの読み書きを待っているため、エージェントの動作が遅くなっています。",
@@ -20732,6 +20746,7 @@
   "f2b9f0ec0a0cdd88": "更新のダウンロードを開始できませんでした",
   "090e7070ddac5217": "更新を確認しています…",
   "8c7ca771b5379228": "一部を更新できませんでした",
+  "01f52a00e97e212a": ["Update Bates Code to ", ["version"], " manually on this machine."],
   "59872434619c8cae": [["tooltip"], ": ", ["detail"]],
   "27800417c1db21cd": "更新のリリースノート",
   "9dd53d8800e2c835": "Apple Silicon 上の Intel ビルド",
@@ -20839,7 +20854,7 @@
   "3d9a2f6b9c114039": "プロバイダー",
   "f4baf8deafbb227d": "スキップ",
   "f938bb483eb3d189": "最後に再起動",
-  "c7a96a282279387e": "そのマシンで T3 Code を更新してください",
+  "bf60214023e05f11": "update Bates Code on that machine",
   "4a537961b4c9ed6d": "未接続",
   "b65827a0bb2842d9": "手動での更新が必要",
   "034c3b83bc55849a": [["channel"], " チャネル"],
@@ -21097,12 +21112,12 @@
   "ef55990f7990c126": [["machine"], ": ", ["failure"]],
   "a7be9c004ebea0fa": [["minutes"], " 分経っても復帰しません"],
   "2d7f09fb99b5c4a9": "更新は適用されませんでした",
-  "03deefc7f37055c1": [
-    "T3 Code はまだ ",
+  "29bd495db5de40b4": [
+    "Bates Code is still on ",
     ["current"],
-    " です。更新ボタンからもう一度 ",
+    ". Install ",
     ["version"],
-    " をインストールしてください。"
+    " again from the update button."
   ],
   "9e415f0ae5ad30e1": "プロバイダーの更新が中断されました",
   "aed147971ae54e39": "コピーできませんでした",
@@ -21130,13 +21145,13 @@
   "e7bc1ae8c3cc7ad1": [["step"], "、ステップ ", ["number"], "、", ["summary"]],
   "714f828e9d55616b": [["step"], "、ステップ ", ["number"]],
   "8d802467f2a7f93b": "エージェントの使用状況を表示しますか？",
-  "7722abfa18e471c0": "T3 Code はシステム全体から各エージェントのこれらの情報を読み取ります。許可するエージェントを選んでください。",
+  "2f71cadbc371a00b": "Bates Code reads these from each agent, system-wide. Pick which agents to allow.",
   "d0eb90f0a42166b7": "許可しない",
   "c23c1f8ee3808edb": "許可",
   "bdce0ad68690fdc1": "セッション履歴と、上限をアカウントに紐づけて Anthropic にリセットクレジットを問い合わせるためのサインイン情報を読み取ります。",
   "693a46777fff9c2c": "使用状況データベースと、OpenCode に Go の上限を問い合わせるための Go キーを読み取ります。",
   "642b2fc0473884a4": "会話履歴と、Google に上限を問い合わせるためのサインイン情報を読み取ります。",
-  "c28218a21b0c1bc4": "T3 Code に設定した API キーを使って、Grok Build にアカウントの使用状況を問い合わせます。",
+  "b707a6b409572925": "Asks Grok Build for your account's usage, using the API key you gave Bates Code.",
   "dd05e52097323d6a": "セッション履歴を読み取ります。",
   "7c9ec5cf59c9dbda": "ペース超過: 期間の経過より速く消費しています",
   "5c8b7faca2aff2b3": "期間に対して適正なペース",
@@ -21200,8 +21215,8 @@
     },
     "後"
   ],
+  "48b5466a51e19f99": "Bates Code cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here.",
   "8bd6f07136317c8f": "選択した環境には、サブスクリプションの上限を報告するプロバイダーがありません。",
-  "2bebb2c9c65ced7b": "T3 Code では ChatGPT 接続の上限を表示できません。使用量は ChatGPT で確認するか、Codex CLI のサブスクリプションログインを使用するとここに上限が表示されます。",
   "d57eef71f53204b9": "コスト",
   "794c799ae95f95cd": "価格不明",
   "f22f04439026c7a9": "トークン",
@@ -21801,7 +21816,7 @@
   "16f1a3f1b6ae2035": "このスレッドはもう存在しません。",
   "4963c6955bddfb92": "スレッドを読み込んでいます…",
   "11dd359b78813cb2": "ワークフローのパンくずリスト",
-  "6dee991a67aeabcf": "環境",
+  "1f5944ff4a637672": "Environment",
   "1cc2901cea59419c": "ワークフローの表示方法",
   "5a91caa9e89d9378": "定義",
   "97c2f81dfd3f97c7": "ワークフローはオフです",
@@ -21995,13 +22010,12 @@
   "d94081fe7365f85b": "マシンを追加できませんでした:",
   "a91876ba6f77c9da": "マシンを拒否できませんでした。",
   "9d4f6d521e23b390": "マシンを拒否できませんでした:",
-  "92ec6fee3f2afee1": "マシンを追加または拒否する前に T3 Connect にサインインしてください。",
   "f86e7e678621647e": "マシンを追加できませんでした",
   "8b883c038d6b98a6": "マシンを拒否できませんでした",
   "d87189f4efe88d9a": "しばらくしてからもう一度お試しください。",
   "cd54512f1e4f9f95": "参加を待っているマシン",
-  "d0f0ffdbc8828415": [
-    "申告: ",
+  "817d863056b9bf3d": [
+    "Reported: ",
     {
       "i": 1,
       "v": "v"
@@ -22011,7 +22025,8 @@
       "i": 2,
       "v": "v"
     },
-    "、T3 Code ",
+    ", Bates Code",
+    " ",
     {
       "i": 3,
       "v": "v"
@@ -22050,15 +22065,14 @@
   "b71568956ab7ff02": [["label"], " をピン留め"],
   "4b3c32488aeb6888": ["このデバイスの ", ["host"], " でのセッションが期限切れになりました"],
   "4f999b756625e3c9": ["このデバイスの ", ["host"], " へのアクセスが取り消されました"],
-  "2c0262f6931c8c4d": [["host"], " の T3 Code がこのデバイスのサインインを受け取れませんでした"],
-  "96b19540d3b0d48b": "T3 Connect がこのデバイスのサインイン証明を拒否しました",
-  "133b5b6c6db541b9": [["host"], " の T3 Code がこのデバイスのサインイン証明を拒否しました"],
+  "c1a225456504c510": ["Bates Code on ", ["host"], " did not receive this device's sign-in"],
+  "1ea6edfc938291e5": "Bates Connect rejected this device's sign-in proof",
+  "00141336d636e95c": ["Bates Code on ", ["host"], " rejected this device's sign-in proof"],
+  "848f8fd5644f64c3": [["host"], " is not linked to your Bates Connect account"],
+  "6ab468b4eee4c17e": "Bates Connect returned an error",
   "99764ff16fb386f2": ["このデバイスには ", ["host"], " にアクセスする権限がありません"],
-  "f121312ffb55e385": [
-    "このデバイスの ",
-    ["host"],
-    " でのセッションが期限切れになりました。再試行するか、T3 Connect からサインアウトして再度サインインしてください。"
-  ],
+  "1ee695bddfe9193a": ["Bates Code on ", ["host"], " did not accept this device"],
+  "395b26ae5a6c3dc5": ["Bates Code on ", ["host"], " did not answer"],
   "296de0abdaad2844": [
     "このデバイスの ",
     ["host"],
@@ -22080,23 +22094,26 @@
     ["host"],
     " の新しいペアリングリンクでもう一度ペアリングしてください。"
   ],
+  "dee3866a1c310438": "Retry. If it keeps failing, sign out of Bates Connect and sign in again.",
   "16c7db717f07a9cc": [
     ["host"],
     " の前にあるリバースプロキシが Authorization ヘッダーを削除していないか確認するか、",
     ["host"],
     " の新しいペアリングリンクでこのデバイスをもう一度ペアリングしてください。"
   ],
-  "2e7dc4607c528a79": "再試行してください。失敗が続く場合は、T3 Connect からサインアウトして再度サインインしてください。",
   "f6b8265f592c9ff9": [
     "再試行してください。失敗が続く場合は、このデバイスと ",
     ["host"],
     " の間にあるプロキシを確認するか、このデバイスをもう一度ペアリングしてください。"
   ],
-  "cfce15ec99663778": [
-    "このデバイスの ",
+  "1e94cd5bc5223740": "Check that this device is signed in to the same Bates Connect account as the host.",
+  "029a31cbcbedf1dd": [
+    "On ",
     ["host"],
-    " へのサインインに必要なアクセス権がありません。再試行するか、T3 Connect からサインアウトして再度サインインしてください。"
+    ", open Settings > Sharing & access and turn Bates Connect on."
   ],
+  "98d689fee8cacf1c": "Wait a minute. Bates Code retries on its own.",
+  "cd731e5b3c024d17": "Wait a few minutes. Bates Code retries on its own.",
   "be9c037310085460": [
     "このデバイスの ",
     ["host"],
@@ -22104,15 +22121,17 @@
     ["host"],
     " のペアリングリンクでもう一度ペアリングしてください。"
   ],
-  "a424fe10a4cfed9d": [
+  "5224bdad25cff931": [
+    "Bates Code on ",
     ["host"],
-    " の T3 Code がこのデバイスのサインインを受け付けませんでした。再試行するか、T3 Connect からサインアウトして再度サインインしてください。"
+    " did not accept this device's sign-in. Retry, or sign out of Bates Connect and sign in again."
   ],
   "57b997ea239b01eb": "環境はこのリクエストの資格情報を受け取りませんでした。",
   "4e35f20768655e8d": "環境のセッションが期限切れになりました。",
   "3db2fe8775c0c11c": "環境のセッションが取り消されました。",
   "dfed99393c514126": "この環境のセッションは期限切れになりました。ページを再読み込みするか、このデバイスをもう一度ペアリングしてください。",
   "e86e515f1ecc08b7": "この環境のセッションは取り消されました。アクセスを復元するには、このデバイスをもう一度ペアリングしてください。",
+  "983745fd53f85404": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen Bates Code.",
   "34bb5bc6948a02bf": [
     [
       "term",
@@ -22247,7 +22266,7 @@
   "a7ed9f047a895afc": "読み上げ時にコードブロックをスキップ",
   "c4bc14284dfb850e": "プレビュー",
   "327315889483ee44": "選択した音声プロバイダーで短いサンプルを再生します。",
-  "184c28e16922152d": "T3 Code です。エージェントの応答を読み上げる準備ができました。",
+  "d1103710a09f8e8a": "This is Bates Code. Your agent’s response is ready to read aloud.",
   "95be9183d2878d55": "プレビューを停止",
   "92d17671e6a4dff8": "プレビューを再生",
   "3b7e02db063aee0c": [
@@ -22278,18 +22297,15 @@
   "e7099a2abf7a2773": "tts 音声合成 読み上げ 音声 再生 Grok OpenRouter ElevenLabs",
   "9cbfb8fc9be6b579": ["プルリクエスト ", ["references"], " を監視中"],
   "8aa9ad39cfb09049": "リレーがこの環境からのエージェントアクティビティの更新を制限しています。",
-  "a00650204a67f954": "直接ペアリングできるのは T3 Connect が見つけたアドレスだけです。",
   "3706b4712aa54731": "直接ペアリングする前に、この環境に接続してください。",
-  "19ec7f443ee94399": "直接ペアリングするには、この環境の T3 Code を更新してください。",
+  "f016765ad42ef10b": "Connect to this environment through Bates Connect before pairing directly.",
+  "c26afab4a4945b4e": "Update Bates Code on this environment to pair directly.",
   "2f27f3ecb9bf8c15": ["環境がペアリングコードを発行できませんでした: ", ["cause"]],
   "fdf05ae83a79abfe": "この環境はもう保存されていません。",
   "515cd49a93147b17": "このデバイスはペアリング要求に署名できませんでした。",
-  "1ed563e1ec14a8ef": "このアドレスをペアリングすると、T3 Connect がなくても使い続けられます。ホストでは「共有とアクセス」にこのデバイスが表示されます。",
+  "15228d63ecaf9210": "You signed out of Bates Connect while pairing.",
   "621b9cb6cfa5b290": "直接ペアリング",
-  "4d46008614db6682": "直接ペアリングする前に、T3 Connect 経由でこの環境に接続してください。",
-  "392aee0f679754d8": "ペアリング中に T3 Connect からサインアウトしました。",
   "7277ba8fdbec9bf4": "直接ペアリング済み",
-  "cae9a2562d292fb2": "T3 Connect からサインアウトするか、アカウントを切り替えると削除されます。",
   "d26940b4c84bc412": "直接ペアリングできませんでした",
   "cf60d69dc03bf548": "ペアリング中にこのルートが変更または削除されました。",
   "7fb949a3145125c8": "ペアリング中…",
@@ -22304,6 +22320,7 @@
   "33f48a29f21532b7": "スレッド: 別ウィンドウで開く",
   "4d8fc9313e363b2d": "タイトルのメニューまたは右クリックメニューから、スレッドを別ウィンドウで開けます。",
   "d5955ff43dc976f4": "スレッドのポップアウトウィンドウ",
+  "19f5544c6e8efa95": "Share a thread with a guest who watches it live in a browser and sends messages you approve. Sign in to Bates Connect to use guest links.",
   "0419a86dcbff1088": "beta ポップアウト 分離 フローティング 独立 スレッド ウィンドウ",
   "1157f537c401b4c1": "サブエージェントを表示",
   "812a2837be6f89a7": "このスレッドにはまだサブエージェントがありません。",
@@ -22406,8 +22423,8 @@
   "36f90da0385c22bf": [["target"], " に接続中…"],
   "a225a064cdcfc41a": [["target"], " はまだこのデバイスを承認していません。"],
   "9a0dec0467a9d35e": [["target"], " に接続できませんでした。"],
-  "308d0f4d21435be5": [["target"], " は T3 Code でオンラインではありません。"],
-  "8b02d3cdb4d6ac64": "そちらで T3 Code を起動して再接続すると、ペアリングコードなしでリンクできます。",
+  "8b32a0d24e333ea2": [["target"], " is not online in Bates Code."],
+  "903801da53ebeeca": "Start Bates Code there, then reconnect to link without a pairing code.",
   "fa895ba7c209a3e5": [
     {
       "i": 1,
@@ -22462,6 +22479,34 @@
   "66825eec862c9c1c": "試したい機能だけをオンにしてください。後からここでいつでもオフにできます。",
   "454bb336dd9f898e": "戻る",
   "0cba1f5dd57f69fe": "理解しました",
+  "3daadc171e9af62f": [
+    "Share a thread with a guest who watches it live in a browser and sends messages you approve. Needs Bates Connect: sign in and link this machine in",
+    " ",
+    {
+      "t": "Link",
+      "i": 1,
+      "c": "Sharing & access"
+    },
+    ". Turning it off stops guest links."
+  ],
+  "dc29a68ea7217e23": [
+    "Let the Device panel lease simulators and emulators from your own",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Simlock"
+    },
+    " ",
+    "pool, added in",
+    " ",
+    {
+      "t": "Link",
+      "i": 2,
+      "c": "Devices"
+    },
+    ". An alpha that may change or break. Bates Code never installs Simlock."
+  ],
   "7fb7ec3e37bcad13": "保存できませんでした。もう一度お試しください。",
   "a1cf50ddc345b7f3": "アーカイブ済みのスレッドを検索",
   "7396d44bd1e6a2d7": "検索をクリア",
@@ -22470,7 +22515,6 @@
   "50423d47fe8e463f": "このコピーでは更新をインストールできません。AppImage を直接実行するか、Ubuntu または Debian で .deb パッケージをインストールしてください。",
   "c38ec1ad5100c82e": "手動更新が必要です",
   "bfd4ecb7c3b3287e": "ダウンロードページを開く",
-  "f463760dbdf1e4fa": ["このマシンで T3 Code を手動で ", ["version"], " に更新してください。"],
   "280f5129804c69ed": [["label"], "（任意）"],
   "025dcc42eb22e58a": "スレッドを最後のメッセージから開く",
   "3b2d9ef9d4799c03": "スレッドを開くとき",
@@ -22495,10 +22539,22 @@
   "99787fcc8906b220": "絵文字",
   "9f218771174cc38d": "モノグラム",
   "d181b3bad4079daa": [
-    ["count", "plural", { "other": [["count"], " 件の T3 フィードバックを作成しました"] }]
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件の T3 フィードバックを作成しました"]
+      }
+    ]
   ],
   "e7c9da1231bedb7a": [
-    ["count", "plural", { "other": [["count"], " 件の T3 フィードバックの作成を試みました"] }]
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 件の T3 フィードバックの作成を試みました"]
+      }
+    ]
   ],
   "99d5c1ebf7b55fa5": [
     [
@@ -22515,10 +22571,22 @@
     ]
   ],
   "7691b8f075264bbf": [
-    ["count", "plural", { "other": ["T3 ツールを ", ["count"], " 回検索しました"] }]
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 ツールを ", ["count"], " 回検索しました"]
+      }
+    ]
   ],
   "8da6d26f2524bdc3": [
-    ["count", "plural", { "other": ["T3 ツールの検索を ", ["count"], " 回試みました"] }]
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 ツールの検索を ", ["count"], " 回試みました"]
+      }
+    ]
   ],
   "0bbbf11cb77ddc50": [
     [
@@ -22589,12 +22657,26 @@
     ]
   ],
   "c9dfe145a351c5d0": "ホーム画面ウィジェット",
-  "f50e3d0a2b067ba7": "このプラットフォームではホーム画面ウィジェットに対応していません。T3 Code スマートフォンアプリの次のバージョンでこのウィジェットを追加できます。",
+  "1aca695c7b4568b6": "Home Screen widgets aren't supported on this platform. The next version of the Bates Code phone app can add this widget.",
   "a0a40e4f3b7652dd": [["label"], "の項目"],
   "6bfbb7478e35f0f6": "辞書",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" (", { "i": 3, "v": "v" }, " 経由)"] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " (",
+        {
+          "i": 3,
+          "v": "v"
+        },
+        " 経由)"
+      ]
+    }
   ],
   "1d39176684bf17b3": "スキルの指示を挿入できませんでした。読み取り可能な完全なローカルスキルファイルを選択してください。",
   "215ec8bfe5df602c": "スキルの指示をまだこのメッセージに挿入しています。",
