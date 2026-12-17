@@ -1133,15 +1133,9 @@ importers:
       '@t3tools/bates-core':
         specifier: workspace:*
         version: link:../../packages/bates-core
-      '@t3tools/bates-graph':
-        specifier: workspace:*
-        version: link:../../packages/bates-graph
       '@t3tools/bates-orchestrator':
         specifier: workspace:*
         version: link:../../packages/bates-orchestrator
-      '@t3tools/bates-release':
-        specifier: workspace:*
-        version: link:../../packages/bates-release
       '@t3tools/issue-tracker-jira':
         specifier: workspace:*
         version: link:../../packages/issue-tracker-jira
@@ -1823,9 +1817,6 @@ importers:
       '@effect/platform-node':
         specifier: 4.2.0
         version: 4.2.0(effect@4.2.0(patch_hash=15c9b2ba13f36064f7632ed935b162b6be2d9ac11b85ad81bcd5cef3b667e8ca))(redis@6.2.1)
-      '@t3tools/bates-core':
-        specifier: workspace:*
-        version: link:../bates-core
       '@t3tools/bates-export':
         specifier: workspace:*
         version: link:../bates-export
@@ -1835,15 +1826,9 @@ importers:
       '@t3tools/bates-policy':
         specifier: workspace:*
         version: link:../bates-policy
-      '@t3tools/bates-release':
-        specifier: workspace:*
-        version: link:../bates-release
       '@t3tools/contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@t3tools/shared':
-        specifier: workspace:*
-        version: link:../shared
       effect:
         specifier: 4.2.0
         version: 4.2.0(patch_hash=15c9b2ba13f36064f7632ed935b162b6be2d9ac11b85ad81bcd5cef3b667e8ca)
@@ -1919,21 +1904,12 @@ importers:
 
   packages/bates-mcp:
     dependencies:
-      '@effect/platform-node':
-        specifier: 4.2.0
-        version: 4.2.0(effect@4.2.0(patch_hash=15c9b2ba13f36064f7632ed935b162b6be2d9ac11b85ad81bcd5cef3b667e8ca))(redis@6.2.1)
       '@t3tools/bates-core':
         specifier: workspace:*
         version: link:../bates-core
-      '@t3tools/bates-export':
-        specifier: workspace:*
-        version: link:../bates-export
       '@t3tools/bates-policy':
         specifier: workspace:*
         version: link:../bates-policy
-      '@t3tools/bates-release':
-        specifier: workspace:*
-        version: link:../bates-release
       '@t3tools/contracts':
         specifier: workspace:*
         version: link:../contracts
