@@ -10,6 +10,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
+import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
@@ -25,6 +26,8 @@ import {
   packWindowsServerAsar,
   pruneOnnxBindings,
   renderMacPasskeyEntitlements,
+  resolveBuildOptions,
+  resolveGitHubPublishConfig,
   resolveMacFileExclusions,
   resolveMacWebAuthnEntitlements,
   resolveMacPasskeySigningConfiguration,
@@ -859,33 +862,113 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     ),
   );
 
-  it.effect("packages the macOS preview's PR bundle as untrusted", () =>
+  it.effect(
+    "defaults GitHub publish config to davicorpindy/bates-code and honors BATES_DESKTOP_UPDATE_REPOSITORY",
+    () =>
+      Effect.gen(function* () {
+        const defaultLatest = yield* resolveGitHubPublishConfig("latest").pipe(
+          Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} }))),
+        );
+        assert.deepStrictEqual(defaultLatest, {
+          provider: "github",
+          owner: "davicorpindy",
+          repo: "bates-code",
+          releaseType: "release",
+        });
+
+        const batesOverride = yield* resolveGitHubPublishConfig("nightly").pipe(
+          Effect.provide(
+            ConfigProvider.layer(
+              ConfigProvider.fromEnv({
+                env: {
+                  BATES_DESKTOP_UPDATE_REPOSITORY: "custom-org/bates-custom",
+                  T3CODE_DESKTOP_UPDATE_REPOSITORY: "legacy-org/legacy-repo",
+                  GITHUB_REPOSITORY: "ignored/repo",
+                },
+              }),
+            ),
+          ),
+        );
+        assert.deepStrictEqual(batesOverride, {
+          provider: "github",
+          owner: "custom-org",
+          repo: "bates-custom",
+          releaseType: "prerelease",
+          channel: "nightly",
+        });
+      }),
+  );
+
+  it.effect("resolves BATES_DESKTOP_* environment variable aliases in resolveBuildOptions", () =>
+    Effect.gen(function* () {
+      const resolved = yield* resolveBuildOptions({
+        platform: Option.none(),
+        target: Option.none(),
+        arch: Option.none(),
+        buildVersion: Option.none(),
+        outputDir: Option.none(),
+        skipBuild: Option.none(),
+        keepStage: Option.none(),
+        signed: Option.none(),
+        verbose: Option.none(),
+        mockUpdates: Option.none(),
+        mockUpdateServerPort: Option.none(),
+        wslRuntime: Option.none(),
+      });
+      assert.equal(resolved.platform, "linux");
+      assert.equal(resolved.target, "AppImage");
+      assert.equal(resolved.arch, "x64");
+      assert.equal(resolved.version, "0.1.0-rc.1");
+      assert.isTrue(resolved.outputDir.endsWith("out-bates"));
+      assert.isTrue(resolved.signed);
+    }).pipe(
+      Effect.provide(
+        ConfigProvider.layer(
+          ConfigProvider.fromEnv({
+            env: {
+              BATES_DESKTOP_PLATFORM: "linux",
+              BATES_DESKTOP_TARGET: "AppImage",
+              BATES_DESKTOP_ARCH: "x64",
+              BATES_DESKTOP_VERSION: "0.1.0-rc.1",
+              BATES_DESKTOP_OUTPUT_DIR: "out-bates",
+              BATES_DESKTOP_SIGNED: "true",
+            },
+          }),
+        ),
+      ),
+    ),
+  );
+
+  it.effect("defines Bates Code multi-OS release jobs in .github/workflows/release.yml", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const workflow = yield* fs.readFileString(
-        yield* path.fromFileUrl(
-          new URL("../.github/workflows/desktop-macos-preview-publish.yml", import.meta.url),
-        ),
+        yield* path.fromFileUrl(new URL("../.github/workflows/release.yml", import.meta.url)),
       );
-      const { jobs } = yield* Schema.decodeEffect(
+      const parsed = yield* Schema.decodeEffect(
         fromYaml(
           Schema.Struct({
             jobs: Schema.Record(
               Schema.String,
               Schema.Struct({
-                uses: Schema.optional(Schema.String),
-                with: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
+                "runs-on": Schema.String,
               }),
             ),
           }),
         ),
       )(workflow);
-      const packaging = Object.values(jobs).filter(
-        (job) => job.uses === "./.github/workflows/release-desktop.yml",
-      );
-      assert.isNotEmpty(packaging);
-      for (const job of packaging) assert.strictEqual(job.with?.untrusted_bundle, true);
+      assert.deepStrictEqual(Object.keys(parsed.jobs).toSorted(), [
+        "build-linux",
+        "build-macos",
+        "build-windows",
+        "publish-release",
+        "server-bundle",
+      ]);
+      assert.equal(parsed.jobs["build-macos"]?.["runs-on"], "macos-15");
+      assert.equal(parsed.jobs["build-linux"]?.["runs-on"], "ubuntu-24.04");
+      assert.equal(parsed.jobs["build-windows"]?.["runs-on"], "windows-latest");
+      assert.equal(parsed.jobs["server-bundle"]?.["runs-on"], "ubuntu-24.04");
     }),
   );
 
