@@ -7,6 +7,7 @@ import { useGT } from "gt-react";
 import {
   Building2Icon,
   Columns3Icon,
+  GitBranchIcon,
   MessageSquareIcon,
   NetworkIcon,
   ShieldCheckIcon,
@@ -57,9 +58,13 @@ function badgeVariantForTab(
 
 export function BatesShellBar({
   store = batesAppBoardStore,
+  plannerOpen = false,
+  onTogglePlanner,
   className,
 }: {
   readonly store?: BatesBoardStore;
+  readonly plannerOpen?: boolean;
+  readonly onTogglePlanner?: (() => void) | undefined;
   readonly className?: string;
 }) {
   const gt = useGT();
@@ -155,6 +160,23 @@ export function BatesShellBar({
       </div>
 
       <div className="[-webkit-app-region:no-drag] hidden shrink-0 items-center gap-2 sm:flex">
+        {onTogglePlanner ? (
+          <button
+            type="button"
+            data-bates-planner-toggle=""
+            aria-pressed={plannerOpen}
+            onClick={onTogglePlanner}
+            className={cn(
+              "inline-flex h-6 cursor-pointer items-center gap-1 rounded-lg border px-2 text-2xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset motion-safe:transition-colors motion-safe:duration-150",
+              plannerOpen
+                ? "border-primary/45 bg-primary/15 text-foreground"
+                : "border-border/75 bg-card/70 text-muted-foreground hover:bg-accent/55 hover:text-foreground",
+            )}
+          >
+            <GitBranchIcon className="size-3 shrink-0" />
+            <span>{gt`Plan DAG`}</span>
+          </button>
+        ) : null}
         {summaryBadge !== null ? (
           <button
             type="button"

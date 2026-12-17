@@ -1130,6 +1130,18 @@ importers:
       '@muse-code/sdk':
         specifier: 1.4.6
         version: 1.4.6(patch_hash=e77dbb28105a39fad317279d9f89343903dcdd4e7048dfc6733338cdb9c234f9)(@types/node@24.12.4)
+      '@t3tools/bates-core':
+        specifier: workspace:*
+        version: link:../../packages/bates-core
+      '@t3tools/bates-graph':
+        specifier: workspace:*
+        version: link:../../packages/bates-graph
+      '@t3tools/bates-orchestrator':
+        specifier: workspace:*
+        version: link:../../packages/bates-orchestrator
+      '@t3tools/bates-release':
+        specifier: workspace:*
+        version: link:../../packages/bates-release
       '@t3tools/issue-tracker-jira':
         specifier: workspace:*
         version: link:../../packages/issue-tracker-jira
