@@ -1050,7 +1050,9 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         "publish-release",
         "server-bundle",
       ]);
-      assert.equal(parsed.jobs["build-macos"]?.["runs-on"], "macos-26");
+      assert.equal(parsed.jobs["build-macos"]?.["runs-on"], "macos-15");
+      assert.equal(workflow.includes("Xcode_26*.app"), true);
+      assert.equal(workflow.includes("sudo xcode-select -s"), true);
       assert.equal(parsed.jobs["build-linux"]?.["runs-on"], "ubuntu-24.04");
       assert.equal(parsed.jobs["build-windows"]?.["runs-on"], "windows-latest");
       assert.equal(parsed.jobs["server-bundle"]?.["runs-on"], "ubuntu-24.04");
