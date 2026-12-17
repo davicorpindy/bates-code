@@ -39,6 +39,9 @@ vp run check:changed
 
 ## Documentation
 
+- [Bates Code orchestrator user guide](./docs/user/bates-orchestrator.md)
+- [Bates Code architecture internals](./docs/internals/bates-architecture.md)
+- [v0.1.0 dry-run release dossier](./docs/releases/v0.1.0-dry-run.md)
 - [Install and first run](./docs/user/install.md)
 - [Permission modes](./docs/user/permission-modes.md)
 - [Source control](./docs/user/source-control.md)

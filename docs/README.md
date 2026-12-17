@@ -1,4 +1,8 @@
-# T3 Code docs
+# T3 Code & Bates Code docs
+
+## Bates Code Orchestration
+
+- [Bates Code Orchestrator User Guide](./user/bates-orchestrator.md) · [Bates Architecture Internals](./internals/bates-architecture.md) · [v0.1.0 Dry-Run Release Dossier](./releases/v0.1.0-dry-run.md)
 
 ## Using T3 Code
 
