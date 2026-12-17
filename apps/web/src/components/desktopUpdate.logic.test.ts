@@ -2,8 +2,10 @@ import { describe, expect, it } from "vite-plus/test";
 import type { DesktopUpdateState } from "@t3tools/contracts";
 
 import {
-  getDesktopUpdateButtonTooltip,
   getDesktopUpdateActionError,
+  getDesktopUpdateButtonTooltip,
+  getDesktopUpdateReleaseHistoryUrl,
+  getDesktopUpdateReleaseUrl,
   installDesktopUpdate,
   resolveDesktopUpdateButtonAction,
 } from "./desktopUpdate.logic";
@@ -99,5 +101,14 @@ describe("desktop update button state", () => {
       downloadedVersion: "1.1.0",
     };
     expect(resolveDesktopUpdateButtonAction(state)).toBe("download");
+  });
+
+  it("defaults release URLs to davicorpindy/bates-code", () => {
+    expect(getDesktopUpdateReleaseHistoryUrl("")).toBe(
+      "https://github.com/davicorpindy/bates-code/releases",
+    );
+    expect(getDesktopUpdateReleaseUrl("1.2.3", "")).toBe(
+      "https://github.com/davicorpindy/bates-code/releases/tag/v1.2.3",
+    );
   });
 });

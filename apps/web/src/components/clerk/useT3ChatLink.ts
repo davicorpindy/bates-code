@@ -32,7 +32,7 @@ function reportFailure(title: string, cause: unknown, m: M) {
   });
 }
 
-/** Starts and removes the T3 Chat link that raises the Bates Connect tunnel cap. */
+/** Starts and removes the Bates Code account link that raises the Bates Connect tunnel cap. */
 export function useT3ChatLink() {
   const m = useMessages();
   const linkState = useManagedRelayT3ChatLink();
@@ -69,7 +69,11 @@ export function useT3ChatLink() {
       setLinkUrl(null);
       linkState.refresh();
     } else if (!isAtomCommandInterrupted(result)) {
-      reportFailure(m(msg("Could not unlink T3 Chat")), squashAtomCommandFailure(result), m);
+      reportFailure(
+        m(msg("Could not unlink Bates Code account")),
+        squashAtomCommandFailure(result),
+        m,
+      );
     }
     setPending(null);
   };

@@ -210,8 +210,8 @@ function readSessionClerkToken(
 
 const SIGN_IN_BEFORE = {
   deregister: msg("Sign in to Bates Connect before deregistering an environment."),
-  "link-t3chat": msg("Sign in to Bates Connect before linking T3 Chat."),
-  "unlink-t3chat": msg("Sign in to Bates Connect before unlinking T3 Chat."),
+  "link-t3chat": msg("Sign in to Bates Connect before linking your Bates Code account."),
+  "unlink-t3chat": msg("Sign in to Bates Connect before unlinking your Bates Code account."),
   "decide-host-request": msg("Sign in to Bates Connect before adding or rejecting a machine."),
 };
 
@@ -238,7 +238,7 @@ export const deregisterManagedRelayEnvironment = Effect.fn(
   yield* relay.unlinkEnvironment({ clerkToken, environmentId: input.environmentId });
 });
 
-/** Returns the T3 Chat page URL where the signed-in user confirms the link. */
+/** Returns the Bates Code page URL where the signed-in user confirms the link. */
 export const createManagedRelayT3ChatLinkRequest = Effect.fn(
   "clientRuntime.managedRelaySession.createT3ChatLinkRequest",
 )(function* (registry: AtomRegistry.AtomRegistry, input: { readonly accountId: string }) {
