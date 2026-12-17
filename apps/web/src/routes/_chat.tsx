@@ -1,5 +1,8 @@
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
+import { BatesShellBar } from "../bates/BatesShellBar";
+import { BatesViewHost } from "../bates/BatesViewHost";
+import { useBatesBoardState } from "../bates/batesShellLogic";
 import { ThreadRouteView } from "../components/ThreadRouteView";
 import { GlobalVoiceInputIndicator } from "../components/chat/GlobalVoiceInputIndicator";
 import { isAppModalPage } from "../components/sidebar/mainAppLocation";
@@ -12,21 +15,25 @@ import { useShownThreadRouteTarget } from "../hooks/useShownThreadRouteTarget";
 function ChatRouteLayout() {
   // Render both routes here so draft promotion keeps the same ChatView mounted.
   const { shownTarget, modalOpen } = useShownThreadRouteTarget();
+  const { activeView } = useBatesBoardState();
   return (
-    <>
-      {shownTarget?.kind === "server" && !modalOpen ? (
-        <ThreadLinkPrompt threadRef={shownTarget.threadRef} />
-      ) : null}
-      {shownTarget ? (
-        <ThreadRouteView target={shownTarget} background={modalOpen} />
-      ) : modalOpen ? (
-        <SidebarInset className="h-dvh" />
-      ) : (
-        <Outlet />
-      )}
+    <div className="flex h-dvh min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      <BatesShellBar />
+      <BatesViewHost activeView={activeView}>
+        {shownTarget?.kind === "server" && !modalOpen ? (
+          <ThreadLinkPrompt threadRef={shownTarget.threadRef} />
+        ) : null}
+        {shownTarget ? (
+          <ThreadRouteView target={shownTarget} background={modalOpen} />
+        ) : modalOpen ? (
+          <SidebarInset className="h-dvh" />
+        ) : (
+          <Outlet />
+        )}
+      </BatesViewHost>
       {modalOpen ? <Outlet /> : null}
       <GlobalVoiceInputIndicator hidden={modalOpen} />
-    </>
+    </div>
   );
 }
 

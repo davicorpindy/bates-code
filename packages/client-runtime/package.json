@@ -815,6 +815,10 @@
     "./pull-request-references": {
       "types": "./src/pullRequestReferences.ts",
       "default": "./src/pullRequestReferences.ts"
+    },
+    "./bates-board-store": {
+      "types": "./src/bates/batesBoardStore.ts",
+      "default": "./src/bates/batesBoardStore.ts"
     }
   },
   "scripts": {
