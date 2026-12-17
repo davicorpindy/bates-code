@@ -1,0 +1,44 @@
+{
+  "name": "@t3tools/bates-cli",
+  "version": "0.1.0-dev",
+  "private": true,
+  "license": "Apache-2.0",
+  "bin": {
+    "b8s": "./src/index.ts",
+    "bates": "./src/index.ts"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./cli": {
+      "types": "./src/cli.ts",
+      "import": "./src/cli.ts"
+    },
+    "./agentVerbs": {
+      "types": "./src/agentVerbs.ts",
+      "import": "./src/agentVerbs.ts"
+    }
+  },
+  "scripts": {
+    "test": "vp test run --config ../../vite.config.ts --dir ."
+  },
+  "dependencies": {
+    "@effect/platform-node": "catalog:",
+    "@t3tools/bates-core": "workspace:*",
+    "@t3tools/bates-export": "workspace:*",
+    "@t3tools/bates-mcp": "workspace:*",
+    "@t3tools/bates-policy": "workspace:*",
+    "@t3tools/bates-release": "workspace:*",
+    "@t3tools/contracts": "workspace:*",
+    "@t3tools/shared": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

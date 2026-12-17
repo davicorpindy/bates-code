@@ -1,0 +1,59 @@
+{
+  "name": "@t3tools/bates-mcp",
+  "version": "0.1.0-dev",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./pstack": {
+      "types": "./src/pstack.ts",
+      "import": "./src/pstack.ts"
+    },
+    "./storeAdapter": {
+      "types": "./src/storeAdapter.ts",
+      "import": "./src/storeAdapter.ts"
+    },
+    "./tools": {
+      "types": "./src/tools.ts",
+      "import": "./src/tools.ts"
+    },
+    "./resources": {
+      "types": "./src/resources.ts",
+      "import": "./src/resources.ts"
+    },
+    "./stdio": {
+      "types": "./src/stdio.ts",
+      "import": "./src/stdio.ts"
+    },
+    "./http": {
+      "types": "./src/http.ts",
+      "import": "./src/http.ts"
+    },
+    "./remoteBridge": {
+      "types": "./src/remoteBridge.ts",
+      "import": "./src/remoteBridge.ts"
+    }
+  },
+  "scripts": {
+    "test": "vp test run --config ../../vite.config.ts --dir ."
+  },
+  "dependencies": {
+    "@effect/platform-node": "catalog:",
+    "@t3tools/bates-core": "workspace:*",
+    "@t3tools/bates-export": "workspace:*",
+    "@t3tools/bates-policy": "workspace:*",
+    "@t3tools/bates-release": "workspace:*",
+    "@t3tools/contracts": "workspace:*",
+    "@t3tools/shared": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}
