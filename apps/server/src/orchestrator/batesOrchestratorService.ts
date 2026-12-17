@@ -17,7 +17,10 @@ import {
   createCliAcpAdapter,
   createMockReplayController,
   integrationBranchForPlan,
+  reconcileInFlightRuns,
   runGitRaw,
+  sanitizeWorktreeSlug,
+  type AttemptResultDisposition,
   type CategoryCatalog,
   type MockReplayAdapterOptions,
   type SchedulerCardInput,
@@ -153,6 +156,21 @@ export interface DecidePolicyInput {
   readonly actorId?: string | undefined;
 }
 
+export interface ReconcileOrphanedRunInput {
+  readonly projectRoot?: string | undefined;
+  readonly runId: string;
+  readonly nowIso?: string | undefined;
+}
+
+export interface ReconcileOrphanedRunResult {
+  readonly run: BatesOrchestratorRun;
+  readonly reconciledAttemptIds: ReadonlyArray<string>;
+  readonly reclaimedCardIds: ReadonlyArray<string>;
+  readonly deadLetteredCardIds: ReadonlyArray<string>;
+  readonly removedWorktreePaths: ReadonlyArray<string>;
+  readonly uncertainRunDetected: boolean;
+}
+
 export interface BatesOrchestratorServiceOptions {
   readonly defaultProjectRoot?: string | undefined;
   readonly dbOptions?: OpenBatesDatabaseOptions | undefined;
@@ -204,6 +222,9 @@ export interface BatesOrchestratorServiceShape {
   readonly decidePolicy: (
     input: DecidePolicyInput,
   ) => Effect.Effect<BatesDecision, BatesOrchestratorServiceError>;
+  readonly reconcileOrphanedRun: (
+    input: ReconcileOrphanedRunInput,
+  ) => Effect.Effect<ReconcileOrphanedRunResult, BatesOrchestratorServiceError>;
   readonly subscribeEvents: () => Stream.Stream<BatesRpcEvent>;
 }
 
@@ -527,6 +548,43 @@ function toServiceError(
     detail: error instanceof Error ? error.message : String(error),
     cause: error,
   });
+}
+
+function normalizeRepoIdentifier(raw: string): {
+  readonly normalized: string;
+  readonly isAbsolute: boolean;
+  readonly isSlug: boolean;
+} {
+  let normalized = raw.trim().replace(/\\+/g, "/");
+  while (normalized.length > 1 && normalized.endsWith("/")) {
+    normalized = normalized.slice(0, -1);
+  }
+  const isAbsolute = normalized.startsWith("/") || /^[A-Za-z]:\//.test(normalized);
+  const isSlug = !isAbsolute && !normalized.includes("/") && !/^[A-Za-z]:/.test(normalized);
+  return { normalized, isAbsolute, isSlug };
+}
+
+function repoTargetsMatch(targetRepo: string, queryRepo: string): boolean {
+  if (targetRepo.trim().length === 0 || queryRepo.trim().length === 0) return false;
+  const a = normalizeRepoIdentifier(targetRepo);
+  const b = normalizeRepoIdentifier(queryRepo);
+  if (a.normalized === b.normalized) return true;
+  if (a.isSlug && b.isAbsolute) {
+    return a.normalized === b.normalized.split("/").pop();
+  }
+  if (b.isSlug && a.isAbsolute) {
+    return b.normalized === a.normalized.split("/").pop();
+  }
+  return false;
+}
+
+function isErrorTag(error: unknown, tag: string): boolean {
+  return (
+    error !== null &&
+    typeof error === "object" &&
+    "_tag" in error &&
+    (error as { readonly _tag: unknown })._tag === tag
+  );
 }
 
 function pickVerifierCategory(authorCategory: BatesCategorySlug): VerifierCategorySlug {
@@ -978,6 +1036,226 @@ const makeBatesOrchestratorService = Effect.fn("BatesOrchestratorService.make")(
     },
   );
 
+  const findBlockingPendingDecisions = Effect.fn(
+    "BatesOrchestratorService.findBlockingPendingDecisions",
+  )(function* (handle: ProjectDbHandle, cards: ReadonlyArray<BatesCard>) {
+    const boardMeta = yield* handle.store.getBoardMeta();
+    const cfg = boardMeta ? parseJsonObject(boardMeta.config_json) : {};
+    if (cfg["enforce_decision_gate"] === false) {
+      return [] as ReadonlyArray<BatesPendingDecisionSummary>;
+    }
+
+    const pendingRows = yield* handle.sql<BatesPendingDecisionSummary>`
+      SELECT id, version, title, scope, scope_target, status, rule_kind, rule_key
+      FROM decisions
+      WHERE status IN ('proposed', 'conflict')
+      ORDER BY created_at ASC, id ASC
+    `;
+    if (pendingRows.length === 0) {
+      return [] as ReadonlyArray<BatesPendingDecisionSummary>;
+    }
+
+    const activeCards = cards.filter((c) => c.column !== "done" && c.column !== "archived");
+    if (activeCards.length === 0) {
+      return [] as ReadonlyArray<BatesPendingDecisionSummary>;
+    }
+
+    return pendingRows.filter((d) =>
+      activeCards.some((card) => {
+        if (d.scope === "global") return true;
+        if (d.scope === "repo") {
+          return (
+            d.scope_target === null ||
+            (card.repo !== null && repoTargetsMatch(d.scope_target, card.repo))
+          );
+        }
+        if (d.scope === "department") {
+          return (
+            d.scope_target === null ||
+            (card.department !== null && d.scope_target === card.department)
+          );
+        }
+        return false;
+      }),
+    );
+  });
+
+  const reconcileOrphanedRunImpl = Effect.fn("BatesOrchestratorService.reconcileOrphanedRun")(
+    function* (
+      input: ReconcileOrphanedRunInput,
+    ): Effect.fn.Return<ReconcileOrphanedRunResult, BatesOrchestratorServiceError> {
+      const handle = yield* getDbHandle(input.projectRoot);
+      const { sql, store, projectRoot } = handle;
+
+      const [runRow] = yield* sql<BatesOrchestratorRun>`
+        SELECT * FROM orchestrator_runs WHERE id = ${input.runId}
+      `.pipe(Effect.mapError((cause) => toServiceError(cause, "database_error")));
+
+      if (!runRow) {
+        return yield* new BatesOrchestratorServiceError({
+          reason: "not_found",
+          detail: `Orchestrator run not found: ${input.runId}`,
+        });
+      }
+
+      const nowIso = input.nowIso ?? DateTime.formatIso(yield* DateTime.now);
+      const reconcilerActor: BatesActorContext = {
+        actor_type: "system",
+        actor_id: "bates-reconciler",
+      };
+
+      const sweepResult = yield* store
+        .sweepExpiredLeases(nowIso, reconcilerActor)
+        .pipe(Effect.mapError((cause) => toServiceError(cause, "database_error")));
+
+      const allCards = yield* store
+        .listCards()
+        .pipe(Effect.mapError((cause) => toServiceError(cause, "database_error")));
+      const taggedCards = allCards.filter((c) => cardBelongsToRun(c, input.runId));
+      const runCards = taggedCards.length > 0 ? taggedCards : allCards;
+      const runCardIdSet = new Set(runCards.map((c) => c.id));
+
+      const attemptRows = yield* sql<RunAttemptRow>`
+        SELECT * FROM run_attempts WHERE run_id = ${input.runId}
+      `.pipe(Effect.mapError((cause) => toServiceError(cause, "database_error")));
+      const activeLeases = yield* sql<BatesLease>`
+        SELECT * FROM leases WHERE status = 'active'
+      `.pipe(Effect.mapError((cause) => toServiceError(cause, "database_error")));
+
+      const liveWorkers = yield* workerRuntime.listActiveWorkers();
+      const liveSessionIds = new Set(liveWorkers.map((w) => w.sessionId));
+
+      const reconciliation = reconcileInFlightRuns(
+        [runRow],
+        attemptRows.map(mapRunAttemptRow),
+        activeLeases,
+        { nowIso, liveSessionIds },
+      );
+
+      const reconciledAttemptIds: Array<string> = [];
+      const orphanedSessionByCard = new Map<string, string>();
+      const uncertainSet = new Set(reconciliation.uncertainAttemptIds);
+
+      for (const row of attemptRows) {
+        if (!uncertainSet.has(row.id)) continue;
+        orphanedSessionByCard.set(row.card_id, row.session_id);
+        const updatedRows = yield* sql<RunAttemptRow>`
+          UPDATE run_attempts
+          SET status = 'failed',
+              error_message = COALESCE(error_message, 'Orphaned in-flight attempt reconciled after restart'),
+              ended_at = COALESCE(ended_at, ${nowIso})
+          WHERE id = ${row.id}
+          RETURNING *
+        `.pipe(Effect.mapError((cause) => toServiceError(cause, "database_error")));
+        const updated = updatedRows[0];
+        if (updated) {
+          reconciledAttemptIds.push(updated.id);
+          yield* emitEvent({
+            _tag: "orchestrator.attempt_updated",
+            attempt: mapRunAttemptRow(updated),
+          });
+        }
+      }
+
+      // Release any active non-expired leases whose owning worker session disappeared across restart.
+      for (const lease of activeLeases) {
+        if (!runCardIdSet.has(lease.card_id)) continue;
+        if (liveSessionIds.has(lease.session_id)) continue;
+        if (orphanedSessionByCard.get(lease.card_id) !== lease.session_id) continue;
+        yield* store
+          .releaseLease(
+            {
+              card_id: lease.card_id,
+              agent_id: lease.agent_id,
+              session_id: lease.session_id,
+              lease_token: lease.lease_token,
+              force: true,
+              reason: "Orphaned worker session reconciled after restart",
+              target_column: "ready",
+            },
+            reconcilerActor,
+          )
+          .pipe(Effect.ignore);
+      }
+
+      // Clean up orphaned .bates/worktrees/* entries for non-live cards in this run.
+      const remainingLeases = yield* sql<BatesLease>`
+        SELECT * FROM leases WHERE status = 'active'
+      `.pipe(Effect.mapError((cause) => toServiceError(cause, "database_error")));
+      const liveLeasedCardIds = new Set(
+        remainingLeases.filter((l) => liveSessionIds.has(l.session_id)).map((l) => l.card_id),
+      );
+
+      const removedWorktreePaths: Array<string> = [];
+      const worktreesExit = yield* Effect.exit(worktreePool.listWorktrees(projectRoot));
+      if (Exit.isSuccess(worktreesExit)) {
+        const batesWorktrees = worktreesExit.value.filter((wt) => wt.isBatesWorktree);
+        for (const card of runCards) {
+          if (liveLeasedCardIds.has(card.id)) continue;
+          const slugExit = yield* Effect.exit(sanitizeWorktreeSlug(card.id));
+          const cardSlug = Exit.isSuccess(slugExit) ? slugExit.value : null;
+          for (const wt of batesWorktrees) {
+            const matchesCard =
+              (card.worktree_path !== null && NodePath.resolve(card.worktree_path) === wt.path) ||
+              (cardSlug !== null && NodePath.basename(wt.path) === cardSlug) ||
+              (card.branch !== null && wt.branch === card.branch);
+            if (!matchesCard) continue;
+            const removeExit = yield* Effect.exit(
+              worktreePool.removeWorktree({
+                repoPath: projectRoot,
+                worktreePath: wt.path,
+                force: true,
+                deleteBranch: true,
+              }),
+            );
+            if (Exit.isSuccess(removeExit)) {
+              removedWorktreePaths.push(removeExit.value.removedPath);
+              if (card.column !== "done") {
+                yield* sql`
+                  UPDATE cards
+                  SET worktree_path = NULL, branch = NULL, updated_at = ${nowIso}
+                  WHERE id = ${card.id}
+                `.pipe(Effect.ignore);
+              }
+            }
+          }
+        }
+      }
+
+      const reclaimedCardIds = sweepResult.requeued_card_ids.filter((id) => runCardIdSet.has(id));
+      const deadLetteredCardIds = sweepResult.dead_lettered_card_ids.filter((id) =>
+        runCardIdSet.has(id),
+      );
+
+      let latestRun = runRow;
+      if (
+        runRow.status === "running" &&
+        !activeRunFibers.has(runRow.id) &&
+        (reconciledAttemptIds.length > 0 ||
+          reclaimedCardIds.length > 0 ||
+          deadLetteredCardIds.length > 0 ||
+          removedWorktreePaths.length > 0)
+      ) {
+        latestRun =
+          (yield* updateRunStatus(sql, runRow.id, "paused").pipe(
+            Effect.mapError((cause) => toServiceError(cause, "database_error")),
+          )) ?? runRow;
+      }
+
+      const snapshot = yield* buildSnapshotFromHandle(handle);
+      yield* emitEvent({ _tag: "board.snapshot", snapshot });
+
+      return {
+        run: latestRun,
+        reconciledAttemptIds,
+        reclaimedCardIds,
+        deadLetteredCardIds,
+        removedWorktreePaths,
+        uncertainRunDetected: reconciliation.uncertainRunIds.includes(runRow.id),
+      } satisfies ReconcileOrphanedRunResult;
+    },
+  );
+
   const executeRunLoop = Effect.fn("BatesOrchestratorService.executeRunLoop")(function* (params: {
     readonly handle: ProjectDbHandle;
     readonly runId: string;
@@ -994,580 +1272,708 @@ const makeBatesOrchestratorService = Effect.fn("BatesOrchestratorService.make")(
       { readonly worktreePath: string; readonly branch: string }
     >();
 
-    for (let waveIndex = 0; waveIndex < 64; waveIndex++) {
-      const pausedSet = yield* Ref.get(pausedRunsRef);
-      if (pausedSet.has(runId)) {
-        yield* updateRunStatus(sql, runId, "paused");
-        return;
+    const cleanupCompletedWorktrees = Effect.gen(function* () {
+      const doneCards = yield* store.listCards().pipe(Effect.orDie);
+      const doneSet = new Set(doneCards.filter((c) => c.column === "done").map((c) => c.id));
+      for (const [cardId, wt] of worktreeByCard.entries()) {
+        if (!doneSet.has(cardId)) continue;
+        yield* worktreePool
+          .removeWorktree({
+            repoPath: projectRoot,
+            worktreePath: wt.worktreePath,
+            force: true,
+          })
+          .pipe(Effect.ignore);
+        worktreeByCard.delete(cardId);
+      }
+    });
+
+    const recordAttemptFailureAndRelease = Effect.fn(
+      "BatesOrchestratorService.recordAttemptFailureAndRelease",
+    )(function* (input: {
+      readonly runRow: BatesOrchestratorRun;
+      readonly card: BatesCardView;
+      readonly attempt: BatesRunAttempt;
+      readonly leaseToken: number;
+      readonly priorCardAttempts: ReadonlyArray<BatesRunAttempt>;
+      readonly result: Pick<
+        WorkerCompletionResult,
+        | "status"
+        | "summary"
+        | "outputText"
+        | "errorMessage"
+        | "costUsd"
+        | "inputTokens"
+        | "outputTokens"
+      > & {
+        readonly failureTrace?: string | null | undefined;
+      };
+      readonly actor: BatesActorContext;
+    }): Effect.fn.Return<AttemptResultDisposition> {
+      const disposition = yield* scheduler
+        .handleAttemptResult({
+          run: input.runRow,
+          attempt: input.attempt,
+          result: input.result,
+          category: catalog[input.attempt.category_slug],
+          priorAttempts: input.priorCardAttempts,
+        })
+        .pipe(Effect.orDie);
+
+      yield* insertAttemptRow(sql, disposition.attempt).pipe(Effect.orDie);
+      yield* emitEvent({
+        _tag: "orchestrator.attempt_updated",
+        attempt: disposition.attempt,
+      });
+
+      if (disposition.action !== "completed") {
+        yield* store
+          .releaseLease(
+            {
+              card_id: input.card.id,
+              agent_id: input.attempt.agent_id,
+              session_id: input.attempt.session_id,
+              lease_token: input.leaseToken,
+              reason:
+                disposition.attempt.error_message?.slice(0, 200) ?? "Attempt did not complete",
+              target_column: disposition.action === "pause_waiting_for_human" ? "blocked" : "ready",
+            },
+            input.actor,
+          )
+          .pipe(Effect.ignore);
       }
 
-      const [runRow] = yield* sql<BatesOrchestratorRun>`
+      return disposition;
+    });
+
+    yield* Effect.ensuring(
+      Effect.gen(function* () {
+        for (let waveIndex = 0; waveIndex < 64; waveIndex++) {
+          const pausedSet = yield* Ref.get(pausedRunsRef);
+          if (pausedSet.has(runId)) {
+            yield* updateRunStatus(sql, runId, "paused");
+            return;
+          }
+
+          const [runRow] = yield* sql<BatesOrchestratorRun>`
         SELECT * FROM orchestrator_runs WHERE id = ${runId}
       `.pipe(Effect.orDie);
-      if (!runRow || runRow.status === "paused" || runRow.status === "cancelled") {
-        return;
-      }
+          if (!runRow || runRow.status === "paused" || runRow.status === "cancelled") {
+            return;
+          }
 
-      const snapshot = yield* buildSnapshotFromHandle(handle).pipe(Effect.orDie);
-      const runCards = snapshot.cards.filter((c) => cardBelongsToRun(c, runId));
-      const targetCards = runCards.length > 0 ? runCards : snapshot.cards;
+          const snapshot = yield* buildSnapshotFromHandle(handle).pipe(Effect.orDie);
+          const runCards = snapshot.cards.filter((c) => cardBelongsToRun(c, runId));
+          const targetCards = runCards.length > 0 ? runCards : snapshot.cards;
 
-      if (targetCards.length > 0 && targetCards.every((c) => c.column === "done")) {
-        yield* updateRunStatus(sql, runId, "completed").pipe(Effect.orDie);
-        const finalSnap = yield* buildSnapshotFromHandle(handle).pipe(Effect.orDie);
-        yield* emitEvent({ _tag: "board.snapshot", snapshot: finalSnap });
-        return;
-      }
+          if (targetCards.length > 0 && targetCards.every((c) => c.column === "done")) {
+            yield* updateRunStatus(sql, runId, "completed").pipe(Effect.orDie);
+            const finalSnap = yield* buildSnapshotFromHandle(handle).pipe(Effect.orDie);
+            yield* emitEvent({ _tag: "board.snapshot", snapshot: finalSnap });
+            return;
+          }
 
-      const activeAttempts = yield* sql<RunAttemptRow>`
+          const activeAttempts = yield* sql<RunAttemptRow>`
         SELECT * FROM run_attempts WHERE run_id = ${runId}
       `.pipe(
-        Effect.map((rows) => rows.map(mapRunAttemptRow)),
-        Effect.orDie,
-      );
+            Effect.map((rows) => rows.map(mapRunAttemptRow)),
+            Effect.orDie,
+          );
 
-      const activeLeases = yield* sql<BatesLease>`
+          const activeLeases = yield* sql<BatesLease>`
         SELECT * FROM leases WHERE status = 'active'
       `.pipe(Effect.orDie);
 
-      // Provision isolated worktrees for ready git_worktree cards before scheduling.
-      const cwdByCardId: Record<string, string> = {};
-      for (const card of targetCards) {
-        if (card.column !== "ready" && card.column !== "in_progress") continue;
-        const categorySlug: BatesCategorySlug = card.category_slug ?? "coder";
-        const profile = catalog[categorySlug];
-        if (profile.isolation_mode === "git_worktree") {
-          const existingWt = worktreeByCard.get(card.id);
-          if (existingWt) {
-            cwdByCardId[card.id] = existingWt.worktreePath;
-          } else {
-            const wtExit = yield* Effect.exit(
-              worktreePool.createWorktree({
-                repoPath: projectRoot,
-                cardSlug: card.id,
-                baseBranch,
-                reuseExisting: true,
-              }),
-            );
-            if (Exit.isSuccess(wtExit)) {
-              worktreeByCard.set(card.id, {
-                worktreePath: wtExit.value.worktreePath,
-                branch: wtExit.value.branch,
-              });
-              cwdByCardId[card.id] = wtExit.value.worktreePath;
+          // Provision isolated worktrees for ready git_worktree cards before scheduling.
+          const cwdByCardId: Record<string, string> = {};
+          for (const card of targetCards) {
+            if (card.column !== "ready" && card.column !== "in_progress") continue;
+            const categorySlug: BatesCategorySlug = card.category_slug ?? "coder";
+            const profile = catalog[categorySlug];
+            if (profile.isolation_mode === "git_worktree") {
+              const existingWt = worktreeByCard.get(card.id);
+              if (existingWt) {
+                cwdByCardId[card.id] = existingWt.worktreePath;
+              } else {
+                const wtExit = yield* Effect.exit(
+                  worktreePool.createWorktree({
+                    repoPath: projectRoot,
+                    cardSlug: card.id,
+                    baseBranch,
+                    reuseExisting: true,
+                  }),
+                );
+                if (Exit.isSuccess(wtExit)) {
+                  worktreeByCard.set(card.id, {
+                    worktreePath: wtExit.value.worktreePath,
+                    branch: wtExit.value.branch,
+                  });
+                  cwdByCardId[card.id] = wtExit.value.worktreePath;
+                } else {
+                  cwdByCardId[card.id] = projectRoot;
+                }
+              }
             } else {
               cwdByCardId[card.id] = projectRoot;
             }
           }
-        } else {
-          cwdByCardId[card.id] = projectRoot;
-        }
-      }
 
-      const wave = yield* scheduler
-        .scheduleNextWave({
-          run: runRow,
-          cards: targetCards.map(toSchedulerCard),
-          dependencies: snapshot.dependencies,
-          attempts: activeAttempts,
-          activeLeases,
-          departments: snapshot.departments,
-          categoryCatalog: catalog,
-          decisions: snapshot.decisions,
-          cwdByCardId,
-          defaultCwd: projectRoot,
-          runnerKind,
-          provider: params.provider,
-          timeoutMs: params.timeoutMs,
-          reconcileOrphans: false,
-        })
-        .pipe(Effect.orDie);
+          const wave = yield* scheduler
+            .scheduleNextWave({
+              run: runRow,
+              cards: targetCards.map(toSchedulerCard),
+              dependencies: snapshot.dependencies,
+              attempts: activeAttempts,
+              activeLeases,
+              departments: snapshot.departments,
+              categoryCatalog: catalog,
+              decisions: snapshot.decisions,
+              cwdByCardId,
+              defaultCwd: projectRoot,
+              runnerKind,
+              provider: params.provider,
+              timeoutMs: params.timeoutMs,
+              reconcileOrphans: false,
+            })
+            .pipe(Effect.orDie);
 
-      if (wave.dispatched.length === 0) {
-        const hasPendingWork = targetCards.some(
-          (c) => c.column === "ready" || c.column === "in_progress" || c.column === "review",
-        );
-        const nextStatus: BatesOrchestratorRunStatus =
-          wave.pausedForHuman.length > 0 || hasPendingWork ? "paused" : "completed";
-        yield* updateRunStatus(sql, runId, nextStatus).pipe(Effect.orDie);
-        const finalSnap = yield* buildSnapshotFromHandle(handle).pipe(Effect.orDie);
-        yield* emitEvent({ _tag: "board.snapshot", snapshot: finalSnap });
-        return;
-      }
-
-      // Claim leases, persist running attempts, and execute the wave in parallel.
-      const waveItems: Array<{
-        readonly card: BatesCardView;
-        readonly attempt: BatesRunAttempt;
-        readonly handle: WorkerHandle;
-        readonly leaseToken: number | null;
-        readonly worktreeInfo: { readonly worktreePath: string; readonly branch: string } | null;
-      }> = [];
-
-      for (const item of wave.dispatched) {
-        const card = targetCards.find((c) => c.id === item.attempt.card_id)!;
-        const wtInfo = worktreeByCard.get(card.id) ?? null;
-        const actor: BatesActorContext = {
-          actor_type: "agent",
-          actor_id: item.attempt.agent_id,
-          session_id: item.attempt.session_id,
-          role: "subagent",
-          harness: "bates-orchestrator",
-        };
-
-        const claimExit = yield* Effect.exit(
-          store.claimCard(
-            {
-              card_id: card.id,
-              agent_id: item.attempt.agent_id,
-              session_id: item.attempt.session_id,
-              lease_ttl_seconds: 1800,
-              takeover: true,
-            },
-            actor,
-          ),
-        );
-
-        const leaseToken = Exit.isSuccess(claimExit) ? claimExit.value.lease_token : null;
-        const attemptRecord: BatesRunAttempt = {
-          ...item.attempt,
-          lease_token: leaseToken,
-          worktree_path: wtInfo?.worktreePath ?? null,
-          branch: wtInfo?.branch ?? null,
-          status: "running",
-        };
-
-        yield* insertAttemptRow(sql, attemptRecord).pipe(Effect.orDie);
-        yield* emitEvent({ _tag: "orchestrator.attempt_updated", attempt: attemptRecord });
-        waveItems.push({
-          card,
-          attempt: attemptRecord,
-          handle: item.handle,
-          leaseToken,
-          worktreeInfo: wtInfo,
-        });
-      }
-
-      yield* Effect.forEach(
-        waveItems,
-        (entry) =>
-          Effect.gen(function* () {
-            const [, completionExit] = yield* Effect.all(
-              [
-                entry.handle.events.pipe(
-                  Stream.runForEach((ev) => {
-                    if (ev._tag !== "output") return Effect.void;
-                    return emitEvent({
-                      _tag: "orchestrator.worker_output",
-                      run_id: runId,
-                      attempt_id: entry.attempt.id,
-                      card_id: entry.card.id,
-                      stream: ev.stream,
-                      chunk: ev.chunk,
-                      emitted_at: ev.emittedAt,
-                    });
-                  }),
-                ),
-                Effect.exit(entry.handle.await),
-              ],
-              { concurrency: 2 },
+          if (wave.dispatched.length === 0) {
+            const hasPendingOrBlockedWork = targetCards.some(
+              (c) =>
+                c.column === "ready" ||
+                c.column === "in_progress" ||
+                c.column === "review" ||
+                c.column === "blocked",
             );
+            const nextStatus: BatesOrchestratorRunStatus =
+              wave.pausedForHuman.length > 0 || hasPendingOrBlockedWork ? "paused" : "completed";
+            yield* updateRunStatus(sql, runId, nextStatus).pipe(Effect.orDie);
+            const finalSnap = yield* buildSnapshotFromHandle(handle).pipe(Effect.orDie);
+            yield* emitEvent({ _tag: "board.snapshot", snapshot: finalSnap });
+            return;
+          }
 
+          // Claim leases, persist running attempts, and execute the wave in parallel.
+          const waveItems: Array<{
+            readonly card: BatesCardView;
+            readonly attempt: BatesRunAttempt;
+            readonly handle: WorkerHandle;
+            readonly leaseToken: number;
+            readonly worktreeInfo: {
+              readonly worktreePath: string;
+              readonly branch: string;
+            } | null;
+          }> = [];
+          let decisionGateTriggered = false;
+
+          for (const item of wave.dispatched) {
+            const card = targetCards.find((c) => c.id === item.attempt.card_id)!;
+            const wtInfo = worktreeByCard.get(card.id) ?? null;
             const actor: BatesActorContext = {
               actor_type: "agent",
-              actor_id: entry.attempt.agent_id,
-              session_id: entry.attempt.session_id,
+              actor_id: item.attempt.agent_id,
+              session_id: item.attempt.session_id,
               role: "subagent",
               harness: "bates-orchestrator",
             };
 
-            if (Exit.isFailure(completionExit)) {
-              const errMsg = Cause.pretty(completionExit.cause);
-              const nowIso = DateTime.formatIso(yield* DateTime.now);
-              const failedAttempt: BatesRunAttempt = {
-                ...entry.attempt,
-                status: "failed",
-                error_message: errMsg.slice(0, 400),
-                failure_trace: errMsg,
-                ended_at: nowIso,
-              };
-              yield* insertAttemptRow(sql, failedAttempt).pipe(Effect.orDie);
-              yield* emitEvent({ _tag: "orchestrator.attempt_updated", attempt: failedAttempt });
-              if (entry.leaseToken !== null) {
-                yield* store
-                  .releaseLease(
-                    {
-                      card_id: entry.card.id,
-                      agent_id: entry.attempt.agent_id,
-                      session_id: entry.attempt.session_id,
-                      lease_token: entry.leaseToken,
-                      reason: errMsg.slice(0, 200),
-                      target_column: "blocked",
-                    },
-                    actor,
-                  )
-                  .pipe(Effect.ignore);
+            const claimExit = yield* Effect.exit(
+              store.claimCard(
+                {
+                  card_id: card.id,
+                  agent_id: item.attempt.agent_id,
+                  session_id: item.attempt.session_id,
+                  lease_ttl_seconds: 1800,
+                  takeover: true,
+                },
+                actor,
+              ),
+            );
+
+            if (Exit.isFailure(claimExit)) {
+              const squashed = Cause.squash(claimExit.cause);
+              const errDetail = squashed instanceof Error ? squashed.message : String(squashed);
+              yield* item.handle.cancel(errDetail).pipe(Effect.ignore);
+              if (isErrorTag(squashed, "DecisionApprovalRequired")) {
+                decisionGateTriggered = true;
               }
-              return;
+              continue;
             }
 
-            const result: WorkerCompletionResult = completionExit.value;
-            const disposition = yield* scheduler
-              .handleAttemptResult({
-                run: runRow,
-                attempt: entry.attempt,
-                result,
-                category: catalog[entry.attempt.category_slug],
-              })
-              .pipe(Effect.orDie);
-
-            if (disposition.action !== "completed") {
-              yield* insertAttemptRow(sql, disposition.attempt).pipe(Effect.orDie);
-              yield* emitEvent({
-                _tag: "orchestrator.attempt_updated",
-                attempt: disposition.attempt,
-              });
-              if (entry.leaseToken !== null) {
-                yield* store
-                  .releaseLease(
-                    {
-                      card_id: entry.card.id,
-                      agent_id: entry.attempt.agent_id,
-                      session_id: entry.attempt.session_id,
-                      lease_token: entry.leaseToken,
-                      reason: disposition.attempt.error_message ?? "Attempt did not complete",
-                      target_column:
-                        disposition.action === "pause_waiting_for_human" ? "blocked" : "ready",
-                    },
-                    actor,
-                  )
-                  .pipe(Effect.ignore);
-              }
-              return;
-            }
-
-            // Transition to independent verification gate.
-            const verifyingAttempt: BatesRunAttempt = {
-              ...disposition.attempt,
-              status: "verifying",
+            const leaseToken = claimExit.value.lease_token;
+            const attemptRecord: BatesRunAttempt = {
+              ...item.attempt,
+              lease_token: leaseToken,
+              worktree_path: wtInfo?.worktreePath ?? null,
+              branch: wtInfo?.branch ?? null,
+              status: "running",
             };
-            yield* insertAttemptRow(sql, verifyingAttempt).pipe(Effect.orDie);
-            yield* emitEvent({ _tag: "orchestrator.attempt_updated", attempt: verifyingAttempt });
 
-            const verifierCategory = pickVerifierCategory(entry.attempt.category_slug);
-            const verifierAgentId = `${verifierCategory}-${entry.card.id.slice(-6)}`;
-            const verifierSessionId = `verify_${entry.attempt.session_id}_${createId("s").slice(-6)}`;
+            yield* insertAttemptRow(sql, attemptRecord).pipe(Effect.orDie);
+            yield* emitEvent({ _tag: "orchestrator.attempt_updated", attempt: attemptRecord });
+            waveItems.push({
+              card,
+              attempt: attemptRecord,
+              handle: item.handle,
+              leaseToken,
+              worktreeInfo: wtInfo,
+            });
+          }
 
-            let verificationPassed = false;
-            let verificationSummary = result.summary;
-            let failureTrace: string | null = null;
+          if (decisionGateTriggered) {
+            for (const item of waveItems) {
+              yield* item.handle
+                .cancel("Governance decision approval required")
+                .pipe(Effect.ignore);
+              yield* store
+                .releaseLease(
+                  {
+                    card_id: item.card.id,
+                    agent_id: item.attempt.agent_id,
+                    session_id: item.attempt.session_id,
+                    lease_token: item.leaseToken,
+                    reason: "Governance decision approval required",
+                    target_column: "ready",
+                  },
+                  {
+                    actor_type: "system",
+                    actor_id: "bates-orchestrator",
+                  },
+                )
+                .pipe(Effect.ignore);
+            }
+            yield* updateRunStatus(sql, runId, "paused").pipe(Effect.orDie);
+            const snap = yield* buildSnapshotFromHandle(handle).pipe(Effect.orDie);
+            yield* emitEvent({ _tag: "board.snapshot", snapshot: snap });
+            return;
+          }
 
-            if (entry.attempt.isolation_mode === "git_worktree" && entry.worktreeInfo !== null) {
-              const commitExit = yield* Effect.exit(
-                finalizeWorktreeCommit({
-                  worktreePath: entry.worktreeInfo.worktreePath,
-                  baseRef: baseBranch,
-                  cardId: entry.card.id,
-                  cardTitle: entry.card.title,
-                  runnerKind,
-                }),
-              );
+          if (waveItems.length === 0) {
+            const snap = yield* buildSnapshotFromHandle(handle).pipe(Effect.orDie);
+            yield* emitEvent({ _tag: "board.snapshot", snapshot: snap });
+            continue;
+          }
 
-              if (Exit.isFailure(commitExit)) {
-                failureTrace = Cause.pretty(commitExit.cause);
-                verificationSummary = `Failed to commit worktree changes: ${failureTrace}`;
-              } else {
-                const { headSha, branch } = commitExit.value;
-                const receiptSubmission = {
-                  branch,
-                  commit_shas: [headSha],
-                  test_command: `vp test run (${entry.card.id})`,
-                  test_exit_code: 0,
-                  test_output_tail: result.outputText || result.summary,
-                  repo_path: projectRoot,
-                  worktree_path: entry.worktreeInfo.worktreePath,
+          yield* Effect.forEach(
+            waveItems,
+            (entry) =>
+              Effect.gen(function* () {
+                const [, completionExit] = yield* Effect.all(
+                  [
+                    entry.handle.events.pipe(
+                      Stream.runForEach((ev) => {
+                        if (ev._tag !== "output") return Effect.void;
+                        return emitEvent({
+                          _tag: "orchestrator.worker_output",
+                          run_id: runId,
+                          attempt_id: entry.attempt.id,
+                          card_id: entry.card.id,
+                          stream: ev.stream,
+                          chunk: ev.chunk,
+                          emitted_at: ev.emittedAt,
+                        });
+                      }),
+                    ),
+                    Effect.exit(entry.handle.await),
+                  ],
+                  { concurrency: 2 },
+                );
+
+                const actor: BatesActorContext = {
+                  actor_type: "agent",
+                  actor_id: entry.attempt.agent_id,
+                  session_id: entry.attempt.session_id,
+                  role: "subagent",
+                  harness: "bates-orchestrator",
                 };
 
-                const gateResult = yield* verifierGate
-                  .verify({
-                    runId,
-                    attemptId: entry.attempt.id,
-                    attemptNumber: entry.attempt.attempt_number,
-                    card: {
-                      id: entry.card.id,
-                      display_id: entry.card.display_id ?? null,
-                      title: entry.card.title,
-                      description: entry.card.description,
-                      ...(entry.card.write_scope !== undefined
-                        ? { write_scope: entry.card.write_scope }
-                        : {}),
-                      branch,
-                      worktree_path: entry.worktreeInfo.worktreePath,
+                const priorCardAttempts = activeAttempts.filter(
+                  (a) =>
+                    a.card_id === entry.card.id &&
+                    a.attempt_number !== entry.attempt.attempt_number,
+                );
+
+                if (Exit.isFailure(completionExit)) {
+                  const errMsg = Cause.pretty(completionExit.cause);
+                  yield* recordAttemptFailureAndRelease({
+                    runRow,
+                    card: entry.card,
+                    attempt: entry.attempt,
+                    leaseToken: entry.leaseToken,
+                    priorCardAttempts,
+                    result: {
+                      status: "failed",
+                      summary: errMsg.slice(0, 400),
+                      outputText: errMsg,
+                      errorMessage: errMsg.slice(0, 400),
+                      failureTrace: errMsg,
+                      costUsd: 0,
+                      inputTokens: 0,
+                      outputTokens: 0,
                     },
-                    authorAgentId: entry.attempt.agent_id,
-                    authorSessionId: entry.attempt.session_id,
-                    verifierAgentId,
-                    verifierSessionId,
-                    verifierCategory,
-                    runnerKind,
-                    provider: params.provider,
-                    cwd: entry.worktreeInfo.worktreePath,
-                    deliverable: {
-                      kind: "code",
-                      receiptSubmission,
-                      repoPath: projectRoot,
-                      worktreePath: entry.worktreeInfo.worktreePath,
-                      writeScope: entry.card.write_scope,
-                      baseRef: baseBranch,
-                      headRef: headSha,
-                      includeWorkingTree: true,
-                    },
+                    actor,
+                  });
+                  return;
+                }
+
+                const result: WorkerCompletionResult = completionExit.value;
+                const disposition = yield* scheduler
+                  .handleAttemptResult({
+                    run: runRow,
+                    attempt: entry.attempt,
+                    result,
+                    category: catalog[entry.attempt.category_slug],
+                    priorAttempts: priorCardAttempts,
                   })
-                  .pipe(Effect.provideService(WorkerRuntime, workerRuntime), Effect.orDie);
+                  .pipe(Effect.orDie);
 
-                yield* insertVerificationRow(sql, gateResult.record).pipe(Effect.orDie);
-                yield* emitEvent({
-                  _tag: "orchestrator.verification_updated",
-                  verification: gateResult.record,
-                });
-
-                verificationPassed = gateResult.disposition === "passed";
-                verificationSummary = gateResult.record.summary;
-                failureTrace = gateResult.record.failure_trace;
-
-                if (verificationPassed && entry.leaseToken !== null) {
+                if (disposition.action !== "completed") {
+                  yield* insertAttemptRow(sql, disposition.attempt).pipe(Effect.orDie);
+                  yield* emitEvent({
+                    _tag: "orchestrator.attempt_updated",
+                    attempt: disposition.attempt,
+                  });
                   yield* store
-                    .completeCard(
+                    .releaseLease(
                       {
                         card_id: entry.card.id,
                         agent_id: entry.attempt.agent_id,
                         session_id: entry.attempt.session_id,
                         lease_token: entry.leaseToken,
-                        receipt: receiptSubmission,
-                        summary: gateResult.record.summary,
+                        reason: disposition.attempt.error_message ?? "Attempt did not complete",
+                        target_column:
+                          disposition.action === "pause_waiting_for_human" ? "blocked" : "ready",
+                      },
+                      actor,
+                    )
+                    .pipe(Effect.ignore);
+                  yield* updateRunStatus(sql, runId, "running", {
+                    spentUsdDelta: result.costUsd,
+                  }).pipe(Effect.orDie);
+                  return;
+                }
+
+                // Transition to independent verification gate.
+                const verifyingAttempt: BatesRunAttempt = {
+                  ...disposition.attempt,
+                  status: "verifying",
+                };
+                yield* insertAttemptRow(sql, verifyingAttempt).pipe(Effect.orDie);
+                yield* emitEvent({
+                  _tag: "orchestrator.attempt_updated",
+                  attempt: verifyingAttempt,
+                });
+
+                const verifierCategory = pickVerifierCategory(entry.attempt.category_slug);
+                const verifierAgentId = `${verifierCategory}-${entry.card.id.slice(-6)}`;
+                const verifierSessionId = `verify_${entry.attempt.session_id}_${createId("s").slice(-6)}`;
+
+                let verificationPassed = false;
+                let verificationSummary = result.summary;
+                let failureTrace: string | null = null;
+
+                if (
+                  entry.attempt.isolation_mode === "git_worktree" &&
+                  entry.worktreeInfo !== null
+                ) {
+                  const commitExit = yield* Effect.exit(
+                    finalizeWorktreeCommit({
+                      worktreePath: entry.worktreeInfo.worktreePath,
+                      baseRef: baseBranch,
+                      cardId: entry.card.id,
+                      cardTitle: entry.card.title,
+                      runnerKind,
+                    }),
+                  );
+
+                  if (Exit.isFailure(commitExit)) {
+                    failureTrace = Cause.pretty(commitExit.cause);
+                    verificationSummary = `Failed to commit worktree changes: ${failureTrace}`;
+                  } else {
+                    const { headSha, branch } = commitExit.value;
+                    const receiptSubmission = {
+                      branch,
+                      commit_shas: [headSha],
+                      test_command: `vp test run (${entry.card.id})`,
+                      test_exit_code: 0,
+                      test_output_tail: result.outputText || result.summary,
+                      repo_path: projectRoot,
+                      worktree_path: entry.worktreeInfo.worktreePath,
+                    };
+
+                    const gateResult = yield* verifierGate
+                      .verify({
+                        runId,
+                        attemptId: entry.attempt.id,
+                        attemptNumber: entry.attempt.attempt_number,
+                        card: {
+                          id: entry.card.id,
+                          display_id: entry.card.display_id ?? null,
+                          title: entry.card.title,
+                          description: entry.card.description,
+                          ...(entry.card.write_scope !== undefined
+                            ? { write_scope: entry.card.write_scope }
+                            : {}),
+                          branch,
+                          worktree_path: entry.worktreeInfo.worktreePath,
+                        },
+                        authorAgentId: entry.attempt.agent_id,
+                        authorSessionId: entry.attempt.session_id,
+                        verifierAgentId,
+                        verifierSessionId,
+                        verifierCategory,
+                        runnerKind,
+                        provider: params.provider,
+                        cwd: entry.worktreeInfo.worktreePath,
+                        deliverable: {
+                          kind: "code",
+                          receiptSubmission,
+                          repoPath: projectRoot,
+                          worktreePath: entry.worktreeInfo.worktreePath,
+                          writeScope: entry.card.write_scope,
+                          baseRef: baseBranch,
+                          headRef: headSha,
+                          includeWorkingTree: true,
+                        },
+                      })
+                      .pipe(Effect.provideService(WorkerRuntime, workerRuntime), Effect.orDie);
+
+                    yield* insertVerificationRow(sql, gateResult.record).pipe(Effect.orDie);
+                    yield* emitEvent({
+                      _tag: "orchestrator.verification_updated",
+                      verification: gateResult.record,
+                    });
+
+                    verificationPassed = gateResult.disposition === "passed";
+                    verificationSummary = gateResult.record.summary;
+                    failureTrace = gateResult.record.failure_trace;
+
+                    if (verificationPassed && entry.leaseToken !== null) {
+                      yield* store
+                        .completeCard(
+                          {
+                            card_id: entry.card.id,
+                            agent_id: entry.attempt.agent_id,
+                            session_id: entry.attempt.session_id,
+                            lease_token: entry.leaseToken,
+                            receipt: receiptSubmission,
+                            summary: gateResult.record.summary,
+                          },
+                          actor,
+                        )
+                        .pipe(Effect.orDie);
+
+                      const queued = yield* integrationQueue
+                        .enqueue({
+                          runId,
+                          cardId: entry.card.id,
+                          attemptId: entry.attempt.id,
+                          sourceBranch: branch,
+                          targetBranch: integrationBranch,
+                          commitSha: headSha,
+                        })
+                        .pipe(Effect.orDie);
+                      yield* upsertIntegrationRow(sql, queued).pipe(Effect.orDie);
+                      yield* emitEvent({
+                        _tag: "orchestrator.integration_updated",
+                        entry: queued,
+                      });
+                    }
+                  }
+                } else {
+                  // Read-only / artifact deliverable verification + artifact receipt completion.
+                  const artifactRelPath = `.bates/artifacts/${entry.card.id}.md`;
+                  const artifactAbsPath = NodePath.join(projectRoot, artifactRelPath);
+                  const reportBody = [
+                    `# ${entry.card.title}`,
+                    "",
+                    `- Card: ${entry.card.id}`,
+                    `- Category: ${entry.attempt.category_slug}`,
+                    `- Agent: ${entry.attempt.agent_id}`,
+                    "",
+                    "## Summary",
+                    result.summary,
+                    "",
+                    "## Output",
+                    result.outputText || "Verified output.",
+                    "",
+                  ].join("\n");
+
+                  const written = yield* Effect.tryPromise({
+                    try: async () => {
+                      await NodeFSP.mkdir(NodePath.dirname(artifactAbsPath), { recursive: true });
+                      await NodeFSP.writeFile(artifactAbsPath, reportBody, "utf8");
+                      const buf = Buffer.from(reportBody, "utf8");
+                      const sha256 = NodeCrypto.createHash("sha256").update(buf).digest("hex");
+                      return { sha256, byteSize: buf.byteLength };
+                    },
+                    catch: (cause) => toServiceError(cause, "execution_failed"),
+                  });
+
+                  const artifact = yield* store
+                    .createArtifact(
+                      {
+                        card_id: entry.card.id,
+                        agent_id: entry.attempt.agent_id,
+                        kind: "report",
+                        mime_type: "text/markdown",
+                        sha256: written.sha256,
+                        byte_size: written.byteSize,
+                        storage_path: artifactRelPath,
+                        label: `${entry.attempt.category_slug} report`,
                       },
                       actor,
                     )
                     .pipe(Effect.orDie);
 
-                  const queued = yield* integrationQueue
-                    .enqueue({
+                  const artifactSubmission = {
+                    artifact_ids: [artifact.id],
+                    artifacts: [
+                      {
+                        artifact_id: artifact.id,
+                        kind: "report" as const,
+                        mime_type: "text/markdown",
+                        sha256: artifact.sha256,
+                        byte_size: artifact.byte_size,
+                        storage_path: artifactRelPath,
+                        label: artifact.label,
+                      },
+                    ],
+                    oracle_command: `verifier:${verifierCategory}`,
+                    oracle_exit_code: 0,
+                    summary: result.summary,
+                    base_dir: projectRoot,
+                    require_files_on_disk: true,
+                    require_passing_oracle: true,
+                  };
+
+                  const gateResult = yield* verifierGate
+                    .verify({
                       runId,
-                      cardId: entry.card.id,
                       attemptId: entry.attempt.id,
-                      sourceBranch: branch,
-                      targetBranch: integrationBranch,
-                      commitSha: headSha,
+                      attemptNumber: entry.attempt.attempt_number,
+                      card: {
+                        id: entry.card.id,
+                        display_id: entry.card.display_id ?? null,
+                        title: entry.card.title,
+                        description: entry.card.description,
+                      },
+                      authorAgentId: entry.attempt.agent_id,
+                      authorSessionId: entry.attempt.session_id,
+                      verifierAgentId,
+                      verifierSessionId,
+                      verifierCategory,
+                      runnerKind,
+                      provider: params.provider,
+                      cwd: projectRoot,
+                      deliverable: {
+                        kind: "artifact",
+                        artifactSubmission,
+                        baseDir: projectRoot,
+                        requireFilesOnDisk: true,
+                        requirePassingOracle: true,
+                      },
                     })
-                    .pipe(Effect.orDie);
-                  yield* upsertIntegrationRow(sql, queued).pipe(Effect.orDie);
+                    .pipe(Effect.provideService(WorkerRuntime, workerRuntime), Effect.orDie);
+
+                  yield* insertVerificationRow(sql, gateResult.record).pipe(Effect.orDie);
                   yield* emitEvent({
-                    _tag: "orchestrator.integration_updated",
-                    entry: queued,
+                    _tag: "orchestrator.verification_updated",
+                    verification: gateResult.record,
                   });
+
+                  verificationPassed = gateResult.disposition === "passed";
+                  verificationSummary = gateResult.record.summary;
+                  failureTrace = gateResult.record.failure_trace;
+
+                  if (verificationPassed && entry.leaseToken !== null) {
+                    yield* store
+                      .completeCard(
+                        {
+                          card_id: entry.card.id,
+                          agent_id: entry.attempt.agent_id,
+                          session_id: entry.attempt.session_id,
+                          lease_token: entry.leaseToken,
+                          receipt: artifactSubmission,
+                          summary: gateResult.record.summary,
+                        },
+                        actor,
+                      )
+                      .pipe(Effect.orDie);
+                  }
                 }
-              }
-            } else {
-              // Read-only / artifact deliverable verification + artifact receipt completion.
-              const artifactRelPath = `.bates/artifacts/${entry.card.id}.md`;
-              const artifactAbsPath = NodePath.join(projectRoot, artifactRelPath);
-              const reportBody = [
-                `# ${entry.card.title}`,
-                "",
-                `- Card: ${entry.card.id}`,
-                `- Category: ${entry.attempt.category_slug}`,
-                `- Agent: ${entry.attempt.agent_id}`,
-                "",
-                "## Summary",
-                result.summary,
-                "",
-                "## Output",
-                result.outputText || "Verified output.",
-                "",
-              ].join("\n");
 
-              const written = yield* Effect.tryPromise({
-                try: async () => {
-                  await NodeFSP.mkdir(NodePath.dirname(artifactAbsPath), { recursive: true });
-                  await NodeFSP.writeFile(artifactAbsPath, reportBody, "utf8");
-                  const buf = Buffer.from(reportBody, "utf8");
-                  const sha256 = NodeCrypto.createHash("sha256").update(buf).digest("hex");
-                  return { sha256, byteSize: buf.byteLength };
-                },
-                catch: (cause) => toServiceError(cause, "execution_failed"),
-              });
-
-              const artifact = yield* store
-                .createArtifact(
-                  {
-                    card_id: entry.card.id,
-                    agent_id: entry.attempt.agent_id,
-                    kind: "report",
-                    mime_type: "text/markdown",
-                    sha256: written.sha256,
-                    byte_size: written.byteSize,
-                    storage_path: artifactRelPath,
-                    label: `${entry.attempt.category_slug} report`,
-                  },
-                  actor,
-                )
-                .pipe(Effect.orDie);
-
-              const artifactSubmission = {
-                artifact_ids: [artifact.id],
-                artifacts: [
-                  {
-                    artifact_id: artifact.id,
-                    kind: "report" as const,
-                    mime_type: "text/markdown",
-                    sha256: artifact.sha256,
-                    byte_size: artifact.byte_size,
-                    storage_path: artifactRelPath,
-                    label: artifact.label,
-                  },
-                ],
-                oracle_command: `verifier:${verifierCategory}`,
-                oracle_exit_code: 0,
-                summary: result.summary,
-                base_dir: projectRoot,
-                require_files_on_disk: true,
-                require_passing_oracle: true,
-              };
-
-              const gateResult = yield* verifierGate
-                .verify({
-                  runId,
-                  attemptId: entry.attempt.id,
-                  attemptNumber: entry.attempt.attempt_number,
-                  card: {
-                    id: entry.card.id,
-                    display_id: entry.card.display_id ?? null,
-                    title: entry.card.title,
-                    description: entry.card.description,
-                  },
-                  authorAgentId: entry.attempt.agent_id,
-                  authorSessionId: entry.attempt.session_id,
-                  verifierAgentId,
-                  verifierSessionId,
-                  verifierCategory,
-                  runnerKind,
-                  provider: params.provider,
-                  cwd: projectRoot,
-                  deliverable: {
-                    kind: "artifact",
-                    artifactSubmission,
-                    baseDir: projectRoot,
-                    requireFilesOnDisk: true,
-                    requirePassingOracle: true,
-                  },
-                })
-                .pipe(Effect.provideService(WorkerRuntime, workerRuntime), Effect.orDie);
-
-              yield* insertVerificationRow(sql, gateResult.record).pipe(Effect.orDie);
-              yield* emitEvent({
-                _tag: "orchestrator.verification_updated",
-                verification: gateResult.record,
-              });
-
-              verificationPassed = gateResult.disposition === "passed";
-              verificationSummary = gateResult.record.summary;
-              failureTrace = gateResult.record.failure_trace;
-
-              if (verificationPassed && entry.leaseToken !== null) {
-                yield* store
-                  .completeCard(
-                    {
-                      card_id: entry.card.id,
-                      agent_id: entry.attempt.agent_id,
-                      session_id: entry.attempt.session_id,
-                      lease_token: entry.leaseToken,
-                      receipt: artifactSubmission,
-                      summary: gateResult.record.summary,
+                if (verificationPassed) {
+                  const finalAttempt: BatesRunAttempt = {
+                    ...verifyingAttempt,
+                    status: "succeeded",
+                    error_message: null,
+                    failure_trace: null,
+                    ended_at: DateTime.formatIso(yield* DateTime.now),
+                  };
+                  yield* insertAttemptRow(sql, finalAttempt).pipe(Effect.orDie);
+                  yield* emitEvent({ _tag: "orchestrator.attempt_updated", attempt: finalAttempt });
+                } else {
+                  yield* recordAttemptFailureAndRelease({
+                    runRow,
+                    card: entry.card,
+                    attempt: verifyingAttempt,
+                    leaseToken: entry.leaseToken,
+                    priorCardAttempts,
+                    result: {
+                      ...result,
+                      status: "failed",
+                      errorMessage: verificationSummary,
+                      failureTrace,
                     },
                     actor,
-                  )
-                  .pipe(Effect.orDie);
-              }
-            }
+                  });
+                }
 
-            const finalAttempt: BatesRunAttempt = {
-              ...verifyingAttempt,
-              status: verificationPassed ? "succeeded" : "failed",
-              error_message: verificationPassed ? null : verificationSummary,
-              failure_trace: failureTrace,
-              ended_at: DateTime.formatIso(yield* DateTime.now),
-            };
-            yield* insertAttemptRow(sql, finalAttempt).pipe(Effect.orDie);
-            yield* emitEvent({ _tag: "orchestrator.attempt_updated", attempt: finalAttempt });
+                yield* updateRunStatus(sql, runId, "running", {
+                  spentUsdDelta: result.costUsd,
+                }).pipe(Effect.orDie);
+              }),
+            { concurrency: "unbounded" },
+          );
 
-            if (!verificationPassed && entry.leaseToken !== null) {
-              yield* store
-                .releaseLease(
-                  {
-                    card_id: entry.card.id,
-                    agent_id: entry.attempt.agent_id,
-                    session_id: entry.attempt.session_id,
-                    lease_token: entry.leaseToken,
-                    reason: verificationSummary.slice(0, 200),
-                    target_column: "blocked",
-                  },
-                  actor,
-                )
-                .pipe(Effect.ignore);
-            }
+          // Process any staged commits onto the integration branch `bates/integrate/<plan>` (never main).
+          const integratedEntries = yield* integrationQueue
+            .processAll({
+              repoPath: projectRoot,
+              runId,
+              targetBranch: integrationBranch,
+              baseBranch,
+              strategy: "merge",
+            })
+            .pipe(
+              Effect.catch((cause) =>
+                Effect.logWarning("Staged integration queue error", { cause }).pipe(Effect.as([])),
+              ),
+            );
 
-            yield* updateRunStatus(sql, runId, "running", {
-              spentUsdDelta: result.costUsd,
-            }).pipe(Effect.orDie);
-          }),
-        { concurrency: "unbounded" },
-      );
+          for (const integrated of integratedEntries) {
+            yield* upsertIntegrationRow(sql, integrated).pipe(Effect.orDie);
+            yield* emitEvent({ _tag: "orchestrator.integration_updated", entry: integrated });
+          }
 
-      // Process any staged commits onto the integration branch `bates/integrate/<plan>` (never main).
-      const integratedEntries = yield* integrationQueue
-        .processAll({
-          repoPath: projectRoot,
-          runId,
-          targetBranch: integrationBranch,
-          baseBranch,
-          strategy: "merge",
-        })
-        .pipe(
-          Effect.catch((cause) =>
-            Effect.logWarning("Staged integration queue error", { cause }).pipe(Effect.as([])),
-          ),
-        );
-
-      for (const integrated of integratedEntries) {
-        yield* upsertIntegrationRow(sql, integrated).pipe(Effect.orDie);
-        yield* emitEvent({ _tag: "orchestrator.integration_updated", entry: integrated });
-      }
-
-      const midSnapshot = yield* buildSnapshotFromHandle(handle).pipe(Effect.orDie);
-      yield* emitEvent({ _tag: "board.snapshot", snapshot: midSnapshot });
-    }
-
-    // Remove temporary worktrees if clean, leaving integration branch intact.
-    for (const wt of worktreeByCard.values()) {
-      yield* worktreePool
-        .removeWorktree({
-          repoPath: projectRoot,
-          worktreePath: wt.worktreePath,
-          force: true,
-        })
-        .pipe(Effect.ignore);
-    }
+          const midSnapshot = yield* buildSnapshotFromHandle(handle).pipe(Effect.orDie);
+          yield* emitEvent({ _tag: "board.snapshot", snapshot: midSnapshot });
+        }
+      }),
+      cleanupCompletedWorktrees,
+    );
   });
 
   const startExecution: BatesOrchestratorServiceShape["startExecution"] = Effect.fn(
     "BatesOrchestratorService.startExecution",
   )(function* (input) {
     const handle = yield* getDbHandle(input.projectRoot);
-    const [runRow] = yield* handle.sql<BatesOrchestratorRun>`
+    const [initialRunRow] = yield* handle.sql<BatesOrchestratorRun>`
       SELECT * FROM orchestrator_runs WHERE id = ${input.runId}
     `.pipe(Effect.mapError((cause) => toServiceError(cause, "database_error")));
 
-    if (!runRow) {
+    if (!initialRunRow) {
       return yield* new BatesOrchestratorServiceError({
         reason: "not_found",
         detail: `Orchestrator run not found: ${input.runId}`,
@@ -1575,7 +1981,32 @@ const makeBatesOrchestratorService = Effect.fn("BatesOrchestratorService.make")(
     }
 
     if (activeRunFibers.has(input.runId)) {
-      return { run: runRow, started: false };
+      return { run: initialRunRow, started: false };
+    }
+
+    let runRow = initialRunRow;
+    if (runRow.status === "running") {
+      const reconciled = yield* reconcileOrphanedRunImpl({
+        projectRoot: handle.projectRoot,
+        runId: runRow.id,
+      });
+      runRow = reconciled.run;
+    }
+
+    const allCards = yield* handle.store
+      .listCards()
+      .pipe(Effect.mapError((cause) => toServiceError(cause, "database_error")));
+    const taggedCards = allCards.filter((c) => cardBelongsToRun(c, runRow.id));
+    const targetCards = taggedCards.length > 0 ? taggedCards : allCards;
+
+    const blockingDecisions = yield* findBlockingPendingDecisions(handle, targetCards).pipe(
+      Effect.mapError((cause) => toServiceError(cause, "database_error")),
+    );
+    if (blockingDecisions.length > 0) {
+      return yield* new BatesOrchestratorServiceError({
+        reason: "conflict",
+        detail: `DECISION_APPROVAL_REQUIRED: Cannot start run '${runRow.id}' while ${blockingDecisions.length} pending decision(s) await approval (${blockingDecisions.map((d) => d.id).join(", ")})`,
+      });
     }
 
     yield* Ref.update(pausedRunsRef, (prev) => {
@@ -1801,6 +2232,7 @@ const makeBatesOrchestratorService = Effect.fn("BatesOrchestratorService.make")(
     abortCard,
     decideReview,
     decidePolicy,
+    reconcileOrphanedRun: reconcileOrphanedRunImpl,
     subscribeEvents,
   } satisfies BatesOrchestratorServiceShape;
 });
