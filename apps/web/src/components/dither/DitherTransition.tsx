@@ -5,11 +5,9 @@ import {
   DITHER_MIDPOINT_FLIP,
   clampDitherDpr,
   defaultDitherScheduler,
-  detectTransitionCelebrationKeys,
   renderDitherFrame,
   resolveDitherTransitionAction,
   shouldReduceMotion,
-  type CelebrationTarget,
   type DitherPattern,
   type DitherQueueScheduler,
   type DitherTransitionAction,
@@ -426,91 +424,4 @@ export function DitherTransition({
       ) : null}
     </div>
   );
-}
-
-/**
- * Track prior entity states across renders so only genuine transitions into a
- * celebratory target state trigger `animateOnMount` waves (never initial mount).
- */
-export function useCelebrationKeys(
-  targets: ReadonlyArray<CelebrationTarget>,
-  shouldCelebrate: (prevState: string | undefined, nextState: string) => boolean,
-): {
-  isCelebrating: (key: string) => boolean;
-  resolveCelebration: (key: string) => void;
-  resetBaseline: (nextEntries: ReadonlyArray<{ id: string; state: string }>) => void;
-} {
-  const prevStatesRef = useRef<Map<string, string> | null>(null);
-  const [celebratingKeys, setCelebratingKeys] = useState<ReadonlySet<string>>(() => new Set());
-  const resolvedBeforeCommitRef = useRef<Set<string>>(new Set());
-
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- tracks previous celebration state map across renders for transition detection
-  useEffect(() => {
-    const prevStates = prevStatesRef.current ?? new Map(targets.map((t) => [t.id, t.state]));
-    const newlyTriggeredKeys = detectTransitionCelebrationKeys(
-      prevStates,
-      targets,
-      shouldCelebrate,
-    );
-
-    const nextStates = new Map<string, string>();
-    const validKeySet = new Set<string>();
-    for (const target of targets) {
-      nextStates.set(target.id, target.state);
-      validKeySet.add(target.celebrationKey);
-    }
-    prevStatesRef.current = nextStates;
-
-    const newlySet = new Set(newlyTriggeredKeys);
-    for (const resolvedKey of Array.from(resolvedBeforeCommitRef.current)) {
-      if (!newlySet.has(resolvedKey)) {
-        resolvedBeforeCommitRef.current.delete(resolvedKey);
-      }
-    }
-
-    if (newlyTriggeredKeys.length > 0 || celebratingKeys.size > 0) {
-      setCelebratingKeys((prev) => {
-        let changed = false;
-        const next = new Set<string>();
-        for (const existing of prev) {
-          if (validKeySet.has(existing)) {
-            next.add(existing);
-          } else {
-            changed = true;
-          }
-        }
-        for (const added of newlyTriggeredKeys) {
-          if (!resolvedBeforeCommitRef.current.has(added) && !next.has(added)) {
-            next.add(added);
-            changed = true;
-          }
-        }
-        return changed ? next : prev;
-      });
-    }
-  }, [targets, shouldCelebrate, celebratingKeys.size]);
-
-  const activeKeySet = celebratingKeys;
-
-  const isCelebrating = (key: string): boolean => activeKeySet.has(key);
-
-  const resolveCelebration = (key: string): void => {
-    resolvedBeforeCommitRef.current.add(key);
-    setCelebratingKeys((prev) => {
-      if (!prev.has(key)) {
-        return prev;
-      }
-      const next = new Set(prev);
-      next.delete(key);
-      return next;
-    });
-  };
-
-  const resetBaseline = (nextEntries: ReadonlyArray<{ id: string; state: string }>): void => {
-    prevStatesRef.current = new Map(nextEntries.map((e) => [e.id, e.state]));
-    resolvedBeforeCommitRef.current.clear();
-    setCelebratingKeys((prev) => (prev.size === 0 ? prev : new Set()));
-  };
-
-  return { isCelebrating, resolveCelebration, resetBaseline };
 }

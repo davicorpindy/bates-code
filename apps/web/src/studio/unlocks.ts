@@ -9,7 +9,7 @@ import { msg } from "gt-react";
 import type { BatesEvent, BatesReceipt, BatesRelease } from "@t3tools/contracts/bates";
 import type { PropType } from "./props-catalog";
 
-export const STUDIO_UNLOCK_IDS = [
+const STUDIO_UNLOCK_IDS = [
   "bonsai_garden",
   "espresso_bar_pro",
   "vintage_synthesizer",
@@ -39,7 +39,7 @@ export interface StudioUnlockDefinition {
   readonly requirement: StudioUnlockRequirement;
 }
 
-export const STUDIO_UNLOCK_CATALOG: readonly StudioUnlockDefinition[] = [
+const STUDIO_UNLOCK_CATALOG: readonly StudioUnlockDefinition[] = [
   {
     id: "bonsai_garden",
     label: msg("Zen Bonsai Garden"),
@@ -139,14 +139,6 @@ export interface StudioUnlockEvaluation {
   readonly lockedIds: readonly StudioUnlockId[];
   readonly metrics: StudioUnlockMetrics;
   readonly nextMilestones: readonly StudioUnlockMilestone[];
-}
-
-export function isStudioUnlockId(value: string): value is StudioUnlockId {
-  return (STUDIO_UNLOCK_IDS as readonly string[]).includes(value);
-}
-
-export function getStudioUnlockDefinition(id: StudioUnlockId): StudioUnlockDefinition | undefined {
-  return STUDIO_UNLOCK_CATALOG.find((item) => item.id === id);
 }
 
 function isVerifiedReceipt(receipt: BatesReceipt): boolean {

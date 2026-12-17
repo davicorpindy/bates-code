@@ -42,11 +42,8 @@
     "test": "vp test run --config ../../vite.config.ts --dir ."
   },
   "dependencies": {
-    "@effect/platform-node": "catalog:",
     "@t3tools/bates-core": "workspace:*",
-    "@t3tools/bates-export": "workspace:*",
     "@t3tools/bates-policy": "workspace:*",
-    "@t3tools/bates-release": "workspace:*",
     "@t3tools/contracts": "workspace:*",
     "@t3tools/shared": "workspace:*",
     "effect": "catalog:"

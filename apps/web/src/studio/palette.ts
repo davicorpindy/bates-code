@@ -6,7 +6,7 @@
 
 import type { BatesCategorySlug } from "@t3tools/contracts/bates";
 
-export const STUDIO_DEPARTMENT_IDS = ["core", "qa", "art", "sound", "lounge", "release"] as const;
+const STUDIO_DEPARTMENT_IDS = ["core", "qa", "art", "sound", "lounge", "release"] as const;
 
 export type StudioDepartmentId = (typeof STUDIO_DEPARTMENT_IDS)[number];
 
@@ -41,7 +41,7 @@ export interface ColorRamp {
   readonly glow: string;
 }
 
-export const DEPARTMENT_PALETTES: Readonly<Record<StudioDepartmentId, ColorRamp>> = {
+const DEPARTMENT_PALETTES: Readonly<Record<StudioDepartmentId, ColorRamp>> = {
   core: {
     deep: "#0f3c39",
     shadow: "#1a6962",
@@ -191,7 +191,7 @@ export const STUDIO_PALETTE = {
   },
 } as const;
 
-export function isStudioDepartmentId(value: string): value is StudioDepartmentId {
+function isStudioDepartmentId(value: string): value is StudioDepartmentId {
   return (
     value === "core" ||
     value === "qa" ||
@@ -202,7 +202,7 @@ export function isStudioDepartmentId(value: string): value is StudioDepartmentId
   );
 }
 
-export function isBatesCategorySlug(value: string): value is BatesCategorySlug {
+function isBatesCategorySlug(value: string): value is BatesCategorySlug {
   return (
     value === "researcher" ||
     value === "architect" ||
@@ -323,7 +323,7 @@ export interface PixelBounds {
   readonly maxY: number;
 }
 
-export const BAYER_4X4: readonly (readonly [number, number, number, number])[] = [
+const BAYER_4X4: readonly (readonly [number, number, number, number])[] = [
   [0, 8 / 16, 2 / 16, 10 / 16],
   [12 / 16, 4 / 16, 14 / 16, 6 / 16],
   [3 / 16, 11 / 16, 1 / 16, 9 / 16],
@@ -373,58 +373,6 @@ export function drawPixelRect(
 
   ctx.fillStyle = color;
   ctx.fillRect(rx, ry, rw, rh);
-}
-
-/**
- * Draws an ASCII sprite grid onto `ctx` using integer pixel scaling.
- * Runs contiguous same-color horizontal spans in a single `fillRect` call to
- * minimize Canvas 2D state transitions while keeping sub-pixel precision locked.
- */
-export function drawPixelBitmap(
-  ctx: PixelCanvasContext,
-  originX: number,
-  originY: number,
-  scale: number,
-  rows: readonly string[],
-  palette: Readonly<Record<string, string | undefined>>,
-  bounds?: PixelBounds,
-): void {
-  const safeScale = Number.isFinite(scale) && scale >= 1 ? Math.round(scale) : 1;
-  for (let rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
-    const row = rows[rowIndex];
-    if (!row) continue;
-
-    let col = 0;
-    while (col < row.length) {
-      const ch = row[col];
-      if (!ch || ch === "." || ch === " ") {
-        col += 1;
-        continue;
-      }
-
-      const color = palette[ch];
-      if (!color) {
-        col += 1;
-        continue;
-      }
-
-      let span = 1;
-      while (col + span < row.length && row[col + span] === ch) {
-        span += 1;
-      }
-
-      drawPixelRect(
-        ctx,
-        originX + col * safeScale,
-        originY + rowIndex * safeScale,
-        span * safeScale,
-        safeScale,
-        color,
-        bounds,
-      );
-      col += span;
-    }
-  }
 }
 
 const BITMAP_FONT_3X5: Readonly<Record<string, readonly [string, string, string, string, string]>> =
@@ -536,7 +484,7 @@ export function clamp01(value: number): number {
   return value;
 }
 
-export function hexToRgb(hex: string): RgbColor {
+function hexToRgb(hex: string): RgbColor {
   const clean = hex.trim().replace("#", "");
   if (clean.length !== 6) {
     return { r: 17, g: 19, b: 24 };
@@ -550,7 +498,7 @@ export function hexToRgb(hex: string): RgbColor {
   return { r, g, b };
 }
 
-export function rgbToHex(rgb: RgbColor): string {
+function rgbToHex(rgb: RgbColor): string {
   const r = clampByte(rgb.r).toString(16).padStart(2, "0");
   const g = clampByte(rgb.g).toString(16).padStart(2, "0");
   const b = clampByte(rgb.b).toString(16).padStart(2, "0");
@@ -817,14 +765,14 @@ const LIGHTING_KEYFRAMES: readonly LightingKeyframe[] = [
   },
 ];
 
-export function normalizeHourOfDay(hour: number): number {
+function normalizeHourOfDay(hour: number): number {
   if (!Number.isFinite(hour)) {
     return TIME_OF_DAY_PRESET_HOURS.midnight;
   }
   return ((hour % 24) + 24) % 24;
 }
 
-export function resolveHourOfDay(input: number | TimeOfDayPreset): number {
+function resolveHourOfDay(input: number | TimeOfDayPreset): number {
   if (typeof input === "string") {
     return TIME_OF_DAY_PRESET_HOURS[input];
   }
@@ -1007,7 +955,7 @@ function srgbToLinear(channelByte: number): number {
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 }
 
-export function getRelativeLuminance(hex: string): number {
+function getRelativeLuminance(hex: string): number {
   const rgb = hexToRgb(hex);
   return 0.2126 * srgbToLinear(rgb.r) + 0.7152 * srgbToLinear(rgb.g) + 0.0722 * srgbToLinear(rgb.b);
 }

@@ -219,7 +219,10 @@ export function OpsBoard({
     }
   };
 
-  const handleCardSelect = (card: BatesCardView, event: MouseEvent<HTMLElement>) => {
+  const handleCardSelect = (
+    card: BatesCardView,
+    event: Pick<MouseEvent<HTMLElement>, "metaKey" | "ctrlKey" | "shiftKey">,
+  ) => {
     if (selectMode || event.metaKey || event.ctrlKey || event.shiftKey) {
       const next = toggleMultiSelectCardIds(selectedIds, orderedVisibleCardIds, card.id, {
         additive: selectMode || event.metaKey || event.ctrlKey,
@@ -794,7 +797,9 @@ function OpsBoardCard({
   readonly isPendingTransition: boolean;
   readonly waitingCapacity: ReturnType<typeof getWaitingCapacityForCard>;
   readonly feedbackInbox: ReturnType<typeof resolveCardFeedbackInboxState>;
-  readonly onSelect: (event: MouseEvent<HTMLElement>) => void;
+  readonly onSelect: (
+    event: Pick<MouseEvent<HTMLElement>, "metaKey" | "ctrlKey" | "shiftKey">,
+  ) => void;
   readonly onDragStart: (event: DragEvent<HTMLElement>) => void;
   readonly onDragEnd: () => void;
   readonly onQuickMove: (targetColumn: BatesColumn) => void;
@@ -822,7 +827,7 @@ function OpsBoardCard({
         if (e.target !== e.currentTarget) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          onSelect(e as unknown as MouseEvent<HTMLElement>);
+          onSelect(e);
         }
       }}
       tabIndex={0}

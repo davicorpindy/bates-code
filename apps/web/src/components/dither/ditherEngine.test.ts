@@ -146,7 +146,7 @@ describe("prefers-reduced-motion instant swap and scheduler", () => {
       now: () => now,
       setTimer: (cb) => {
         cb();
-        return 1 as unknown as ReturnType<typeof setTimeout>;
+        return 1;
       },
       clearTimer: () => {},
     });

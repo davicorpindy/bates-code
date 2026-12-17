@@ -44,7 +44,7 @@ export function sha256Hex(content: string | Uint8Array): string {
 
 export function sortKeysDeep<T>(value: T): T {
   if (Array.isArray(value)) {
-    return value.map((item) => sortKeysDeep(item)) as unknown as T;
+    return value.map((item) => sortKeysDeep(item)) as T;
   }
   if (value !== null && typeof value === "object" && !(value instanceof Date)) {
     const input = value as Record<string, unknown>;
@@ -71,7 +71,7 @@ function canonicalizeJsonString(raw: string): string {
 }
 
 function canonicalizeCard(card: BatesCard): BatesCard {
-  const canonical: Record<string, unknown> = {
+  const canonical: BatesCard = {
     id: card.id,
     title: card.title,
     description: normalizeLf(card.description),
@@ -91,38 +91,33 @@ function canonicalizeCard(card: BatesCard): BatesCard {
     tags: card.tags,
     metadata_json: canonicalizeJsonString(card.metadata_json),
     ...(card.requires_approval ? { requires_approval: true } : {}),
+    ...(typeof card.completion_summary === "string" && card.completion_summary.trim().length > 0
+      ? { completion_summary: normalizeLf(card.completion_summary) }
+      : {}),
+    ...(typeof card.started_at === "string" && card.started_at.length > 0
+      ? { started_at: card.started_at }
+      : {}),
+    ...(typeof card.completed_at === "string" && card.completed_at.length > 0
+      ? { completed_at: card.completed_at }
+      : {}),
+    ...(typeof card.elapsed_ms === "number" && Number.isFinite(card.elapsed_ms)
+      ? { elapsed_ms: card.elapsed_ms }
+      : {}),
+    ...(typeof card.active_work_ms === "number" &&
+    Number.isFinite(card.active_work_ms) &&
+    card.active_work_ms > 0
+      ? { active_work_ms: card.active_work_ms }
+      : {}),
+    ...(typeof card.waiting_ms === "number" &&
+    Number.isFinite(card.waiting_ms) &&
+    card.waiting_ms > 0
+      ? { waiting_ms: card.waiting_ms }
+      : {}),
     created_at: card.created_at,
     updated_at: card.updated_at,
   };
 
-  if (typeof card.completion_summary === "string" && card.completion_summary.trim().length > 0) {
-    canonical.completion_summary = normalizeLf(card.completion_summary);
-  }
-  if (typeof card.started_at === "string" && card.started_at.length > 0) {
-    canonical.started_at = card.started_at;
-  }
-  if (typeof card.completed_at === "string" && card.completed_at.length > 0) {
-    canonical.completed_at = card.completed_at;
-  }
-  if (typeof card.elapsed_ms === "number" && Number.isFinite(card.elapsed_ms)) {
-    canonical.elapsed_ms = card.elapsed_ms;
-  }
-  if (
-    typeof card.active_work_ms === "number" &&
-    Number.isFinite(card.active_work_ms) &&
-    card.active_work_ms > 0
-  ) {
-    canonical.active_work_ms = card.active_work_ms;
-  }
-  if (
-    typeof card.waiting_ms === "number" &&
-    Number.isFinite(card.waiting_ms) &&
-    card.waiting_ms > 0
-  ) {
-    canonical.waiting_ms = card.waiting_ms;
-  }
-
-  return sortKeysDeep(canonical) as unknown as BatesCard;
+  return sortKeysDeep(canonical);
 }
 
 function canonicalizeDecision(decision: BatesDecision): BatesDecision {

@@ -2,11 +2,11 @@ export const DITHER_TRIGGERS = ["card.done", "decision.approved", "release.shipp
 
 export type DitherTrigger = (typeof DITHER_TRIGGERS)[number];
 
-export const DITHER_PATTERNS = ["bayer4", "bayer8", "rings", "halftone"] as const;
+const DITHER_PATTERNS = ["bayer4", "bayer8", "rings", "halftone"] as const;
 
 export type DitherPattern = (typeof DITHER_PATTERNS)[number];
 
-export const DITHER_DEPARTMENTS = ["core", "qa", "art", "sound", "release"] as const;
+const DITHER_DEPARTMENTS = ["core", "qa", "art", "sound", "release"] as const;
 
 export type DitherDepartment = (typeof DITHER_DEPARTMENTS)[number];
 
@@ -15,16 +15,16 @@ export type DitherColorRamp = readonly [darkAccent: string, midAccent: string, h
 export const DEFAULT_DITHER_DURATION_MS = 1050;
 export const DITHER_MIDPOINT_FLIP = 0.45;
 export const DEFAULT_DITHER_CELL_SIZE = 5;
-export const MAX_DITHER_DPR = 1.5;
+const MAX_DITHER_DPR = 1.5;
 
-export const FRINGE_PEAK_RED = "rgba(255, 62, 95, 0.78)";
-export const FRINGE_PEAK_CYAN = "rgba(48, 224, 255, 0.78)";
-export const FRINGE_MID_RED = "rgba(255, 62, 95, 0.42)";
-export const FRINGE_MID_CYAN = "rgba(48, 224, 255, 0.42)";
-export const DEFAULT_MAX_CONCURRENT_WAVES = 3;
-export const DEFAULT_STAGGER_MS = 180;
+const FRINGE_PEAK_RED = "rgba(255, 62, 95, 0.78)";
+const FRINGE_PEAK_CYAN = "rgba(48, 224, 255, 0.78)";
+const FRINGE_MID_RED = "rgba(255, 62, 95, 0.42)";
+const FRINGE_MID_CYAN = "rgba(48, 224, 255, 0.42)";
+const DEFAULT_MAX_CONCURRENT_WAVES = 3;
+const DEFAULT_STAGGER_MS = 180;
 
-export const DEPARTMENT_DITHER_PALETTES: Readonly<Record<DitherDepartment, DitherColorRamp>> = {
+const DEPARTMENT_DITHER_PALETTES: Readonly<Record<DitherDepartment, DitherColorRamp>> = {
   core: ["#2bb3a3", "#8fd8cd", "#e8fff9"],
   qa: ["#e0a63e", "#f2cd85", "#fff6e0"],
   art: ["#e07a63", "#f0ae9d", "#ffede8"],
@@ -138,11 +138,7 @@ function deriveRampFromHex(hex: string): DitherColorRamp {
   return [normalized, mid, highlight];
 }
 
-export function isDitherTrigger(value: unknown): value is DitherTrigger {
-  return value === "card.done" || value === "decision.approved" || value === "release.shipped";
-}
-
-export function isDitherDepartment(value: string): value is DitherDepartment {
+function isDitherDepartment(value: string): value is DitherDepartment {
   return (
     value === "core" ||
     value === "qa" ||
@@ -224,7 +220,7 @@ export interface WaveFrontSample {
   glint: boolean;
 }
 
-export function computeWaveFrontSample(
+function computeWaveFrontSample(
   nx: number,
   ny: number,
   progress: number,
@@ -396,7 +392,7 @@ export function renderDitherFrame(
   }
 }
 
-export type TimerHandle = ReturnType<typeof setTimeout>;
+export type TimerHandle = ReturnType<typeof setTimeout> | number;
 
 export interface DitherSchedulerOptions {
   maxConcurrent?: number | undefined;
@@ -631,25 +627,4 @@ export function resolveDitherTransitionAction(
   }
 
   return { kind: "animate", trigger: input.trigger };
-}
-
-export interface CelebrationTarget {
-  id: string;
-  state: string;
-  celebrationKey: string;
-}
-
-export function detectTransitionCelebrationKeys(
-  prevStates: ReadonlyMap<string, string>,
-  currentTargets: ReadonlyArray<CelebrationTarget>,
-  shouldCelebrate: (prevState: string | undefined, nextState: string) => boolean,
-): string[] {
-  const keys: string[] = [];
-  for (const target of currentTargets) {
-    const prevState = prevStates.get(target.id);
-    if (shouldCelebrate(prevState, target.state)) {
-      keys.push(target.celebrationKey);
-    }
-  }
-  return keys;
 }

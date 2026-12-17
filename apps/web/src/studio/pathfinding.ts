@@ -8,7 +8,7 @@ import { ISO_PROP_CATALOG } from "./iso-props";
 import type { IsoStudioLayout } from "./iso-room";
 import { clamp01 } from "./palette";
 import { PROP_CATALOG } from "./props-catalog";
-import { STUDIO_TILE_SIZE, type StudioLayout, type StudioPropPlacement } from "./room-art";
+import { STUDIO_TILE_SIZE, type StudioPropPlacement } from "./room-art";
 
 export type IsoStudioLayoutWithProps = IsoStudioLayout & {
   readonly props?: readonly StudioPropPlacement[] | undefined;
@@ -50,7 +50,7 @@ function normalizeGridPoint(point: GridPoint): GridPoint {
   };
 }
 
-export function isInGridBounds(grid: WalkableGrid, x: number, y: number): boolean {
+function isInGridBounds(grid: WalkableGrid, x: number, y: number): boolean {
   return (
     Number.isInteger(x) &&
     Number.isInteger(y) &&
@@ -82,7 +82,7 @@ function edgeKey(ax: number, ay: number, bx: number, by: number): string {
   return `${String(bx)},${String(by)}|${String(ax)},${String(ay)}`;
 }
 
-export function canTraverseStep(grid: WalkableGrid, from: GridPoint, to: GridPoint): boolean {
+function canTraverseStep(grid: WalkableGrid, from: GridPoint, to: GridPoint): boolean {
   if (
     !Number.isInteger(from.x) ||
     !Number.isInteger(from.y) ||
@@ -268,96 +268,6 @@ export function buildIsoWalkableGrid(
   };
 }
 
-export function buildWalkableGrid(layout: StudioLayout): WalkableGrid {
-  const width = Math.max(1, Math.floor(layout.widthTiles));
-  const height = Math.max(1, Math.floor(layout.heightTiles));
-  const tileSize = Math.max(1, Math.floor(layout.tileSize || STUDIO_TILE_SIZE));
-
-  const cells: boolean[][] = Array.from({ length: height }, () =>
-    Array.from({ length: width }, () => false),
-  );
-  const zones: (string | null)[][] = Array.from({ length: height }, () =>
-    Array.from({ length: width }, () => null),
-  );
-
-  const setTile = (x: number, y: number, walkable: boolean, zoneId?: string | null) => {
-    if (x < 0 || y < 0 || x >= width || y >= height) {
-      return;
-    }
-    const row = cells[y];
-    const zoneRow = zones[y];
-    if (row) {
-      row[x] = walkable;
-    }
-    if (zoneRow && zoneId !== undefined) {
-      zoneRow[x] = zoneId;
-    }
-  };
-
-  const corridor = layout.corridorZone;
-  for (let ty = corridor.y; ty < corridor.y + corridor.height; ty += 1) {
-    for (let tx = corridor.x; tx < corridor.x + corridor.width; tx += 1) {
-      setTile(tx, ty, true, "corridor");
-    }
-  }
-
-  for (const room of layout.rooms) {
-    const startY = room.wallDoorGap ? room.zone.y : room.zone.y + room.wallHeightTiles;
-    const endY = room.zone.y + room.zone.height;
-    const endX = room.zone.x + room.zone.width;
-
-    for (let ty = startY; ty < endY; ty += 1) {
-      for (let tx = room.zone.x; tx < endX; tx += 1) {
-        if (room.wallDoorGap && ty < room.zone.y + room.wallHeightTiles) {
-          const inGap =
-            tx >= room.wallDoorGap.startTileX &&
-            tx < room.wallDoorGap.startTileX + room.wallDoorGap.widthTiles;
-          if (!inGap) {
-            continue;
-          }
-        }
-        setTile(tx, ty, true, room.id);
-      }
-    }
-  }
-
-  for (const room of layout.rooms) {
-    if (!room.glassPartitionRow) {
-      continue;
-    }
-    const partY = room.glassPartitionRow.tileY;
-    const doorStart = room.glassPartitionRow.doorStartTileX;
-    const doorEnd = doorStart + room.glassPartitionRow.doorWidthTiles;
-    const endX = room.zone.x + room.zone.width;
-
-    for (let tx = room.zone.x; tx < endX; tx += 1) {
-      if (tx < doorStart || tx >= doorEnd) {
-        setTile(tx, partY, false);
-      }
-    }
-  }
-
-  for (const prop of layout.props) {
-    const def = PROP_CATALOG[prop.propType];
-    if (def.walkable) {
-      continue;
-    }
-    for (let dy = 0; dy < def.footprintHeightTiles; dy += 1) {
-      for (let dx = 0; dx < def.footprintWidthTiles; dx += 1) {
-        setTile(prop.tileX + dx, prop.tileY + dy, false);
-      }
-    }
-  }
-
-  return {
-    width,
-    height,
-    tileSize,
-    cells,
-    zones,
-  };
-}
-
 function reconstructPath(
   width: number,
   parent: Int32Array,
@@ -540,36 +450,6 @@ export function findGridPath(
   goalTile: GridPoint,
 ): GridPoint[] {
   return findGridPathAStar(grid, startTile, goalTile);
-}
-
-export function resolvePropApproachTile(
-  grid: WalkableGrid,
-  prop: StudioPropPlacement,
-): GridPoint | null {
-  const def = PROP_CATALOG[prop.propType];
-  const rawX = Math.floor(prop.tileX + def.interactionSlot.offsetTilesX);
-  const rawY = Math.floor(prop.tileY + def.interactionSlot.offsetTilesY);
-
-  if (isTileWalkable(grid, rawX, rawY)) {
-    return { x: rawX, y: rawY };
-  }
-
-  for (let radius = 1; radius <= 3; radius += 1) {
-    for (let dy = radius; dy >= -radius; dy -= 1) {
-      for (let dx = -radius; dx <= radius; dx += 1) {
-        if (Math.abs(dx) + Math.abs(dy) !== radius) {
-          continue;
-        }
-        const cx = rawX + dx;
-        const cy = rawY + dy;
-        if (isTileWalkable(grid, cx, cy)) {
-          return { x: cx, y: cy };
-        }
-      }
-    }
-  }
-
-  return null;
 }
 
 export function resolveIsoPropApproachTile(

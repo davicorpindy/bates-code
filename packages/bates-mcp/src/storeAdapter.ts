@@ -48,7 +48,7 @@ import {
   type ProposeDecisionInput as PolicyProposeDecisionInput,
   type ProposeWithConflictCheckOutput,
 } from "@t3tools/bates-policy/decisions";
-import type { BatesPolicyError } from "@t3tools/bates-policy/errors";
+import { BatesPolicyError } from "@t3tools/bates-policy/errors";
 import {
   type BatesActorContext,
   type BatesAgentIdentity,
@@ -565,21 +565,20 @@ function extractReviewDecision(metadataJson: string): BatesReviewDecision | null
 }
 
 function mapBatesErrorToPolicyError(error: BatesError): BatesPolicyError {
-  return {
-    _tag: "BatesPolicyError",
-    code:
-      error.code === "DECISION_APPROVAL_REQUIRED" ||
-      error.code === "WIP_LIMIT_EXCEEDED" ||
-      error.code === "NOT_FOUND" ||
-      error.code === "RECEIPT_REQUIRED" ||
-      error.code === "RECEIPT_INVALID" ||
-      error.code === "VALIDATION_ERROR"
-        ? error.code
-        : "POLICY_DENIED",
+  const code =
+    error.code === "DECISION_APPROVAL_REQUIRED" ||
+    error.code === "WIP_LIMIT_EXCEEDED" ||
+    error.code === "NOT_FOUND" ||
+    error.code === "RECEIPT_REQUIRED" ||
+    error.code === "RECEIPT_INVALID" ||
+    error.code === "VALIDATION_ERROR"
+      ? error.code
+      : "POLICY_DENIED";
+  return new BatesPolicyError({
+    code,
     detail: error.message,
     statusCode: error.statusCode,
-    message: error.message,
-  } as unknown as BatesPolicyError;
+  });
 }
 
 export interface BatesMcpStoreShape {

@@ -327,7 +327,7 @@ function parseJsonObject(raw: string): Record<string, unknown> {
       return parsed as Record<string, unknown>;
     }
   } catch {
-    // Fallback to empty object.
+    // Malformed JSON falls back to an empty object.
   }
   return {};
 }
@@ -514,34 +514,39 @@ function mapReceiptRow(row: ReceiptRow): BatesReceipt {
 
 const isBatesOrchestratorServiceError = Schema.is(BatesOrchestratorServiceError);
 
+function getErrorTag(error: unknown): string | null {
+  if (error !== null && typeof error === "object" && "_tag" in error) {
+    return String((error as { readonly _tag: unknown })._tag);
+  }
+  return null;
+}
+
 function toServiceError(
   error: unknown,
   fallbackReason: BatesOrchestratorServiceError["reason"] = "execution_failed",
 ): BatesOrchestratorServiceError {
   if (isBatesOrchestratorServiceError(error)) return error;
-  if (error && typeof error === "object" && "_tag" in error) {
-    const tag = String((error as { readonly _tag: unknown })._tag);
-    if (tag === "NotFound") {
-      return new BatesOrchestratorServiceError({
-        reason: "not_found",
-        detail: error instanceof Error ? error.message : String(error),
-        cause: error,
-      });
-    }
-    if (tag === "Conflict" || tag === "DecisionApprovalRequired") {
-      return new BatesOrchestratorServiceError({
-        reason: "conflict",
-        detail: error instanceof Error ? error.message : String(error),
-        cause: error,
-      });
-    }
-    if (tag === "PolicyViolation" || tag === "BatesPlannerError") {
-      return new BatesOrchestratorServiceError({
-        reason: "invalid_request",
-        detail: error instanceof Error ? error.message : String(error),
-        cause: error,
-      });
-    }
+  const tag = getErrorTag(error);
+  if (tag === "NotFound") {
+    return new BatesOrchestratorServiceError({
+      reason: "not_found",
+      detail: error instanceof Error ? error.message : String(error),
+      cause: error,
+    });
+  }
+  if (tag === "Conflict" || tag === "DecisionApprovalRequired") {
+    return new BatesOrchestratorServiceError({
+      reason: "conflict",
+      detail: error instanceof Error ? error.message : String(error),
+      cause: error,
+    });
+  }
+  if (tag === "PolicyViolation" || tag === "BatesPlannerError") {
+    return new BatesOrchestratorServiceError({
+      reason: "invalid_request",
+      detail: error instanceof Error ? error.message : String(error),
+      cause: error,
+    });
   }
   return new BatesOrchestratorServiceError({
     reason: fallbackReason,
@@ -579,12 +584,7 @@ function repoTargetsMatch(targetRepo: string, queryRepo: string): boolean {
 }
 
 function isErrorTag(error: unknown, tag: string): boolean {
-  return (
-    error !== null &&
-    typeof error === "object" &&
-    "_tag" in error &&
-    (error as { readonly _tag: unknown })._tag === tag
-  );
+  return getErrorTag(error) === tag;
 }
 
 function pickVerifierCategory(authorCategory: BatesCategorySlug): VerifierCategorySlug {
@@ -628,8 +628,6 @@ const makeBatesOrchestratorService = Effect.fn("BatesOrchestratorService.make")(
   const worktreePool = yield* WorktreePool;
   const integrationQueue = yield* StagedIntegrationQueue;
   const workerRuntime = yield* WorkerRuntime;
-  const fs = yield* FileSystem.FileSystem;
-  const path = yield* Path.Path;
   const serviceScope = yield* Effect.scope;
 
   const defaultRoot = NodePath.resolve(options.defaultProjectRoot ?? process.cwd());
@@ -1288,6 +1286,36 @@ const makeBatesOrchestratorService = Effect.fn("BatesOrchestratorService.make")(
       }
     });
 
+    const persistNonCompletedDisposition = Effect.fn(
+      "BatesOrchestratorService.persistNonCompletedDisposition",
+    )(function* (input: {
+      readonly cardId: string;
+      readonly disposition: Exclude<AttemptResultDisposition, { readonly action: "completed" }>;
+      readonly leaseToken: number;
+      readonly actor: BatesActorContext;
+    }) {
+      yield* insertAttemptRow(sql, input.disposition.attempt).pipe(Effect.orDie);
+      yield* emitEvent({
+        _tag: "orchestrator.attempt_updated",
+        attempt: input.disposition.attempt,
+      });
+      yield* store
+        .releaseLease(
+          {
+            card_id: input.cardId,
+            agent_id: input.disposition.attempt.agent_id,
+            session_id: input.disposition.attempt.session_id,
+            lease_token: input.leaseToken,
+            reason:
+              input.disposition.attempt.error_message?.slice(0, 200) ?? "Attempt did not complete",
+            target_column:
+              input.disposition.action === "pause_waiting_for_human" ? "blocked" : "ready",
+          },
+          input.actor,
+        )
+        .pipe(Effect.ignore);
+    });
+
     const recordAttemptFailureAndRelease = Effect.fn(
       "BatesOrchestratorService.recordAttemptFailureAndRelease",
     )(function* (input: {
@@ -1320,27 +1348,19 @@ const makeBatesOrchestratorService = Effect.fn("BatesOrchestratorService.make")(
         })
         .pipe(Effect.orDie);
 
-      yield* insertAttemptRow(sql, disposition.attempt).pipe(Effect.orDie);
-      yield* emitEvent({
-        _tag: "orchestrator.attempt_updated",
-        attempt: disposition.attempt,
-      });
-
       if (disposition.action !== "completed") {
-        yield* store
-          .releaseLease(
-            {
-              card_id: input.card.id,
-              agent_id: input.attempt.agent_id,
-              session_id: input.attempt.session_id,
-              lease_token: input.leaseToken,
-              reason:
-                disposition.attempt.error_message?.slice(0, 200) ?? "Attempt did not complete",
-              target_column: disposition.action === "pause_waiting_for_human" ? "blocked" : "ready",
-            },
-            input.actor,
-          )
-          .pipe(Effect.ignore);
+        yield* persistNonCompletedDisposition({
+          cardId: input.card.id,
+          disposition,
+          leaseToken: input.leaseToken,
+          actor: input.actor,
+        });
+      } else {
+        yield* insertAttemptRow(sql, disposition.attempt).pipe(Effect.orDie);
+        yield* emitEvent({
+          _tag: "orchestrator.attempt_updated",
+          attempt: disposition.attempt,
+        });
       }
 
       return disposition;
@@ -1628,25 +1648,12 @@ const makeBatesOrchestratorService = Effect.fn("BatesOrchestratorService.make")(
                   .pipe(Effect.orDie);
 
                 if (disposition.action !== "completed") {
-                  yield* insertAttemptRow(sql, disposition.attempt).pipe(Effect.orDie);
-                  yield* emitEvent({
-                    _tag: "orchestrator.attempt_updated",
-                    attempt: disposition.attempt,
+                  yield* persistNonCompletedDisposition({
+                    cardId: entry.card.id,
+                    disposition,
+                    leaseToken: entry.leaseToken,
+                    actor,
                   });
-                  yield* store
-                    .releaseLease(
-                      {
-                        card_id: entry.card.id,
-                        agent_id: entry.attempt.agent_id,
-                        session_id: entry.attempt.session_id,
-                        lease_token: entry.leaseToken,
-                        reason: disposition.attempt.error_message ?? "Attempt did not complete",
-                        target_column:
-                          disposition.action === "pause_waiting_for_human" ? "blocked" : "ready",
-                      },
-                      actor,
-                    )
-                    .pipe(Effect.ignore);
                   yield* updateRunStatus(sql, runId, "running", {
                     spentUsdDelta: result.costUsd,
                   }).pipe(Effect.orDie);
@@ -2215,10 +2222,6 @@ const makeBatesOrchestratorService = Effect.fn("BatesOrchestratorService.make")(
 
   const subscribeEvents: BatesOrchestratorServiceShape["subscribeEvents"] = () =>
     Stream.fromPubSub(eventsPubSub);
-
-  // Keep unused fs/path bindings referenced cleanly if needed by future extensions; suppress unused lint via void.
-  void fs;
-  void path;
 
   return {
     getSnapshot,

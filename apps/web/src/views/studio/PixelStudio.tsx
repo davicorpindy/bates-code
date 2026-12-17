@@ -69,7 +69,7 @@ function formatClockHour(hour: number): string {
   return `${String(wholeHours).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
 }
 
-export function formatLeaseCountdown(
+function formatLeaseCountdown(
   leaseExpiresAt: string | null | undefined,
   nowMs: number,
   gt?: ReturnType<typeof useGT>,

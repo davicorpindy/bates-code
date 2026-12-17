@@ -49,16 +49,6 @@ export const BATES_EDITABLE_COLUMNS: readonly BatesColumn[] = [
   "archived",
 ] as const;
 
-export const BATES_COLUMN_LABELS: Readonly<Record<BatesColumn, string>> = {
-  backlog: mSource(msg("Proposed")),
-  ready: mSource(msg("Ready")),
-  in_progress: mSource(msg("In Progress")),
-  review: mSource(msg("Review")),
-  blocked: mSource(msg("Blocked")),
-  done: mSource(msg("Done")),
-  archived: mSource(msg("Archived")),
-};
-
 export function getBatesColumnLabel(
   column: BatesColumn,
   resolve: MessageResolver = mSource,
@@ -127,7 +117,7 @@ export function parseWriteScopeInput(raw: string): string[] {
   return result;
 }
 
-export function parseTagsInput(raw: string): string[] {
+function parseTagsInput(raw: string): string[] {
   const seen = new Set<string>();
   const result: string[] = [];
   for (const part of raw.split(",")) {
@@ -390,11 +380,11 @@ export function getVerificationTierMeta(
   }
 }
 
-export function isArtifactReceipt(receipt: BatesReceipt): receipt is BatesArtifactReceipt {
+function isArtifactReceipt(receipt: BatesReceipt): receipt is BatesArtifactReceipt {
   return receipt.receipt_kind === "artifact";
 }
 
-export function parseDiffstatCounts(
+function parseDiffstatCounts(
   diffstat: string,
   resolve: MessageResolver = mSource,
 ): {
@@ -512,7 +502,7 @@ const MS_PER_MINUTE = 60_000;
 const MS_PER_HOUR = 3_600_000;
 const MS_PER_DAY = 86_400_000;
 
-export function normalizeDurationMs(ms: number | null | undefined): number | null {
+function normalizeDurationMs(ms: number | null | undefined): number | null {
   if (typeof ms !== "number" || !Number.isFinite(ms) || ms < 0) {
     return null;
   }

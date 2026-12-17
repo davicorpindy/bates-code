@@ -182,7 +182,7 @@ export function cardAccentColor(card: BatesCardView): string {
   }
 }
 
-export function buildGraphLayoutInput(
+function buildGraphLayoutInput(
   cards: ReadonlyArray<BatesCardView>,
   groups: ReadonlyArray<BatesGroup>,
   dependencies: ReadonlyArray<BatesDependency>,
@@ -234,7 +234,7 @@ export function buildGraphLayoutInput(
   return { tasks, graphGroups, cardById };
 }
 
-export function buildActionableTiers(cards: ReadonlyArray<BatesCardView>): string[][] {
+function buildActionableTiers(cards: ReadonlyArray<BatesCardView>): string[][] {
   const askingOrReview: string[] = [];
   const doing: string[] = [];
   const readyUnblocked: string[] = [];
@@ -255,7 +255,7 @@ export function buildActionableTiers(cards: ReadonlyArray<BatesCardView>): strin
   return [askingOrReview, doing, readyUnblocked, proposed].filter((tier) => tier.length > 0);
 }
 
-export function computeYoloHighlights(
+function computeYoloHighlights(
   tasks: readonly GraphTaskInput[],
   depsOf?: ReadonlyMap<string, readonly string[]>,
 ): GraphYoloHighlights {
@@ -286,7 +286,7 @@ export function isEdgeYoloHighlighted(edge: PlacedEdge, yolo: GraphYoloHighlight
   );
 }
 
-export function resolveCardCategoryBadge(
+function resolveCardCategoryBadge(
   card: BatesCardView,
   categoriesBySlug: ReadonlyMap<string, BatesCategoryProfile>,
   departmentsById: ReadonlyMap<string, BatesDepartment>,
@@ -313,7 +313,7 @@ export function resolveCardCategoryBadge(
   return null;
 }
 
-export function resolveCardWorkerLeaseBadge(
+function resolveCardWorkerLeaseBadge(
   card: BatesCardView,
   agentsById: ReadonlyMap<string, BatesAgentIdentity>,
 ): CardWorkerLeaseBadge | null {

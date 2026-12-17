@@ -37,39 +37,6 @@ export interface OpsBoardColumnMeta {
   readonly dotClass: string;
 }
 
-export const OPS_BOARD_COLUMN_META: Readonly<Record<OpsBoardColumnId, OpsBoardColumnMeta>> = {
-  backlog: {
-    id: "backlog",
-    title: mSource(msg("Proposed")),
-    subtitle: mSource(msg("Awaiting approval")),
-    dotClass: "bg-muted-foreground/70",
-  },
-  ready: {
-    id: "ready",
-    title: mSource(msg("Ready")),
-    subtitle: mSource(msg("Approved & queued")),
-    dotClass: "bg-info",
-  },
-  in_progress: {
-    id: "in_progress",
-    title: mSource(msg("In Progress")),
-    subtitle: mSource(msg("Active work")),
-    dotClass: "bg-primary",
-  },
-  review: {
-    id: "review",
-    title: mSource(msg("Review")),
-    subtitle: mSource(msg("Receipt audit")),
-    dotClass: "bg-warning",
-  },
-  done: {
-    id: "done",
-    title: mSource(msg("Done")),
-    subtitle: mSource(msg("Accepted & completed")),
-    dotClass: "bg-success",
-  },
-};
-
 export function getOpsBoardColumnMeta(
   column: OpsBoardColumnId,
   resolve: MessageResolver = mSource,
@@ -304,17 +271,6 @@ export function computeLeaseCountdown(
   };
 }
 
-export function formatCompactAge(ageMs: number): string {
-  if (!Number.isFinite(ageMs) || ageMs < 0) return "0s";
-  const seconds = Math.floor(ageMs / 1000);
-  if (seconds < 60) return `${String(seconds)}s`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${String(minutes)}m`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${String(hours)}h`;
-  return `${String(Math.floor(hours / 24))}d`;
-}
-
 export function computeNextRankForColumn(
   columnCards: ReadonlyArray<Pick<BatesCardView, "id" | "rank">>,
   targetIndex: number,
@@ -362,7 +318,7 @@ export interface OccBoardMovePayload {
   readonly targetRank: string;
 }
 
-export function buildOccBoardMovePayload(
+function buildOccBoardMovePayload(
   card: Pick<BatesCardView, "id" | "version" | "rank">,
   targetColumn: BatesColumn,
   targetRank?: string | undefined,

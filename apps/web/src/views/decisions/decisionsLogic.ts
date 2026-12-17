@@ -5,8 +5,8 @@ import type {
 } from "@t3tools/contracts/bates";
 
 export const DEFAULT_CODEX_BUDGET_BYTES = 32 * 1024;
-export const CODEX_BUDGET_WARNING_PERCENT = 85;
-export const CODEX_BUDGET_EXCEEDED_PERCENT = 100;
+const CODEX_BUDGET_WARNING_PERCENT = 85;
+const CODEX_BUDGET_EXCEEDED_PERCENT = 100;
 
 export const DECISION_COLUMNS = ["proposed", "conflict", "active", "drift"] as const;
 export type DecisionColumn = (typeof DECISION_COLUMNS)[number];
@@ -139,11 +139,11 @@ function compareAscii(a: string, b: string): number {
   return 0;
 }
 
-export function utf8ByteLength(text: string): number {
+function utf8ByteLength(text: string): number {
   return UTF8_ENCODER.encode(text).length;
 }
 
-export function estimateTokenCount(bytes: number): number {
+function estimateTokenCount(bytes: number): number {
   return bytes <= 0 ? 0 : Math.ceil(bytes / 4);
 }
 
@@ -196,7 +196,7 @@ export function countRetiredDecisions(decisions: ReadonlyArray<BatesDecision>): 
   return decisions.filter((decision) => decision.status === "retired").length;
 }
 
-export function getPendingDecisions(
+function getPendingDecisions(
   decisions: ReadonlyArray<BatesDecision>,
 ): ReadonlyArray<BatesDecision> {
   return decisions.filter(
@@ -463,7 +463,7 @@ function compressProseSegment(
     .replace(/\n{3,}/g, "\n\n");
 }
 
-export function compressPreviewMarkdown(
+function compressPreviewMarkdown(
   rawMarkdown: string,
   style: InstructionCompressionStyle,
   budgetBytes: number = DEFAULT_CODEX_BUDGET_BYTES,

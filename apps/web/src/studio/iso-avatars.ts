@@ -5,8 +5,6 @@
  */
 
 import {
-  ACCESSORY_IDS,
-  AVATAR_STATES,
   type AvatarDirection,
   type AvatarRenderOptions,
   type AvatarState,
@@ -17,9 +15,6 @@ import {
   type OutfitId,
   type ResolvedAvatarConfig,
   type SkinToneId,
-  composeAvatarConfig,
-  randomizeAvatarConfig,
-  resolveAgentAvatarConfig,
 } from "./avatar-composer";
 import type { IsoCanvasContext } from "./iso-math";
 import {
@@ -30,13 +25,6 @@ import {
   hexWithAlpha,
 } from "./palette";
 
-export {
-  ACCESSORY_IDS,
-  AVATAR_STATES,
-  composeAvatarConfig,
-  randomizeAvatarConfig,
-  resolveAgentAvatarConfig,
-};
 export type {
   AvatarDirection,
   AvatarRenderOptions,
@@ -52,7 +40,7 @@ export type {
 export const ISO_AVATAR_WIDTH = 18;
 export const ISO_AVATAR_HEIGHT = 28;
 
-export const ISO_DIRECTIONS = ["NE", "NW", "SE", "SW"] as const;
+const ISO_DIRECTIONS = ["NE", "NW", "SE", "SW"] as const;
 export type IsoDirection = (typeof ISO_DIRECTIONS)[number];
 
 export function cardinalToIsoDirection(dir: AvatarDirection): IsoDirection {
@@ -155,7 +143,7 @@ function clampRadiusWithinBounds(
   return { rx: safeRx, ry: safeRy };
 }
 
-export function renderIsoAvatarShadow(
+function renderIsoAvatarShadow(
   ctx: IsoCanvasContext,
   sx: number,
   sy: number,

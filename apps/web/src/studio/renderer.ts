@@ -21,7 +21,7 @@ import {
   type ResolvedAvatarConfig,
   composeAvatarConfig,
 } from "./avatar-composer";
-import { assignCrewNames, resolveDisplayName, resolveRoleLabel } from "./identity";
+import { assignCrewNames, resolveDisplayName } from "./identity";
 import {
   ISO_AVATAR_HEIGHT,
   ISO_AVATAR_WIDTH,
@@ -29,13 +29,7 @@ import {
   cardinalToIsoDirection,
   renderIsoAvatarFrame,
 } from "./iso-avatars";
-import {
-  type IsoCanvasContext,
-  computeIsoDepthKey,
-  drawIsoDiamond,
-  gridToIso,
-  isoToGrid,
-} from "./iso-math";
+import { type IsoCanvasContext, computeIsoDepthKey, drawIsoDiamond, gridToIso } from "./iso-math";
 import {
   ISO_PROP_CATALOG,
   getIsoPropDepthKeys,
@@ -318,20 +312,7 @@ export function createDefaultIsoStudioProps(): StudioPropPlacement[] {
   return [...deskProps, ...sharedProps];
 }
 
-export function createDefaultIsoStudioSceneLayout(): StudioSceneSnapshot {
-  const isoLayout = createDefaultIsoStudioLayout();
-  const zones: BatesRoomZone[] = BATES_STUDIO_CATEGORIES.map(
-    (slug) => BATES_CATEGORY_ROOMS[slug].zone,
-  );
-  return {
-    width_tiles: isoLayout.widthTiles,
-    height_tiles: isoLayout.heightTiles,
-    zones,
-    props: createDefaultIsoStudioProps(),
-  };
-}
-
-export function formatAgentNameplateLabel(
+function formatAgentNameplateLabel(
   displayName: string,
   roleLabel: string,
   _isWorking: boolean,
@@ -1227,18 +1208,6 @@ export function pickStudioHitTarget(
     }
   }
   return null;
-}
-
-export function screenToStudioTile(sx: number, sy: number, metrics: IsoRoomMetrics): GridPoint {
-  const pt = isoToGrid(sx, sy, metrics.originX, metrics.originY, 0);
-  return {
-    x: Math.floor(pt.gx / metrics.scale),
-    y: Math.floor(pt.gy / metrics.scale),
-  };
-}
-
-export function formatRoleBadge(categorySlug: BatesCategorySlug): string {
-  return resolveRoleLabel(BATES_CATEGORY_ROOMS[categorySlug].departmentId);
 }
 
 export type { PixelBounds, IsoRoomMetrics, IsoStudioLayout, IsoPartitionSegment };
