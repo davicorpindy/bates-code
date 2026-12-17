@@ -252,6 +252,12 @@ const endpointSignal = (name: OtlpSignalName, own: Settings, generic: Settings):
 };
 
 const sdkFlags = {
+  bates: flag(
+    "BATES_OTEL_SDK_DISABLED",
+    T3CODE_TRUE,
+    T3CODE_FALSE,
+    (value) => `BATES_OTEL_SDK_DISABLED=${value} is not a yes or a no and was ignored`,
+  ),
   t3: flag(
     "T3CODE_OTEL_SDK_DISABLED",
     T3CODE_TRUE,
@@ -264,12 +270,28 @@ const sdkFlags = {
     ["true"],
     ["false"],
     (value) =>
-      `OTEL_SDK_DISABLED=${value} was read as false; the OpenTelemetry specification recognizes only the string true, so use OTEL_SDK_DISABLED=true or T3CODE_OTEL_SDK_DISABLED to say it any other way`,
+      `OTEL_SDK_DISABLED=${value} was read as false; the OpenTelemetry specification recognizes only the string true, so use OTEL_SDK_DISABLED=true or BATES_OTEL_SDK_DISABLED to say it any other way`,
+  ),
+};
+
+const telemetryFlags = {
+  batesTelemetry: flag(
+    "BATES_TELEMETRY_ENABLED",
+    T3CODE_TRUE,
+    T3CODE_FALSE,
+    (value) => `BATES_TELEMETRY_ENABLED=${value} is not a yes or a no and was ignored`,
+  ),
+  t3Telemetry: flag(
+    "T3CODE_TELEMETRY_ENABLED",
+    T3CODE_TRUE,
+    T3CODE_FALSE,
+    (value) => `T3CODE_TELEMETRY_ENABLED=${value} is not a yes or a no and was ignored`,
   ),
 };
 
 export const load: Effect.Effect<OtelEnvironment> = Config.all({
   ...sdkFlags,
+  ...telemetryFlags,
   resource: resourceAttributes,
   generic: settings("OTEL_EXPORTER_OTLP_"),
   traces: settings("OTEL_EXPORTER_OTLP_TRACES_"),
@@ -281,40 +303,51 @@ export const load: Effect.Effect<OtelEnvironment> = Config.all({
     logs: exporter("OTEL_LOGS_EXPORTER"),
   }),
 }).pipe(
-  Effect.map(({ t3, spec, resource, generic, exporters, ...own }) => {
-    const disabled = t3.value ?? spec.value ?? false;
-    const signals = disabled
-      ? undefined
-      : {
-          traces: signal("TRACES", exporters.traces, own.traces, generic),
-          metrics: signal("METRICS", exporters.metrics, own.metrics, generic),
-          logs: signal("LOGS", exporters.logs, own.logs, generic),
-        };
-    const used = new Set(
-      signals === undefined ? [] : Object.values(signals).flatMap((resolved) => resolved.used),
-    );
-    const warnings = [
-      t3.warning,
-      spec.warning,
-      resource.warning,
-      ...Array.from(used, (setting) => setting.warning),
-    ].filter((warning) => warning !== undefined);
-    if (disabled) {
-      warnings.push(
-        t3.value
-          ? "T3CODE_OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it"
-          : "OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it; set T3CODE_OTEL_SDK_DISABLED=false to export anyway",
+  Effect.map(
+    ({ bates, t3, spec, batesTelemetry, t3Telemetry, resource, generic, exporters, ...own }) => {
+      const productSdkDisabled = bates.value ?? t3.value;
+      const effectiveSdkDisabled = productSdkDisabled ?? spec.value;
+      const telemetryOptIn = batesTelemetry.value ?? t3Telemetry.value;
+      const disabled =
+        effectiveSdkDisabled === true || !(telemetryOptIn === true || productSdkDisabled === false);
+      const signals = disabled
+        ? undefined
+        : {
+            traces: signal("TRACES", exporters.traces, own.traces, generic),
+            metrics: signal("METRICS", exporters.metrics, own.metrics, generic),
+            logs: signal("LOGS", exporters.logs, own.logs, generic),
+          };
+      const used = new Set(
+        signals === undefined ? [] : Object.values(signals).flatMap((resolved) => resolved.used),
       );
-    }
-    return {
-      disabled,
-      warnings,
-      resourceAttributes: resource.value,
-      traces: signals?.traces.signal ?? OtelSignal.Unset(),
-      metrics: signals?.metrics.signal ?? OtelSignal.Unset(),
-      logs: signals?.logs.signal ?? OtelSignal.Unset(),
-    };
-  }),
+      const warnings = [
+        bates.warning,
+        t3.warning,
+        spec.warning,
+        batesTelemetry.warning,
+        t3Telemetry.warning,
+        resource.warning,
+        ...Array.from(used, (setting) => setting.warning),
+      ].filter((warning) => warning !== undefined);
+      if (disabled && effectiveSdkDisabled === true) {
+        warnings.push(
+          bates.value
+            ? "BATES_OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it"
+            : t3.value
+              ? "T3CODE_OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it"
+              : "OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it; set BATES_OTEL_SDK_DISABLED=false to export anyway",
+        );
+      }
+      return {
+        disabled,
+        warnings,
+        resourceAttributes: resource.value,
+        traces: signals?.traces.signal ?? OtelSignal.Unset(),
+        metrics: signals?.metrics.signal ?? OtelSignal.Unset(),
+        logs: signals?.logs.signal ?? OtelSignal.Unset(),
+      };
+    },
+  ),
   Effect.orDie,
 );
 
@@ -349,13 +382,14 @@ export const isDoNotTrackSet = (env: Readonly<Record<string, string | undefined>
 export const isRelayTracingEnabled = (env: Readonly<Record<string, string | undefined>>) =>
   Config.all({
     ...sdkFlags,
-    telemetry: flag("T3CODE_TELEMETRY_ENABLED", T3CODE_TRUE, T3CODE_FALSE, String),
+    batesTelemetry: flag("BATES_TELEMETRY_ENABLED", T3CODE_TRUE, T3CODE_FALSE, String),
+    t3Telemetry: flag("T3CODE_TELEMETRY_ENABLED", T3CODE_TRUE, T3CODE_FALSE, String),
   }).pipe(
     Effect.map(
-      ({ telemetry, t3, spec }) =>
-        (telemetry.value ?? !isCiEnvironment(env)) &&
+      ({ batesTelemetry, t3Telemetry, bates, t3, spec }) =>
+        (batesTelemetry.value ?? t3Telemetry.value ?? false) === true &&
         !isDoNotTrackSet(env) &&
-        !(t3.value ?? spec.value ?? false),
+        !(bates.value ?? t3.value ?? spec.value ?? false),
     ),
     Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnvRecord(env))),
     Effect.orDie,

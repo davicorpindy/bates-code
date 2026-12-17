@@ -9,7 +9,7 @@ import { settleAsyncResult, squashAtomCommandFailure } from "@t3tools/client-run
 import { safeErrorLogAttributes } from "@t3tools/client-runtime/errors";
 import { resolvePrimaryEnvironmentHttpUrl } from "../environments/primary";
 import { releaseChannelOf, releaseResourceAttributes } from "@t3tools/shared/releaseResource";
-import { browserTraceUploadAtom } from "../state/browserTraceUpload";
+import { browserTraceUploadAtom, isBrowserTelemetryOptedIn } from "../state/browserTraceUpload";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { makeBrowserTraceExporter } from "./browserTraceExporter";
 import * as ClientTracer from "./clientTracer";
@@ -51,14 +51,14 @@ const RELEASE_CHANNEL =
     : import.meta.env.VITE_RELEASE_CHANNEL === "preview"
       ? "preview"
       : releaseChannelOf(APP_VERSION);
-const CLIENT_TRACING_RESOURCE = {
-  serviceName: "t3code-web",
+export const CLIENT_TRACING_RESOURCE = {
+  serviceName: "bates-code-web",
   attributes: {
-    "service.namespace": "t3code",
+    "service.namespace": "bates-code",
     "service.instance.id": ClientTracer.serviceInstanceId,
     ...releaseResourceAttributes(RELEASE_CHANNEL),
-    "service.runtime": "t3-web",
-    "t3code.client.surface": isElectron ? "desktop" : "web",
+    "service.runtime": "bates-web",
+    "bates.client.surface": isElectron ? "desktop" : "web",
     "service.version": APP_VERSION,
     ...browserResourceAttributes(),
   },
@@ -77,6 +77,22 @@ let activeConfigKey: string | null = null;
 let pendingConfiguration = Promise.resolve();
 
 export function configureClientTracing(): Promise<void> {
+  if (!isBrowserTelemetryOptedIn()) {
+    if (activeConfigKey === null && activeRuntime === null && activeScope === null) {
+      ClientTracer.setDelegate(null);
+      return pendingConfiguration;
+    }
+    pendingConfiguration = pendingConfiguration.finally(async () => {
+      activeConfigKey = null;
+      const previousRuntime = activeRuntime;
+      const previousScope = activeScope;
+      ClientTracer.setDelegate(null);
+      activeRuntime = null;
+      activeScope = null;
+      await disposeTracerRuntime(previousRuntime, previousScope);
+    });
+    return pendingConfiguration;
+  }
   if (activeConfigKey !== null) {
     return pendingConfiguration;
   }

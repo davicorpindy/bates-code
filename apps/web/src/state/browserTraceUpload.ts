@@ -14,9 +14,17 @@ export function holdBrowserTraceUploads() {
   return () => appAtomRegistry.set(syncingViews, appAtomRegistry.get(syncingViews) - 1);
 }
 
-const legacyPolicy = { gzip: false, sampleRoutineSpans: false };
+export function isBrowserTelemetryOptedIn(): boolean {
+  const raw = (import.meta.env as Readonly<Record<string, string | boolean | undefined>>)
+    .VITE_BATES_TELEMETRY_ENABLED;
+  if (typeof raw === "boolean") return raw;
+  if (typeof raw !== "string") return false;
+  const normalized = raw.trim().toLowerCase();
+  return normalized === "1" || normalized === "true";
+}
 
 export const browserTraceUploadAtom = Atom.make((get) => {
+  if (!isBrowserTelemetryOptedIn()) return null;
   const id = get(primaryEnvironmentIdAtom);
   if (id === null || get(syncingViews) > 0) return null;
   const connection = AsyncResult.getOrElse(get(environmentCatalog.stateAtom(id)), () => null);
@@ -28,5 +36,5 @@ export const browserTraceUploadAtom = Atom.make((get) => {
     Option.isNone(get(environmentShell.stateValueAtom(id)).error)
   )
     return null;
-  return config.observability.browserTraceUpload ?? legacyPolicy;
+  return config.observability.browserTraceUpload ?? null;
 }).pipe(Atom.withLabel("web-browser-trace-upload"));
