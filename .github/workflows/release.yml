@@ -77,7 +77,7 @@ jobs:
         env:
           BATES_DESKTOP_SIGNED: "false"
           BATES_DESKTOP_UPDATE_REPOSITORY: ${{ github.repository }}
-        run: vp run dist:desktop:dmg:arm64 -- --build-version "${{ steps.meta.outputs.version }}"
+        run: vp run dist:desktop:dmg:arm64 --build-version "${{ steps.meta.outputs.version }}"
 
       - name: Upload macOS artifacts
         uses: actions/upload-artifact@v4
@@ -155,7 +155,7 @@ jobs:
         env:
           BATES_DESKTOP_SIGNED: "false"
           BATES_DESKTOP_UPDATE_REPOSITORY: ${{ github.repository }}
-        run: vp run dist:desktop:linux -- --build-version "${{ steps.meta.outputs.version }}"
+        run: vp run dist:desktop:linux --build-version "${{ steps.meta.outputs.version }}"
 
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
@@ -227,7 +227,7 @@ jobs:
         env:
           BATES_DESKTOP_SIGNED: "false"
           BATES_DESKTOP_UPDATE_REPOSITORY: ${{ github.repository }}
-        run: vp run dist:desktop:win:x64 -- --build-version "${{ steps.meta.outputs.version }}"
+        run: vp run dist:desktop:win:x64 --build-version "${{ steps.meta.outputs.version }}"
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
@@ -279,7 +279,7 @@ jobs:
         run: vp install --frozen-lockfile
 
       - name: Build standalone server tarball
-        run: vp run dist:server:tarball -- --version "${{ steps.meta.outputs.tag }}"
+        run: vp run dist:server:tarball --version "${{ steps.meta.outputs.tag }}"
 
       - name: Upload server tarball
         uses: actions/upload-artifact@v4
