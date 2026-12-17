@@ -1,0 +1,48 @@
+{
+  "name": "@t3tools/bates-core",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./errors": {
+      "types": "./src/errors.ts",
+      "import": "./src/errors.ts"
+    },
+    "./dag": {
+      "types": "./src/dag.ts",
+      "import": "./src/dag.ts"
+    },
+    "./fractionalIndex": {
+      "types": "./src/fractionalIndex.ts",
+      "import": "./src/fractionalIndex.ts"
+    },
+    "./receiptVerifier": {
+      "types": "./src/receiptVerifier.ts",
+      "import": "./src/receiptVerifier.ts"
+    },
+    "./batesStore": {
+      "types": "./src/batesStore.ts",
+      "import": "./src/batesStore.ts"
+    },
+    "./migrations": {
+      "types": "./src/migrations.ts",
+      "import": "./src/migrations.ts"
+    }
+  },
+  "scripts": {
+    "test": "vp test run --config ../../vite.config.ts --dir ."
+  },
+  "dependencies": {
+    "@t3tools/contracts": "workspace:*",
+    "@t3tools/shared": "workspace:*",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}
