@@ -22,6 +22,7 @@ import {
   createStatelessHttpMcpHandler,
   openManagedMcpStore,
   runPstackSkillTool,
+  verifyAllPstackFiles,
   type ManagedMcpStoreHandle,
 } from "./index.ts";
 
@@ -228,7 +229,17 @@ describe("@t3tools/bates-mcp", () => {
       ),
   );
 
-  it("rejects tampered vendor/pstack files via SHA-256 lock verification", async () => {
+  it("verifies all pinned vendor/pstack files against lock.json and rejects tampering", async () => {
+    const verified = verifyAllPstackFiles();
+    expect(Object.keys(verified).sort()).toEqual([
+      "LICENSE",
+      "skills/how/SKILL.md",
+      "skills/poteto-mode/SKILL.md",
+      "skills/poteto-mode/worker.md",
+      "skills/principle-prove-it-works/SKILL.md",
+      "skills/unslop/SKILL.md",
+    ]);
+
     const tmpVendor = await makeTempDir("pstack-tamper-");
     const sourceVendor = new URL("../../../vendor/pstack", import.meta.url).pathname;
     await NodeFSP.cp(sourceVendor, tmpVendor, { recursive: true });
