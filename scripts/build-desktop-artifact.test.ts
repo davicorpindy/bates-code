@@ -788,6 +788,91 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     ),
   );
 
+  it.effect("excludes prepared V8 compile cache entries when manifest.json is present", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const fixture = yield* makeWindowsPayloadFixture({ copyUnpackedNatives: true });
+        const cacheDir = path.join(fixture.packagedAppDir, "resources", "server-compile-cache");
+        yield* fs.makeDirectory(cacheDir, { recursive: true });
+        yield* fs.writeFileString(path.join(cacheDir, "manifest.json"), '{"format":1}');
+        for (let index = 0; index < 100; index += 1) {
+          const cacheFileName = index.toString(16).padStart(8, "0");
+          yield* fs.writeFileString(path.join(cacheDir, cacheFileName), "cache");
+        }
+
+        const result = yield* validateWindowsPackagedPayload({
+          stageDistDir: fixture.stageDistDir,
+          appExecutableName: fixture.appExecutableName,
+          targetArch: "x64",
+          appVersion: WINDOWS_PAYLOAD_FIXTURE_VERSION,
+        });
+
+        assert.isBelow(result.fileCount, WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT);
+      }),
+    ).pipe(Effect.provideService(HostProcess.Platform, "linux")),
+  );
+
+  it.effect(
+    "counts unexpected files inside server-compile-cache even when manifest.json exists",
+    () =>
+      Effect.scoped(
+        Effect.gen(function* () {
+          const fs = yield* FileSystem.FileSystem;
+          const path = yield* Path.Path;
+          const fixture = yield* makeWindowsPayloadFixture({ copyUnpackedNatives: true });
+          const cacheDir = path.join(fixture.packagedAppDir, "resources", "server-compile-cache");
+          yield* fs.makeDirectory(cacheDir, { recursive: true });
+          yield* fs.writeFileString(path.join(cacheDir, "manifest.json"), '{"format":1}');
+          for (let index = 0; index < 100; index += 1) {
+            const fileName = `unexpected-${String(index).padStart(2, "0")}.bin`;
+            yield* fs.writeFileString(path.join(cacheDir, fileName), "unexpected");
+          }
+
+          const error = yield* validateWindowsPackagedPayload({
+            stageDistDir: fixture.stageDistDir,
+            appExecutableName: fixture.appExecutableName,
+            targetArch: "x64",
+            appVersion: WINDOWS_PAYLOAD_FIXTURE_VERSION,
+          }).pipe(Effect.flip);
+
+          assert.instanceOf(error, WindowsPackagedPayloadValidationError);
+          assert.equal(error.reason, "file-limit-exceeded");
+          assert.isAbove(error.fileCount ?? 0, WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT);
+        }),
+      ),
+  );
+
+  it.effect(
+    "counts hex compile cache files when server-compile-cache is missing manifest.json",
+    () =>
+      Effect.scoped(
+        Effect.gen(function* () {
+          const fs = yield* FileSystem.FileSystem;
+          const path = yield* Path.Path;
+          const fixture = yield* makeWindowsPayloadFixture({ copyUnpackedNatives: true });
+          const cacheDir = path.join(fixture.packagedAppDir, "resources", "server-compile-cache");
+          yield* fs.makeDirectory(cacheDir, { recursive: true });
+          for (let index = 0; index < 100; index += 1) {
+            const cacheFileName = index.toString(16).padStart(8, "0");
+            yield* fs.writeFileString(path.join(cacheDir, cacheFileName), "cache");
+          }
+
+          const error = yield* validateWindowsPackagedPayload({
+            stageDistDir: fixture.stageDistDir,
+            appExecutableName: fixture.appExecutableName,
+            targetArch: "x64",
+            appVersion: WINDOWS_PAYLOAD_FIXTURE_VERSION,
+          }).pipe(Effect.flip);
+
+          assert.instanceOf(error, WindowsPackagedPayloadValidationError);
+          assert.equal(error.reason, "file-limit-exceeded");
+          assert.isAbove(error.fileCount ?? 0, WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT);
+        }),
+      ),
+  );
+
   it.effect("rejects a sidecar whose extracted server bundle cannot resolve", () =>
     Effect.scoped(
       Effect.gen(function* () {
@@ -965,7 +1050,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         "publish-release",
         "server-bundle",
       ]);
-      assert.equal(parsed.jobs["build-macos"]?.["runs-on"], "macos-15");
+      assert.equal(parsed.jobs["build-macos"]?.["runs-on"], "macos-26");
       assert.equal(parsed.jobs["build-linux"]?.["runs-on"], "ubuntu-24.04");
       assert.equal(parsed.jobs["build-windows"]?.["runs-on"], "windows-latest");
       assert.equal(parsed.jobs["server-bundle"]?.["runs-on"], "ubuntu-24.04");
