@@ -20,7 +20,6 @@ export const ISO_HALF_H = 8;
 export const ISO_WALL_HEIGHT_PX = 48;
 export const ISO_WALL_THICKNESS_PX = 6;
 export const ISO_SLAB_DEPTH_PX = 14;
-export const ISO_HALF_WALL_HEIGHT_PX = 18;
 
 export interface IsoScreenPoint {
   readonly sx: number;

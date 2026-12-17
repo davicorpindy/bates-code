@@ -31,7 +31,7 @@ export interface BatesBoardFilters {
   readonly needsFeedbackOnly: boolean;
 }
 
-export const DEFAULT_BATES_BOARD_FILTERS: BatesBoardFilters = {
+const DEFAULT_BATES_BOARD_FILTERS: BatesBoardFilters = {
   search: "",
   columns: [],
   priorities: [],
@@ -426,7 +426,7 @@ export function applyBatesRpcEvent(
   }
 }
 
-export function applyOptimisticCardTransition(
+function applyOptimisticCardTransition(
   state: BatesBoardStoreState,
   input: { readonly cardId: string; readonly toColumn: BatesColumn },
 ): BatesBoardStoreState {
@@ -456,7 +456,7 @@ export function applyOptimisticCardTransition(
   };
 }
 
-export function rollbackOptimisticCardTransition(
+function rollbackOptimisticCardTransition(
   state: BatesBoardStoreState,
   cardId: string,
 ): BatesBoardStoreState {
@@ -479,7 +479,7 @@ export function rollbackOptimisticCardTransition(
   };
 }
 
-export function confirmOptimisticCardTransition(
+function confirmOptimisticCardTransition(
   state: BatesBoardStoreState,
   cardId: string,
 ): BatesBoardStoreState {
@@ -490,7 +490,7 @@ export function confirmOptimisticCardTransition(
   };
 }
 
-export function applyOptimisticCardAck(
+function applyOptimisticCardAck(
   state: BatesBoardStoreState,
   input: { readonly cardId: string; readonly ackedVersion?: number },
 ): BatesBoardStoreState {
@@ -536,7 +536,7 @@ export function applyOptimisticCardAck(
   };
 }
 
-export function rollbackOptimisticCardAck(
+function rollbackOptimisticCardAck(
   state: BatesBoardStoreState,
   cardId: string,
 ): BatesBoardStoreState {

@@ -527,67 +527,67 @@ function formatBoardJsonTask(
   format: "bates" | "kanvas",
   notesRaw?: ReadonlyArray<BatesTaskNote>,
 ): BoardJsonTask {
-  const out: Record<string, unknown> = {
+  const started =
+    task.started !== null
+      ? {
+          ...(task.started.at !== undefined ? { at: task.started.at } : {}),
+          by: task.started.by,
+        }
+      : undefined;
+
+  const base: BoardJsonTask = {
     id: task.id,
     title: task.title,
     state: task.state,
+    ...(task.group !== null && task.group.length > 0 ? { group: task.group } : {}),
+    ...(task.deps.length > 0 ? { deps: [...task.deps].sort(compareStrings) } : {}),
+    ...(task.yolo ? { yolo: true } : {}),
+    ...(task.yolo_before ? { yolo_before: true } : {}),
+    at: task.at,
+    by: task.by,
+    ...(task.desc.length > 0 ? { desc: task.desc } : {}),
+    ...(started !== undefined ? { started } : {}),
   };
 
-  if (task.group !== null && task.group.length > 0) out.group = task.group;
-  if (task.deps.length > 0) out.deps = [...task.deps].sort(compareStrings);
-  if (task.yolo) out.yolo = true;
-  if (task.yolo_before) out.yolo_before = true;
-  out.at = task.at;
-  out.by = task.by;
-  if (task.desc.length > 0) out.desc = task.desc;
-
   if (format === "kanvas") {
-    if (notesRaw && notesRaw.length > 0) {
-      out.notes = notesRaw.map((note) => ({
-        at: note.created_at,
-        by: note.author_id,
-        ...(note.edited_at ? { edited: note.edited_at } : {}),
-        text: formatKanvasNoteText(note),
-      }));
-    } else if (task.notes.length > 0) {
-      out.notes = task.notes.map((note) => ({
-        at: note.at,
-        by: note.by,
-        ...(note.edited !== undefined ? { edited: note.edited } : {}),
-        text:
-          note.kind === "question" && !/^Question:/i.test(note.text.trimStart())
-            ? `Question: ${note.text}`
-            : note.text,
-      }));
-    }
-    if (task.started !== null) {
-      out.started = {
-        ...(task.started.at !== undefined ? { at: task.started.at } : {}),
-        by: task.started.by,
-      };
-    }
-    return out as unknown as BoardJsonTask;
+    const notes: BoardJsonNote[] | undefined =
+      notesRaw && notesRaw.length > 0
+        ? notesRaw.map((note) => ({
+            at: note.created_at,
+            by: note.author_id,
+            ...(note.edited_at ? { edited: note.edited_at } : {}),
+            text: formatKanvasNoteText(note),
+          }))
+        : task.notes.length > 0
+          ? task.notes.map((note) => ({
+              at: note.at,
+              by: note.by,
+              ...(note.edited !== undefined ? { edited: note.edited } : {}),
+              text:
+                note.kind === "question" && !/^Question:/i.test(note.text.trimStart())
+                  ? `Question: ${note.text}`
+                  : note.text,
+            }))
+          : undefined;
+    return notes !== undefined ? { ...base, notes } : base;
   }
 
-  if (task.started !== null) {
-    out.started = {
-      ...(task.started.at !== undefined ? { at: task.started.at } : {}),
-      by: task.started.by,
-    };
-  }
-  if (task.waiting) out.waiting = true;
-  if (task.manual_order !== 0) out.manual_order = task.manual_order;
-  if (task.notes.length > 0) {
-    out.notes = task.notes.map((note) => ({
-      at: note.at,
-      by: note.by,
-      ...(note.kind !== "note" ? { kind: note.kind } : {}),
-      ...(note.edited !== undefined ? { edited: note.edited } : {}),
-      text: note.text,
-    }));
-  }
-
-  return out as unknown as BoardJsonTask;
+  return {
+    ...base,
+    ...(task.waiting ? { waiting: true } : {}),
+    ...(task.manual_order !== 0 ? { manual_order: task.manual_order } : {}),
+    ...(task.notes.length > 0
+      ? {
+          notes: task.notes.map((note) => ({
+            at: note.at,
+            by: note.by,
+            ...(note.kind !== "note" ? { kind: note.kind } : {}),
+            ...(note.edited !== undefined ? { edited: note.edited } : {}),
+            text: note.text,
+          })),
+        }
+      : {}),
+  };
 }
 
 function serializeBoardJson(doc: BoardJsonDocument): string {

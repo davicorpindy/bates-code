@@ -60,14 +60,14 @@ export function sortGraphGroups(
   });
 }
 
-export function normalizeTaskGroupId(
+function normalizeTaskGroupId(
   groupId: string | null,
   knownGroupIds: ReadonlySet<string>,
 ): string | null {
   return groupId !== null && knownGroupIds.has(groupId) ? groupId : null;
 }
 
-export function doneStubGroupKey(groupId: string | null): string {
+function doneStubGroupKey(groupId: string | null): string {
   return groupId ?? "";
 }
 

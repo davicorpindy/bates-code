@@ -4,23 +4,14 @@
  * x 8 accessories x department badges & desk quirks).
  */
 
-import type { BatesAgentIdentity, BatesAvatarConfig } from "@t3tools/contracts/bates";
+import type { BatesAvatarConfig } from "@t3tools/contracts/bates";
 import {
-  STUDIO_PALETTE,
   type StudioDepartmentId,
-  drawPixelRect,
-  getDepartmentRamp,
   mapCategoryToStudioDepartment,
   type PixelBounds,
-  type PixelCanvasContext,
 } from "./palette";
 
 export type AvatarConfig = BatesAvatarConfig;
-
-export const AVATAR_SPRITE_WIDTH = 24;
-export const AVATAR_SPRITE_HEIGHT = 32;
-export const AVATAR_ANCHOR_OFFSET_X = 12;
-export const AVATAR_ANCHOR_OFFSET_Y = 29;
 
 export const SKIN_TONE_IDS = [
   "porcelain",
@@ -112,11 +103,11 @@ export const DESK_COMPANION_IDS = [
 
 export type DeskCompanionId = (typeof DESK_COMPANION_IDS)[number];
 
-export const AVATAR_STATES = ["idle", "walk", "type", "read", "blocked", "celebrate"] as const;
+const AVATAR_STATES = ["idle", "walk", "type", "read", "blocked", "celebrate"] as const;
 
 export type AvatarState = (typeof AVATAR_STATES)[number];
 
-export const AVATAR_DIRECTIONS = ["down", "up", "left", "right"] as const;
+const AVATAR_DIRECTIONS = ["down", "up", "left", "right"] as const;
 
 export type AvatarDirection = (typeof AVATAR_DIRECTIONS)[number];
 
@@ -143,58 +134,6 @@ export interface AvatarRenderOptions {
   readonly bounds?: PixelBounds | undefined;
   readonly monitorGlowColor?: string | undefined;
 }
-
-interface SkinRamp {
-  readonly base: string;
-  readonly shadow: string;
-  readonly highlight: string;
-  readonly blush: string;
-}
-
-const SKIN_TONES: Readonly<Record<SkinToneId, SkinRamp>> = {
-  porcelain: { base: "#f7d8c6", shadow: "#d9ad98", highlight: "#ffede0", blush: "#f0a599" },
-  warm_ivory: { base: "#edc2a1", shadow: "#c99673", highlight: "#fae0c8", blush: "#e69783" },
-  golden_tan: { base: "#d99e73", shadow: "#b3754d", highlight: "#edb98e", blush: "#d47c6a" },
-  terracotta: { base: "#b87652", shadow: "#8c5135", highlight: "#cf8e69", blush: "#b55b4e" },
-  espresso: { base: "#7d4b34", shadow: "#573121", highlight: "#996247", blush: "#8f4742" },
-  deep_umbra: { base: "#4d2e23", shadow: "#331c15", highlight: "#694335", blush: "#6e3435" },
-};
-
-interface HairRamp {
-  readonly shadow: string;
-  readonly base: string;
-  readonly highlight: string;
-}
-
-const HAIR_COLORS: Readonly<Record<HairColorId, HairRamp>> = {
-  obsidian: { shadow: "#141521", base: "#212436", highlight: "#3c4361" },
-  chestnut: { shadow: "#331d16", base: "#543124", highlight: "#7a4b38" },
-  auburn: { shadow: "#54201a", base: "#8c3b2b", highlight: "#ba5a3f" },
-  honey_blonde: { shadow: "#876028", base: "#bf903d", highlight: "#e8c166" },
-  silver_ash: { shadow: "#6b758a", base: "#a5b1c7", highlight: "#dce5f2" },
-  teal_dye: { shadow: "#134d4a", base: "#238c82", highlight: "#5cd6c7" },
-  coral_pink: { shadow: "#782c36", base: "#c95965", highlight: "#f2949b" },
-  lavender: { shadow: "#483b7a", base: "#7e6bc2", highlight: "#b8abf2" },
-  midnight_blue: { shadow: "#16254a", base: "#2a4a87", highlight: "#5780c4" },
-};
-
-interface OutfitRamp {
-  readonly deep: string;
-  readonly base: string;
-  readonly light: string;
-  readonly trim: string;
-}
-
-const OUTFIT_COLORWAYS: Readonly<Record<OutfitColorwayId, OutfitRamp>> = {
-  slate: { deep: "#1e2430", base: "#2e374a", light: "#475470", trim: "#9aa7bf" },
-  forest: { deep: "#18332c", base: "#254f43", light: "#3b7362", trim: "#c7d9c3" },
-  terracotta: { deep: "#4d241c", base: "#7d3b2c", light: "#a65440", trim: "#ebd7c3" },
-  ochre: { deep: "#543c15", base: "#8a6423", light: "#b88a35", trim: "#fae4b4" },
-  cobalt: { deep: "#1c2b4d", base: "#2c4678", light: "#4468a6", trim: "#c7dcf5" },
-  plum: { deep: "#362145", base: "#57366e", light: "#7d5299", trim: "#e0cef0" },
-  cream: { deep: "#7d7468", base: "#b5aa99", light: "#dcd2c1", trim: "#2b303b" },
-  charcoal: { deep: "#14161c", base: "#222630", light: "#363d4d", trim: "#2bb3a3" },
-};
 
 const EYE_COLORS: readonly [string, ...string[]] = [
   "#191e2b",
@@ -299,264 +238,4 @@ export function composeAvatarConfig(
     quirk: matchTupleValue(DESK_COMPANION_IDS, overrides.quirk) ?? rolledQuirk,
     eye_color: rolledEye,
   };
-}
-
-export function randomizeAvatarConfig(
-  rng: () => number = () => Math.random(),
-  departmentId?: string | null,
-): ResolvedAvatarConfig {
-  const sample = rng();
-  const safeNum = Number.isFinite(sample) ? sample : 0.42;
-  const syntheticSeed = `rand-${Math.floor(safeNum * 1_000_000_000).toString(36)}-${Math.floor(rng() * 1_000_000).toString(36)}`;
-
-  const skin = pickFromTuple(SKIN_TONE_IDS, rng);
-  const hair = pickFromTuple(HAIR_STYLE_IDS, rng);
-  const hairColor = pickFromTuple(HAIR_COLOR_IDS, rng);
-  const outfit = pickFromTuple(OUTFIT_IDS, rng);
-  const colorway = pickFromTuple(OUTFIT_COLORWAY_IDS, rng);
-  const accessory = pickFromTuple(ACCESSORY_IDS, rng);
-  const quirk = pickFromTuple(DESK_COMPANION_IDS, rng);
-  const eyeColor = pickFromTuple(EYE_COLORS, rng);
-  const badge = resolveBadge(undefined, departmentId, rng);
-
-  return {
-    seed: syntheticSeed,
-    skin,
-    hair,
-    hair_color: hairColor,
-    outfit,
-    outfit_colorway: colorway,
-    accessory,
-    badge,
-    quirk,
-    eye_color: eyeColor,
-  };
-}
-
-function readStringField(obj: object, key: string): string | undefined {
-  const val: unknown = Reflect.get(obj, key);
-  return typeof val === "string" ? val : undefined;
-}
-
-function readNullableStringField(obj: object, key: string): string | null | undefined {
-  const val: unknown = Reflect.get(obj, key);
-  if (val === null || typeof val === "string") {
-    return val;
-  }
-  return undefined;
-}
-
-export function resolveAgentAvatarConfig(agent: BatesAgentIdentity): ResolvedAvatarConfig {
-  let parsed: ComposeAvatarOverrides = {};
-  try {
-    const raw: unknown = JSON.parse(agent.avatar_config_json);
-    if (typeof raw === "object" && raw !== null && !Array.isArray(raw)) {
-      parsed = {
-        skin: readStringField(raw, "skin"),
-        hair: readStringField(raw, "hair"),
-        hair_color: readStringField(raw, "hair_color"),
-        outfit: readStringField(raw, "outfit"),
-        accessory: readNullableStringField(raw, "accessory"),
-        badge: readNullableStringField(raw, "badge"),
-        outfit_colorway: readStringField(raw, "outfit_colorway"),
-        quirk: readStringField(raw, "quirk"),
-      };
-    }
-  } catch {
-    parsed = {};
-  }
-
-  const seed = agent.avatar_seed.trim().length > 0 ? agent.avatar_seed : agent.id;
-  return composeAvatarConfig(seed, {
-    ...parsed,
-    departmentId: agent.department_id,
-  });
-}
-
-export function renderAvatarFrame(
-  ctx: PixelCanvasContext,
-  x: number,
-  y: number,
-  scale: number,
-  config: ResolvedAvatarConfig,
-  state: AvatarState = "idle",
-  dir: AvatarDirection = "down",
-  frameTick = 0,
-  options: AvatarRenderOptions = {},
-): void {
-  const safeScale = Number.isFinite(scale) && scale >= 1 ? Math.round(scale) : 1;
-  const safeX = Number.isFinite(x) ? Math.round(x) : 0;
-  const safeY = Number.isFinite(y) ? Math.round(y) : 0;
-  const tick = Number.isFinite(frameTick) ? Math.max(0, Math.floor(frameTick)) : 0;
-
-  const spriteBounds: PixelBounds = {
-    minX: Math.max(options.bounds?.minX ?? Number.NEGATIVE_INFINITY, safeX),
-    minY: Math.max(options.bounds?.minY ?? Number.NEGATIVE_INFINITY, safeY),
-    maxX: Math.min(
-      options.bounds?.maxX ?? Number.POSITIVE_INFINITY,
-      safeX + AVATAR_SPRITE_WIDTH * safeScale,
-    ),
-    maxY: Math.min(
-      options.bounds?.maxY ?? Number.POSITIVE_INFINITY,
-      safeY + AVATAR_SPRITE_HEIGHT * safeScale,
-    ),
-  };
-
-  const px = (gx: number, gy: number, gw: number, gh: number, color: string) => {
-    drawPixelRect(
-      ctx,
-      safeX + gx * safeScale,
-      safeY + gy * safeScale,
-      gw * safeScale,
-      gh * safeScale,
-      color,
-      spriteBounds,
-    );
-  };
-
-  const skin = SKIN_TONES[config.skin];
-  const hair = HAIR_COLORS[config.hair_color];
-  const outfit = OUTFIT_COLORWAYS[config.outfit_colorway];
-  const deptRamp = getDepartmentRamp(config.badge);
-  const outline = STUDIO_PALETTE.shell.outline;
-  const shoeColor = "#1e222e";
-  const shoeSole = "#d9d3c7";
-  const pantColor = "#212736";
-  const pantShadow = "#161a24";
-
-  const walkStep = Math.floor(tick / 4) % 4;
-  const celebrateStep = Math.floor(tick / 4) % 4;
-  const idleBreath = Math.floor(tick / 16) % 2;
-
-  let bodyOffsetY = 0;
-  if (state === "walk") {
-    bodyOffsetY = walkStep === 1 || walkStep === 3 ? -1 : 0;
-  } else if (state === "celebrate") {
-    const hops = [0, -2, -2, -1] as const;
-    bodyOffsetY = hops[celebrateStep] ?? -1;
-  } else if (state === "type") {
-    bodyOffsetY = 1;
-  } else if (state === "idle") {
-    bodyOffsetY = idleBreath === 1 ? -1 : 0;
-  }
-
-  const headY = 8 + bodyOffsetY;
-  const torsoY = 17 + bodyOffsetY;
-  const legsY = 23 + (state === "celebrate" ? bodyOffsetY : 0);
-
-  const shadowW = state === "celebrate" && bodyOffsetY <= -2 ? 8 : 10;
-  const shadowX = 12 - Math.floor(shadowW / 2);
-  px(shadowX, 29, shadowW, 2, "rgba(6, 7, 12, 0.48)");
-
-  if (state === "type") {
-    px(8, 24, 3, 4, pantColor);
-    px(13, 24, 3, 4, pantColor);
-    px(8, 28, 3, 2, shoeColor);
-    px(13, 28, 3, 2, shoeColor);
-  } else {
-    px(9, legsY, 2, 4, pantColor);
-    px(9, legsY + 4, 2, 2, shoeColor);
-    px(9, legsY + 5, 2, 1, shoeSole);
-    px(13, legsY, 2, 4, pantShadow);
-    px(13, legsY + 4, 2, 2, shoeColor);
-    px(13, legsY + 5, 2, 1, shoeSole);
-  }
-
-  px(7, torsoY, 10, 7, outline);
-  px(8, torsoY, 8, 6, outfit.base);
-  px(8, torsoY, 8, 1, outfit.light);
-  px(8, torsoY + 5, 8, 1, outfit.deep);
-  if (dir !== "up" && config.badge) {
-    px(14, torsoY + 2, 1, 1, deptRamp.highlight);
-    px(14, torsoY + 3, 1, 1, deptRamp.base);
-  }
-
-  px(7, headY, 10, 9, outline);
-  px(8, headY + 1, 8, 7, skin.base);
-  px(8, headY + 7, 8, 1, skin.shadow);
-  if (dir !== "up") {
-    px(9, headY + 4, 1, 2, config.eye_color);
-    px(14, headY + 4, 1, 2, config.eye_color);
-  }
-  px(8, headY - 1, 8, 2, hair.base);
-  px(9, headY - 1, 5, 1, hair.highlight);
-}
-
-export const DESK_COMPANION_SIZE = 8;
-
-export function renderDeskCompanion(
-  ctx: PixelCanvasContext,
-  quirk: DeskCompanionId,
-  x: number,
-  y: number,
-  scale = 1,
-  frameTick = 0,
-  bounds?: PixelBounds,
-): void {
-  if (quirk === "none") return;
-
-  const safeScale = Number.isFinite(scale) && scale >= 1 ? Math.round(scale) : 1;
-  const safeX = Number.isFinite(x) ? Math.round(x) : 0;
-  const safeY = Number.isFinite(y) ? Math.round(y) : 0;
-  const tick = Number.isFinite(frameTick) ? Math.max(0, Math.floor(frameTick)) : 0;
-
-  const boxBounds: PixelBounds = {
-    minX: Math.max(bounds?.minX ?? Number.NEGATIVE_INFINITY, safeX),
-    minY: Math.max(bounds?.minY ?? Number.NEGATIVE_INFINITY, safeY),
-    maxX: Math.min(
-      bounds?.maxX ?? Number.POSITIVE_INFINITY,
-      safeX + DESK_COMPANION_SIZE * safeScale,
-    ),
-    maxY: Math.min(
-      bounds?.maxY ?? Number.POSITIVE_INFINITY,
-      safeY + DESK_COMPANION_SIZE * safeScale,
-    ),
-  };
-
-  const px = (gx: number, gy: number, gw: number, gh: number, color: string) => {
-    drawPixelRect(
-      ctx,
-      safeX + gx * safeScale,
-      safeY + gy * safeScale,
-      gw * safeScale,
-      gh * safeScale,
-      color,
-      boxBounds,
-    );
-  };
-
-  switch (quirk) {
-    case "pixel_cat": {
-      const tailFlick = Math.floor(tick / 10) % 2;
-      px(2, 2, 1, 1, "#e89c4a");
-      px(5, 2, 1, 1, "#e89c4a");
-      px(2, 3, 4, 4, "#e07a63");
-      px(3, 4, 1, 1, "#fff8eb");
-      px(5, 4, 1, 1, "#fff8eb");
-      px(6, 5 - tailFlick, 1, 2, "#f2ac9b");
-      return;
-    }
-    case "mini_cactus":
-      px(2, 5, 4, 3, STUDIO_PALETTE.terracotta.mid);
-      px(3, 2, 2, 3, STUDIO_PALETTE.foliage.light);
-      px(2, 3, 1, 2, STUDIO_PALETTE.foliage.mid);
-      px(5, 3, 1, 1, "#e07a63");
-      return;
-    case "rubber_duck":
-      px(2, 4, 4, 3, "#e0a63e");
-      px(3, 2, 3, 2, "#f2c66d");
-      px(6, 3, 1, 1, "#e07a63");
-      px(4, 3, 1, 1, "#111318");
-      return;
-    case "vinyl_toy":
-      px(2, 2, 4, 5, "#a394e8");
-      px(3, 3, 2, 2, "#2bb3a3");
-      px(3, 4, 1, 1, "#fff8eb");
-      return;
-    case "boba_cup":
-      px(3, 1, 1, 2, "#2bb3a3");
-      px(2, 3, 4, 4, STUDIO_PALETTE.cream.light);
-      px(2, 6, 4, 1, "#381e14");
-      return;
-  }
 }

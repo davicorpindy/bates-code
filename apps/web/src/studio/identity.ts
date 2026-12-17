@@ -1,4 +1,3 @@
-import type { BatesAgentRole } from "@t3tools/contracts/bates";
 import {
   ACCESSORY_IDS,
   DESK_COMPANION_IDS,
@@ -10,7 +9,6 @@ import {
   type ResolvedAvatarConfig,
 } from "./avatar-composer";
 
-export const IDENTITY_CHANGED = "bates:identity";
 const prefix = "bates.crew.v1.";
 const callsigns = new Map([
   ["pm-overlord", "Atlas"],
@@ -46,23 +44,7 @@ const ROLE_LABELS = new Map<string, string>([
   ["cli-engineer", "CLI Engineer"],
 ]);
 
-const ACRONYMS = new Set([
-  "ui",
-  "qa",
-  "pm",
-  "cli",
-  "api",
-  "mcp",
-  "db",
-  "ai",
-  "ux",
-  "ci",
-  "cd",
-  "2d",
-  "3d",
-]);
-
-export const CREW_NAME_POOL: readonly string[] = [
+const CREW_NAME_POOL: readonly string[] = [
   "Abram",
   "Aiden",
   "Alba",
@@ -494,55 +476,6 @@ export function assignCrewNames(agentIds: readonly string[]): Map<string, string
   return assigned;
 }
 
-export function resolveRoleLabel(id: string, role?: BatesAgentRole): string {
-  const clean = normalizeSlug(id);
-  const base = clean.replace(/-\d+$/, "");
-
-  if (base === "crew-core-ada") {
-    // oxlint-disable-next-line t3code/no-untranslated-copy -- internal role identifier
-    return role === "pm" ? "PM" : "Coder";
-  }
-  // oxlint-disable-next-line t3code/no-untranslated-copy -- internal role identifier
-  if (base.startsWith("crew-qa-")) return "QA Verifier";
-  // oxlint-disable-next-line t3code/no-untranslated-copy -- internal role identifier
-  if (base.startsWith("crew-art-")) return "UI Designer";
-  // oxlint-disable-next-line t3code/no-untranslated-copy -- internal role identifier
-  if (base.startsWith("crew-sound-")) return "Architect";
-  // oxlint-disable-next-line t3code/no-untranslated-copy -- internal role identifier
-  if (base.startsWith("crew-ops-")) return "Docs & Release";
-
-  const mapped = ROLE_LABELS.get(clean) ?? ROLE_LABELS.get(base);
-  if (mapped) {
-    return mapped;
-  }
-
-  for (const [slug, label] of ROLE_LABELS.entries()) {
-    if (clean.startsWith(`${slug}-`)) {
-      return label;
-    }
-  }
-
-  if (
-    /^[a-z0-9-]+-(engineer|verifier|artist|designer|researcher|writer|reviewer|architect|lead|manager|overlord)$/.test(
-      base,
-    )
-  ) {
-    return base
-      .split("-")
-      .filter(Boolean)
-      .map((token) =>
-        ACRONYMS.has(token) ? token.toUpperCase() : token[0]!.toUpperCase() + token.slice(1),
-      )
-      .join(" ");
-  }
-
-  if (role === "pm") return "PM";
-  // oxlint-disable-next-line t3code/no-untranslated-copy -- internal role identifier
-  if (role === "subagent") return "Subagent";
-  // oxlint-disable-next-line t3code/no-untranslated-copy -- internal role identifier
-  return "Agent";
-}
-
 function defaultName(id: string, label: string, assignedName?: string): string {
   const name = label.split("·")[0]?.trim() || id;
   const slug = normalizeSlug(name);
@@ -559,7 +492,7 @@ function defaultName(id: string, label: string, assignedName?: string): string {
   return assignedName ?? callsigns.get(idSlug) ?? poolNameForId(id);
 }
 
-export const wardrobe = {
+const wardrobe = {
   hair: HAIR_STYLE_IDS,
   hair_color: HAIR_COLOR_IDS,
   skin: SKIN_TONE_IDS,
@@ -602,43 +535,10 @@ function readProfile(id: string): Profile | null {
   }
 }
 
-export function saveIdentity(id: string, profile: Profile | null): void {
-  if (profile === null) window.localStorage.removeItem(prefix + id);
-  else {
-    if (!validProfile(profile)) throw new Error("Invalid character profile");
-    window.localStorage.setItem(prefix + id, JSON.stringify(profile));
-  }
-  window.dispatchEvent(new Event(IDENTITY_CHANGED));
-}
-
 export function resolveDisplayName(
   id: string,
   displayName: string,
   assignedNames?: ReadonlyMap<string, string>,
 ): string {
   return readProfile(id)?.displayName ?? defaultName(id, displayName, assignedNames?.get(id));
-}
-
-export function resolveAgentNames(
-  agents: ReadonlyArray<{ id: string; display_name: string }>,
-): Map<string, string> {
-  const assigned = assignCrewNames(agents.map((agent) => agent.id));
-  return new Map(
-    agents.map((agent) => [agent.id, resolveDisplayName(agent.id, agent.display_name, assigned)]),
-  );
-}
-
-export function resolveStudioIdentity(
-  id: string,
-  displayName: string,
-  avatar: ResolvedAvatarConfig,
-  assignedNames?: ReadonlyMap<string, string>,
-) {
-  const saved = readProfile(id);
-  if (!saved) return { displayName: defaultName(id, displayName, assignedNames?.get(id)), avatar };
-  const { hair, hair_color, skin, outfit, outfit_colorway, accessory, quirk } = saved.avatar;
-  return {
-    displayName: saved.displayName,
-    avatar: { ...avatar, hair, hair_color, skin, outfit, outfit_colorway, accessory, quirk },
-  };
 }

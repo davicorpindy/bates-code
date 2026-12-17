@@ -34,7 +34,7 @@ import {
   type GraphLayoutResult,
   type GraphTaskInput,
   type GraphTaskState,
-} from "../../bates-graph/src/index.ts";
+} from "@t3tools/bates-graph";
 import { compareStrings, normalizeLf, sha256Hex } from "./exporter.ts";
 import { computeDerivedBlocked, exportValidationError, type ExportStore } from "./types.ts";
 

@@ -45,11 +45,11 @@ import {
 } from "./palette";
 import type { StudioFloorStyle } from "./room-art";
 
-export const ISO_STUDIO_WIDTH_TILES = 18;
-export const ISO_STUDIO_HEIGHT_TILES = 14;
+const ISO_STUDIO_WIDTH_TILES = 18;
+const ISO_STUDIO_HEIGHT_TILES = 14;
 
-export const DEFAULT_ISO_CANVAS_WIDTH = 528;
-export const DEFAULT_ISO_CANVAS_HEIGHT = 366;
+const DEFAULT_ISO_CANVAS_WIDTH = 528;
+const DEFAULT_ISO_CANVAS_HEIGHT = 366;
 
 export type IsoWallSide = "NW" | "NE";
 
@@ -1140,7 +1140,7 @@ export function renderIsoPartitionSegment(
   }
 }
 
-export function renderIsoFloorAndShell(
+function renderIsoFloorAndShell(
   ctx: IsoCanvasContext,
   layout: IsoStudioLayout,
   timeState: TimeOfDayLighting,
@@ -1253,7 +1253,7 @@ export function renderIsoFloorAndShell(
   return metrics;
 }
 
-export function renderIsoAmbientOcclusion(
+function renderIsoAmbientOcclusion(
   ctx: IsoCanvasContext,
   layout: IsoStudioLayout,
   options: IsoRoomRenderOptions = {},
@@ -1746,16 +1746,4 @@ export function renderIsoLightingLayer(
       );
     }
   });
-}
-
-export function renderIsoScene(
-  ctx: IsoCanvasContext,
-  layout: IsoStudioLayout,
-  timeState: TimeOfDayLighting,
-  frameTick = 0,
-  options: IsoRoomRenderOptions = {},
-): IsoRoomMetrics {
-  const metrics = renderIsoDioramaShell(ctx, layout, timeState, frameTick, options);
-  renderIsoLightingLayer(ctx, layout, timeState, frameTick, options);
-  return metrics;
 }

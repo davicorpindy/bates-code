@@ -14,16 +14,16 @@ import * as Semaphore from "effect/Semaphore";
 import * as DesktopBackendPool from "./DesktopBackendPool.ts";
 import * as DesktopServerExposure from "./DesktopServerExposure.ts";
 
-export const BATES_TOKEN_DIR_NAME = ".bates";
-export const BATES_TOKEN_FILE_NAME = "auth-token";
-export const BATES_TOKEN_ENV_VAR = "BATES_TOKEN";
-export const BATES_TOKEN_BYTES = 32;
+const BATES_TOKEN_DIR_NAME = ".bates";
+const BATES_TOKEN_FILE_NAME = "auth-token";
+const BATES_TOKEN_ENV_VAR = "BATES_TOKEN";
+const BATES_TOKEN_BYTES = 32;
 
 const LOOPBACK_HOSTNAMES: ReadonlySet<string> = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 
 const BATES_TOKEN_INVALID_CHARS = /[\u0000-\u0020\u007f]/;
 
-export function isValidBatesToken(value: string | null | undefined): value is string {
+function isValidBatesToken(value: string | null | undefined): value is string {
   if (typeof value !== "string") return false;
   const trimmed = value.trim();
   return trimmed.length > 0 && !BATES_TOKEN_INVALID_CHARS.test(trimmed);
@@ -58,7 +58,7 @@ export function isLoopbackOrigin(originOrUrl: string): boolean {
   return isLoopbackHostname(parsed.hostname);
 }
 
-export function extractCliTokenOverride(argv: readonly string[]): string | undefined {
+function extractCliTokenOverride(argv: readonly string[]): string | undefined {
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === undefined) continue;

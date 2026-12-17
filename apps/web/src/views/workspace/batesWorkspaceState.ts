@@ -33,7 +33,7 @@ export interface BatesViewSlotCoverage {
   readonly allWired: boolean;
 }
 
-export const BATES_SLOT_VIEW_IDS: readonly BatesSlotViewId[] = [
+const BATES_SLOT_VIEW_IDS: readonly BatesSlotViewId[] = [
   "graph",
   "board",
   "decisions",

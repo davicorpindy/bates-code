@@ -1647,20 +1647,3 @@ export function renderIsoPropFront(
   }
   paintIsoLoungeCouchFront(h);
 }
-
-export function renderIsoProp(
-  ctx: IsoCanvasContext,
-  propType: StudioPropType,
-  gx: number,
-  gy: number,
-  originX: number,
-  originY: number,
-  frameTick = 0,
-  options: IsoPropRenderOptions = {},
-): void {
-  renderIsoPropBack(ctx, propType, gx, gy, originX, originY, frameTick, options);
-  renderIsoPropFront(ctx, propType, gx, gy, originX, originY, frameTick, {
-    ...options,
-    drawShadow: false,
-  });
-}
