@@ -1992,35 +1992,35 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Write\nWriting\nWrote\nT3 feedback",
+    "Write\nWriting\nWrote\nBates Code feedback",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Writing T3 feedback",
-            completed: "Wrote T3 feedback",
-            failed: "Failed to write T3 feedback",
-            declined: "Declined to write T3 feedback",
-            stopped: "Stopped writing T3 feedback",
-            other: "Writing T3 feedback",
+            inProgress: "Writing Bates Code feedback",
+            completed: "Wrote Bates Code feedback",
+            failed: "Failed to write Bates Code feedback",
+            declined: "Declined to write Bates Code feedback",
+            stopped: "Stopped writing Bates Code feedback",
+            other: "Writing Bates Code feedback",
           },
         )}`,
     },
   ],
   [
-    "Search\nSearching\nSearched\nT3 tools",
+    "Search\nSearching\nSearched\nBates Code tools",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Searching T3 tools",
-            completed: "Searched T3 tools",
-            failed: "Failed to search T3 tools",
-            declined: "Declined to search T3 tools",
-            stopped: "Stopped searching T3 tools",
-            other: "Searching T3 tools",
+            inProgress: "Searching Bates Code tools",
+            completed: "Searched Bates Code tools",
+            failed: "Failed to search Bates Code tools",
+            declined: "Declined to search Bates Code tools",
+            stopped: "Stopped searching Bates Code tools",
+            other: "Searching Bates Code tools",
           },
         )}`,
     },

@@ -52,4 +52,15 @@ describe("summarizeT3ToolCalls", () => {
       failedCount: 0,
     });
   });
+
+  it("uses Bates Code wording for feedback and tool-search summaries", () => {
+    expect(summarizeT3ToolCalls("feedback", [completed({})])).toEqual({
+      label: "Wrote 1 Bates Code feedback report",
+      failedCount: 0,
+    });
+    expect(summarizeT3ToolCalls("tool-search", [completed({})])).toEqual({
+      label: "Searched Bates Code tools 1 time",
+      failedCount: 0,
+    });
+  });
 });
