@@ -26,7 +26,7 @@ concurrency:
 jobs:
   build-macos:
     name: Build macOS (arm64)
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - name: Checkout
@@ -34,8 +34,24 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Verify Xcode version
-        run: xcodebuild -version
+      - name: Select Xcode 26 toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcode_app="$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' -print | sort -V | tail -n 1)"
+          if [[ -n "$xcode_app" ]]; then
+            echo "Selecting ${xcode_app}"
+            sudo xcode-select -s "${xcode_app}/Contents/Developer"
+          else
+            xcode_ver="$(xcodebuild -version | head -n 1)"
+            if [[ ! "$xcode_ver" =~ ^Xcode\ (2[6-9]|[3-9][0-9])\. ]]; then
+              echo "No Xcode 26+ installation found in /Applications (active: ${xcode_ver})" >&2
+              ls -d /Applications/Xcode*.app >&2 || true
+              exit 1
+            fi
+          fi
+          xcodebuild -version
+          xcrun --show-sdk-path
 
       - name: Resolve release version
         id: meta
