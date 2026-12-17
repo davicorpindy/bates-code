@@ -305,19 +305,39 @@ describe("installRelayTelemetryEnabled", () => {
       return { beforeDiscovery, afterDiscovery: ask() };
     }).pipe(Effect.scoped);
 
-  it.effect("reads the desktop host opt-out before returning the renderer policy", () =>
+  it.effect("reads the desktop host opt-in before returning the renderer policy", () =>
     Effect.gen(function* () {
+      assert.deepEqual(yield* relayTelemetryEnabled({}), {
+        beforeDiscovery: false,
+        afterDiscovery: false,
+      });
+      assert.deepEqual(yield* relayTelemetryEnabled({ BATES_TELEMETRY_ENABLED: "false" }), {
+        beforeDiscovery: false,
+        afterDiscovery: false,
+      });
       assert.deepEqual(yield* relayTelemetryEnabled({ T3CODE_TELEMETRY_ENABLED: "false" }), {
         beforeDiscovery: false,
         afterDiscovery: false,
       });
-      // Undecided until the login shell is read, so the renderer asks again instead of opting out.
-      assert.deepEqual(yield* relayTelemetryEnabled({}), {
+      // Undecided until the login shell is read when opted in, so a shell opt-out still wins.
+      assert.deepEqual(yield* relayTelemetryEnabled({ BATES_TELEMETRY_ENABLED: "1" }), {
+        beforeDiscovery: null,
+        afterDiscovery: true,
+      });
+      assert.deepEqual(yield* relayTelemetryEnabled({ T3CODE_TELEMETRY_ENABLED: "1" }), {
         beforeDiscovery: null,
         afterDiscovery: true,
       });
       assert.deepEqual(
-        yield* relayTelemetryEnabled({}, undefined, { T3CODE_TELEMETRY_ENABLED: "false" }),
+        yield* relayTelemetryEnabled({ BATES_TELEMETRY_ENABLED: "1" }, undefined, {
+          BATES_TELEMETRY_ENABLED: "false",
+        }),
+        { beforeDiscovery: null, afterDiscovery: false },
+      );
+      assert.deepEqual(
+        yield* relayTelemetryEnabled({ T3CODE_TELEMETRY_ENABLED: "1" }, undefined, {
+          T3CODE_TELEMETRY_ENABLED: "false",
+        }),
         { beforeDiscovery: null, afterDiscovery: false },
       );
     }),
@@ -333,11 +353,17 @@ describe("installRelayTelemetryEnabled", () => {
       const after = function* (...args: Parameters<typeof relayTelemetryEnabled>) {
         return (yield* relayTelemetryEnabled(...args)).afterDiscovery;
       };
-      assert.isFalse(yield* after({}, policy({ telemetry: false })));
-      assert.isTrue(yield* after({}, policy({ webhookTasks: false })));
+      assert.isFalse(yield* after({}, policy({ webhookTasks: false })));
+      assert.isFalse(yield* after({ BATES_TELEMETRY_ENABLED: "1" }, policy({ telemetry: false })));
+      assert.isTrue(
+        yield* after({ BATES_TELEMETRY_ENABLED: "1" }, policy({ webhookTasks: false })),
+      );
       // A policy that cannot be read fails closed.
       assert.isFalse(
-        yield* after({}, new ManagedPolicyFileError({ path: "/test", reason: "bad JSON" })),
+        yield* after(
+          { BATES_TELEMETRY_ENABLED: "1" },
+          new ManagedPolicyFileError({ path: "/test", reason: "bad JSON" }),
+        ),
       );
     }),
   );
