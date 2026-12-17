@@ -5,7 +5,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import { desktopDownloadPage } from "@t3tools/shared/cliRelease";
-import type { DesktopUpdateChannel } from "@t3tools/contracts";
+import type { BatesDesktopViewId, DesktopUpdateChannel } from "@t3tools/contracts";
 import * as Electron from "electron";
 import { msg } from "gt-i18n";
 
@@ -62,6 +62,13 @@ const dispatchMenuAction = Effect.fn("desktop.menu.dispatchMenuAction")(function
   yield* desktopWindow.dispatchMenuAction(action, {
     reveal: action !== "paste-as-text",
   });
+});
+
+const dispatchBatesNavigateView = Effect.fn("desktop.menu.dispatchBatesNavigateView")(function* (
+  view: BatesDesktopViewId,
+): Effect.fn.Return<void, DesktopWindow.DesktopWindowError, DesktopWindow.DesktopWindow> {
+  const desktopWindow = yield* DesktopWindow.DesktopWindow;
+  yield* desktopWindow.dispatchBatesNavigateView(view);
 });
 
 const zoomMainWindow = Effect.fn("desktop.menu.zoomMainWindow")(function* (
@@ -266,6 +273,9 @@ export const make = Effect.gen(function* () {
     const mainContentsClick = (command: DesktopWindow.MainWindowContentsCommand) => () => {
       runMenuEffect(command, runMainContentsCommand(command));
     };
+    const batesViewClick = (view: BatesDesktopViewId) => () => {
+      runMenuEffect(`bates-navigate-${view}`, dispatchBatesNavigateView(view));
+    };
     const template: Electron.MenuItemConstructorOptions[] = [];
 
     if (environment.platform === "darwin") {
@@ -369,6 +379,18 @@ export const make = Effect.gen(function* () {
       {
         label: m(msg({ context: "menu bar title" })`View`),
         submenu: [
+          {
+            label: m(msg("Bates")),
+            submenu: [
+              { label: m(msg("Workspace")), click: batesViewClick("workspace") },
+              { label: m(msg("Graph")), click: batesViewClick("graph") },
+              { label: m(msg("Ops Board")), click: batesViewClick("board") },
+              { label: m(msg("Decisions")), click: batesViewClick("decisions") },
+              { label: m(msg("Releases")), click: batesViewClick("releases") },
+              { label: m(msg("Pixel Studio")), click: batesViewClick("studio") },
+            ],
+          },
+          { type: "separator" },
           /* Native reload/DevTools/zoom roles target focused guests; these commands must target the app. */
           {
             label: m(msg("Reload")),

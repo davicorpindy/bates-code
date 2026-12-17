@@ -1,4 +1,5 @@
 import type {
+  BatesDesktopViewId,
   DesktopBridge,
   DesktopPreviewAnnotationVoiceEvent,
   DesktopPreviewFindResultEvent,
@@ -15,6 +16,19 @@ import * as IpcChannels from "./ipc/channels.ts";
 import { mergeLegacyLocalStorage } from "./legacyLocalStorageMerge.ts";
 
 declare const __T3CODE_BUILD_CONNECT_CONFIG__: NonNullable<DesktopBridge["connectConfig"]> | null;
+
+const BATES_VIEW_ID_SET: ReadonlySet<string> = new Set<BatesDesktopViewId>([
+  "workspace",
+  "graph",
+  "board",
+  "decisions",
+  "releases",
+  "studio",
+]);
+
+function isBatesDesktopViewId(value: unknown): value is BatesDesktopViewId {
+  return typeof value === "string" && BATES_VIEW_ID_SET.has(value);
+}
 
 const SNAP_SHOT_EVENT_TYPES = new Set([
   "requested",
@@ -174,6 +188,24 @@ contextBridge.exposeInMainWorld("desktopBridge", {
   },
   getLocalEnvironmentBearerToken: () =>
     ipcRenderer.invoke(IpcChannels.GET_LOCAL_ENVIRONMENT_BEARER_TOKEN_CHANNEL),
+  getBatesLocalAuthContext: () =>
+    ipcRenderer.invoke(IpcChannels.BATES_GET_LOCAL_AUTH_CONTEXT_CHANNEL),
+  navigateBatesView: (view) => {
+    if (!isBatesDesktopViewId(view)) {
+      return Promise.reject(new Error(`Invalid Bates view "${String(view)}".`));
+    }
+    return ipcRenderer.invoke(IpcChannels.BATES_NAVIGATE_VIEW_CHANNEL, view).then(() => undefined);
+  },
+  onBatesNavigateView: (listener) => {
+    const wrappedListener = (_event: Electron.IpcRendererEvent, view: unknown) => {
+      if (!isBatesDesktopViewId(view)) return;
+      listener(view);
+    };
+    ipcRenderer.on(IpcChannels.BATES_NAVIGATE_VIEW_CHANNEL, wrappedListener);
+    return () => {
+      ipcRenderer.removeListener(IpcChannels.BATES_NAVIGATE_VIEW_CHANNEL, wrappedListener);
+    };
+  },
   getLocalEnvironmentEnabled: () => {
     cachedLocalEnvironmentEnabled ??=
       ipcRenderer.sendSync(IpcChannels.GET_LOCAL_ENVIRONMENT_ENABLED_CHANNEL) !== false;

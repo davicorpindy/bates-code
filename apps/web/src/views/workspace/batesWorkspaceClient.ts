@@ -1,17 +1,49 @@
 import type { BatesBoardSnapshot, BatesRpcEvent } from "@t3tools/contracts/bates";
-import type { BatesBoardStore } from "@t3tools/client-runtime/bates-board-store";
+import {
+  BATES_VIEW_IDS,
+  type BatesBoardStore,
+  type BatesViewId,
+} from "@t3tools/client-runtime/bates-board-store";
 
 import { readDesktopPrimaryBearerToken } from "~/environments/primary/desktopAuth";
 import { resolvePrimaryEnvironmentHttpUrl } from "~/environments/primary/target";
 import type { WorkspacePlanDraftPreview } from "./batesWorkspaceState";
 
-async function buildAuthHeaders(hasJsonBody: boolean): Promise<Record<string, string>> {
+const BATES_VIEW_ID_SET: ReadonlySet<string> = new Set(BATES_VIEW_IDS);
+
+function isBatesViewId(value: unknown): value is BatesViewId {
+  return typeof value === "string" && BATES_VIEW_ID_SET.has(value);
+}
+
+export async function resolveBatesDesktopLoopbackToken(): Promise<string | null> {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  const bridge = window.desktopBridge;
+  if (!bridge) {
+    return null;
+  }
+
+  if (typeof bridge.getBatesLocalAuthContext === "function") {
+    const authContext = await bridge.getBatesLocalAuthContext();
+    if (!authContext.loopbackOnly) {
+      return null;
+    }
+    if (authContext.token) {
+      return authContext.token;
+    }
+  }
+
+  return await readDesktopPrimaryBearerToken();
+}
+
+export async function buildBatesAuthHeaders(hasJsonBody: boolean): Promise<Record<string, string>> {
   const headers: Record<string, string> = {};
   if (hasJsonBody) {
     headers["content-type"] = "application/json";
   }
   try {
-    const token = await readDesktopPrimaryBearerToken();
+    const token = await resolveBatesDesktopLoopbackToken();
     if (token) {
       headers["authorization"] = `Bearer ${token}`;
     }
@@ -24,7 +56,7 @@ async function buildAuthHeaders(hasJsonBody: boolean): Promise<Record<string, st
 async function fetchBatesJson<T>(path: string, init?: RequestInit): Promise<T> {
   const url = resolvePrimaryEnvironmentHttpUrl(path);
   const hasBody = init?.body !== undefined;
-  const authHeaders = await buildAuthHeaders(hasBody);
+  const authHeaders = await buildBatesAuthHeaders(hasBody);
   const headers = new Headers(init?.headers);
   for (const [k, v] of Object.entries(authHeaders)) {
     if (!headers.has(k)) headers.set(k, v);
@@ -140,6 +172,21 @@ export function decideBatesPolicyRequest(input: {
   });
 }
 
+export function subscribeBatesDesktopNavigation(store: BatesBoardStore): () => void {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+  const subscribe = window.desktopBridge?.onBatesNavigateView;
+  if (typeof subscribe !== "function") {
+    return () => {};
+  }
+  return subscribe((view) => {
+    if (isBatesViewId(view)) {
+      store.setActiveView(view);
+    }
+  });
+}
+
 /** Connect batesAppBoardStore to `/api/bates/snapshot` and `/api/bates/events` SSE stream. */
 export function connectBatesWorkspaceSync(store: BatesBoardStore): () => void {
   if (typeof window === "undefined") {
@@ -148,6 +195,7 @@ export function connectBatesWorkspaceSync(store: BatesBoardStore): () => void {
 
   let closed = false;
   let eventSource: EventSource | null = null;
+  const unsubscribeNavigate = subscribeBatesDesktopNavigation(store);
 
   void fetchBatesSnapshot()
     .then((snapshot) => {
@@ -180,5 +228,6 @@ export function connectBatesWorkspaceSync(store: BatesBoardStore): () => void {
   return () => {
     closed = true;
     eventSource?.close();
+    unsubscribeNavigate();
   };
 }

@@ -13,6 +13,7 @@ import * as Electron from "electron";
 import { msg } from "gt-i18n";
 
 import {
+  type BatesDesktopViewId,
   type DatabaseMigrationProgress,
   type DesktopSnapShotEvent,
   DEFAULT_CLIENT_SETTINGS,
@@ -31,6 +32,7 @@ import * as ElectronShell from "../electron/ElectronShell.ts";
 import * as ElectronTheme from "../electron/ElectronTheme.ts";
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
 import {
+  BATES_NAVIGATE_VIEW_CHANNEL,
   MENU_ACTION_CHANNEL,
   QUIT_SHORTCUT_CHANNEL,
   SNAP_SHOT_EVENT_CHANNEL,
@@ -151,6 +153,10 @@ export class DesktopWindow extends Context.Service<
     readonly prepareCaptureReveal: Effect.Effect<void>;
     readonly dispatchMenuAction: (
       action: string,
+      options?: { readonly reveal?: boolean },
+    ) => Effect.Effect<void, DesktopWindowError>;
+    readonly dispatchBatesNavigateView: (
+      view: BatesDesktopViewId,
       options?: { readonly reveal?: boolean },
     ) => Effect.Effect<void, DesktopWindowError>;
     readonly dispatchSnapShotEvent: (
@@ -1425,6 +1431,12 @@ export const make = Effect.gen(function* () {
       yield* Effect.annotateCurrentSpan({ action });
       yield* dispatchRendererEvent(MENU_ACTION_CHANNEL, action, options);
     }),
+    dispatchBatesNavigateView: Effect.fn("desktop.window.dispatchBatesNavigateView")(
+      function* (view, options) {
+        yield* Effect.annotateCurrentSpan({ view });
+        yield* dispatchRendererEvent(BATES_NAVIGATE_VIEW_CHANNEL, view, options);
+      },
+    ),
     dispatchSnapShotEvent: Effect.fn("desktop.window.dispatchSnapShotEvent")(function* (event) {
       yield* Effect.annotateCurrentSpan({
         event: event.type,
