@@ -26,13 +26,16 @@ concurrency:
 jobs:
   build-macos:
     name: Build macOS (arm64)
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Verify Xcode version
+        run: xcodebuild -version
 
       - name: Resolve release version
         id: meta

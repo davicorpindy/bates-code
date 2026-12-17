@@ -3405,28 +3405,74 @@ function collectUnpackedAsarFiles(
   return output;
 }
 
-const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(function* (root: string) {
+const PREPARED_SERVER_CACHE_ENTRY_PATTERN = /^[a-f0-9]{8}$/;
+
+const payloadDirectoryBucket = (relativeParts: ReadonlyArray<string>): string => {
+  const topLevel = relativeParts[0];
+  if (topLevel === undefined) return ".";
+  if (topLevel === "resources" && relativeParts[1] !== undefined) {
+    return `resources/${relativeParts[1]}`;
+  }
+  return topLevel;
+};
+
+const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(function* (input: {
+  readonly root: string;
+  readonly preparedServerCacheDir?: string;
+}) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const pendingDirectories = [root];
-  let count = 0;
+  const resolvedRoot = path.resolve(input.root);
+  const resolvedPreparedServerCacheDir =
+    input.preparedServerCacheDir !== undefined
+      ? path.resolve(input.preparedServerCacheDir)
+      : undefined;
+  const hasPreparedCacheManifest =
+    resolvedPreparedServerCacheDir !== undefined
+      ? yield* fs.stat(path.join(resolvedPreparedServerCacheDir, "manifest.json")).pipe(
+          Effect.map((stat) => stat.type === "File"),
+          Effect.orElseSucceed(() => false),
+        )
+      : false;
+  const pendingDirectories = [resolvedRoot];
+  const countsByDirectory = new Map<string, number>();
+  let fileCount = 0;
 
   while (pendingDirectories.length > 0) {
     const directory = pendingDirectories.pop();
     if (directory === undefined) break;
-    const entries = yield* fs.readDirectoryEntries(directory);
+    const resolvedDirectory = path.resolve(directory);
+    const relativeParts = path
+      .relative(resolvedRoot, resolvedDirectory)
+      .split(path.sep)
+      .filter(Boolean);
+    const bucket = payloadDirectoryBucket(relativeParts);
+    const isPreparedCacheDir =
+      hasPreparedCacheManifest && resolvedDirectory === resolvedPreparedServerCacheDir;
+    const entries = yield* fs.readDirectoryEntries(resolvedDirectory);
     for (const { name, type } of entries) {
-      const entryPath = path.join(directory, name);
+      const entryPath = path.join(resolvedDirectory, name);
       const kind = yield* resolveEntryType(fs, entryPath, type);
       if (kind === "Directory") {
         pendingDirectories.push(entryPath);
       } else if (kind === "File") {
-        count += 1;
+        if (
+          isPreparedCacheDir &&
+          (name === "manifest.json" || PREPARED_SERVER_CACHE_ENTRY_PATTERN.test(name))
+        ) {
+          continue;
+        }
+        fileCount += 1;
+        countsByDirectory.set(bucket, (countsByDirectory.get(bucket) ?? 0) + 1);
       }
     }
   }
 
-  return count;
+  const directoryCounts = [...countsByDirectory.entries()].sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+  );
+
+  return { fileCount, directoryCounts } as const;
 });
 
 export const verifyWindowsPrimaryFffNativeLoad = Effect.fn(
@@ -3738,8 +3784,15 @@ export const validateWindowsPackagedPayload = Effect.fn(
     }
   }
 
-  const fileCount = yield* countPayloadFiles(packagedAppDir);
+  const { fileCount, directoryCounts } = yield* countPayloadFiles({
+    root: packagedAppDir,
+    preparedServerCacheDir: path.join(resourcesDir, "server-compile-cache"),
+  });
   if (fileCount > fileLimit) {
+    const breakdown = directoryCounts.map(([dir, count]) => `${dir}=${String(count)}`).join(", ");
+    yield* Effect.logError(
+      `[desktop-artifact] Windows payload exceeded file budget (${String(fileCount)} > ${String(fileLimit)}): ${breakdown}`,
+    );
     return yield* new WindowsPackagedPayloadValidationError({
       reason: "file-limit-exceeded",
       packagedAppDir,
