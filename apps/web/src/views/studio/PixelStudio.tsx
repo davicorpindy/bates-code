@@ -5,7 +5,7 @@ import type {
   BatesCategorySlug,
   BatesReceipt,
 } from "@t3tools/contracts/bates";
-import { T, useGT } from "gt-react";
+import { T, Var, useGT } from "gt-react";
 import {
   Building2,
   Clock,
@@ -518,18 +518,22 @@ export function PixelStudio({ store, onSelectCard, className }: PixelStudioProps
               </h2>
               <Badge variant="outline">
                 <Users className="mr-1 h-3 w-3" aria-hidden="true" />
-                <T>{actors.length} crew</T>
+                <T>
+                  <Var>{actors.length}</Var> crew
+                </T>
               </Badge>
               {totalEphemeralWorkers > 0 ? (
                 <Badge variant="secondary">
                   <Cpu className="mr-1 h-3 w-3" aria-hidden="true" />
-                  <T>{totalEphemeralWorkers} leased</T>
+                  <T>
+                    <Var>{totalEphemeralWorkers}</Var> leased
+                  </T>
                 </Badge>
               ) : null}
             </div>
             <p className="text-2xs text-muted-foreground">
               <T>
-                2:1 isometric category suites · {phaseLabel} ({formattedHour})
+                2:1 isometric category suites · <Var>{phaseLabel}</Var> (<Var>{formattedHour}</Var>)
               </T>
             </p>
           </div>
@@ -626,7 +630,7 @@ export function PixelStudio({ store, onSelectCard, className }: PixelStudioProps
           {unlocks ? (
             <span className="mr-2 hidden text-3xs text-muted-foreground sm:inline">
               <T>
-                Exhibits {unlockedExhibits}/{totalExhibits}
+                Exhibits <Var>{unlockedExhibits}</Var>/<Var>{totalExhibits}</Var>
               </T>
             </span>
           ) : null}
@@ -742,7 +746,9 @@ export function PixelStudio({ store, onSelectCard, className }: PixelStudioProps
                 </div>
               ) : (
                 <div className="mt-0.5 text-2xs text-muted-foreground">
-                  <T>Prop: {hoveredTarget.propType ?? hoveredTarget.id}</T>
+                  <T>
+                    Prop: <Var>{hoveredTarget.propType ?? hoveredTarget.id}</Var>
+                  </T>
                 </div>
               )}
             </div>
@@ -878,8 +884,15 @@ export function PixelStudio({ store, onSelectCard, className }: PixelStudioProps
                   </span>
                 </div>
                 <div className="mt-0.5 text-3xs text-muted-foreground">
-                  <T>{activeCardsCount} cards</T>
-                  {leasedCount > 0 ? <T> · {leasedCount} leased</T> : null}
+                  <T>
+                    <Var>{activeCardsCount}</Var> cards
+                  </T>
+                  {leasedCount > 0 ? (
+                    <T>
+                      {" "}
+                      · <Var>{leasedCount}</Var> leased
+                    </T>
+                  ) : null}
                 </div>
               </div>
               <Badge variant={room.activeActors.length > 0 ? "default" : "outline"}>

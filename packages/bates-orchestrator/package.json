@@ -10,6 +10,22 @@
     "./categories": {
       "types": "./src/categories/index.ts",
       "import": "./src/categories/index.ts"
+    },
+    "./runtime": {
+      "types": "./src/runtime/index.ts",
+      "import": "./src/runtime/index.ts"
+    },
+    "./git": {
+      "types": "./src/git/index.ts",
+      "import": "./src/git/index.ts"
+    },
+    "./scheduler": {
+      "types": "./src/scheduler/index.ts",
+      "import": "./src/scheduler/index.ts"
+    },
+    "./verifier": {
+      "types": "./src/verifier/index.ts",
+      "import": "./src/verifier/index.ts"
     }
   },
   "scripts": {
