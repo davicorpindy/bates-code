@@ -18,6 +18,10 @@
     "./relay": {
       "types": "./src/relay.ts",
       "import": "./src/relay.ts"
+    },
+    "./bates": {
+      "types": "./src/bates.ts",
+      "import": "./src/bates.ts"
     }
   },
   "scripts": {
