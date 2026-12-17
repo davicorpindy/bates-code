@@ -110,6 +110,8 @@ const layerDesktopWindow = (selectedAction: Deferred.Deferred<string>) =>
     flushMainWindowBounds: Effect.void,
     prepareCaptureReveal: Effect.void,
     dispatchMenuAction: (action) => Deferred.succeed(selectedAction, action).pipe(Effect.asVoid),
+    dispatchBatesNavigateView: (view) =>
+      Deferred.succeed(selectedAction, `bates:${view}`).pipe(Effect.asVoid),
     dispatchSnapShotEvent: () => Effect.void,
     allowThreadPopout: () => Effect.void,
     revealThreadPopout: () => Effect.void,
@@ -432,5 +434,48 @@ describe("DesktopApplicationMenu", () => {
       });
       assert.include(`${dialog.title ?? ""} ${dialog.message} ${dialog.detail ?? ""}`, "0.1.7");
     }),
+  );
+
+  it.effect(
+    "exposes all 6 Bates views in the View -> Bates submenu and dispatches navigation",
+    () =>
+      Effect.gen(function* () {
+        const expectedViews: ReadonlyArray<readonly [string, string]> = [
+          ["Workspace", "bates:workspace"],
+          ["Graph", "bates:graph"],
+          ["Ops Board", "bates:board"],
+          ["Decisions", "bates:decisions"],
+          ["Releases", "bates:releases"],
+          ["Pixel Studio", "bates:studio"],
+        ];
+
+        for (const [label, expectedDispatch] of expectedViews) {
+          const selectedAction = yield* Deferred.make<string>();
+          const applicationMenuTemplate =
+            yield* Deferred.make<readonly Electron.MenuItemConstructorOptions[]>();
+          yield* configureMenu(selectedAction, applicationMenuTemplate, { platform: "darwin" });
+
+          const template = yield* Deferred.await(applicationMenuTemplate);
+          const viewMenu = template.find((item) => item.label === "View");
+          assert.isDefined(viewMenu);
+          if (!Array.isArray(viewMenu?.submenu)) {
+            throw new Error("Expected View menu submenu to be an array.");
+          }
+          const batesSubmenu = viewMenu.submenu.find((item) => item.label === "Bates");
+          assert.isDefined(batesSubmenu);
+          if (!Array.isArray(batesSubmenu?.submenu)) {
+            throw new Error("Expected Bates submenu to be an array.");
+          }
+          assert.lengthOf(batesSubmenu.submenu, 6);
+
+          const targetItem = batesSubmenu.submenu.find((item) => item.label === label);
+          assert.isDefined(targetItem);
+          if (typeof targetItem?.click !== "function") {
+            throw new Error(`Expected Bates menu item "${label}" to have a click handler.`);
+          }
+          targetItem.click({} as Electron.MenuItem, undefined, {} as KeyboardEvent);
+          assert.equal(yield* Deferred.await(selectedAction), expectedDispatch);
+        }
+      }),
   );
 });

@@ -1,6 +1,16 @@
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type { BatesBoardSnapshot } from "@t3tools/contracts/bates";
-import { computeBatesColumnCounts } from "@t3tools/client-runtime/bates-board-store";
+import type { DesktopBridge } from "@t3tools/contracts";
+import {
+  computeBatesColumnCounts,
+  createBatesBoardStore,
+} from "@t3tools/client-runtime/bates-board-store";
+
+import {
+  buildBatesAuthHeaders,
+  resolveBatesDesktopLoopbackToken,
+  subscribeBatesDesktopNavigation,
+} from "./batesWorkspaceClient";
 
 import {
   buildApprovedDraftPayload,
@@ -388,5 +398,82 @@ describe("Bates workspace state & view slot wiring", () => {
     expect(releaseProps.releases).toHaveLength(1);
     expect(releaseProps.cards).toHaveLength(2);
     expect(releaseProps.receiptsByCardId.get("card_1")).toHaveLength(1);
+  });
+});
+
+describe("batesWorkspaceClient desktop loopback auth & navigation", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("reads the desktop loopback bearer token when loopbackOnly is true and fails closed otherwise", async () => {
+    vi.stubGlobal("window", {
+      desktopBridge: {
+        getBatesLocalAuthContext: vi.fn(async () => ({
+          token: "bates-loopback-token",
+          loopbackOnly: true,
+          baseUrl: "http://127.0.0.1:3773",
+        })),
+        getLocalEnvironmentBearerToken: vi.fn(async () => "fallback-token"),
+      } as unknown as DesktopBridge,
+    });
+
+    expect(await resolveBatesDesktopLoopbackToken()).toBe("bates-loopback-token");
+    expect(await buildBatesAuthHeaders(true)).toEqual({
+      "content-type": "application/json",
+      authorization: "Bearer bates-loopback-token",
+    });
+
+    // Non-loopback exposure suppresses local token completely.
+    vi.stubGlobal("window", {
+      desktopBridge: {
+        getBatesLocalAuthContext: vi.fn(async () => ({
+          token: null,
+          loopbackOnly: false,
+          baseUrl: "http://192.168.1.5:3773",
+        })),
+        getLocalEnvironmentBearerToken: vi.fn(async () => "fallback-token"),
+      } as unknown as DesktopBridge,
+    });
+
+    expect(await resolveBatesDesktopLoopbackToken()).toBeNull();
+    expect(await buildBatesAuthHeaders(false)).toEqual({});
+  });
+
+  it("preserves browser same-origin behavior without desktopBridge", async () => {
+    vi.stubGlobal("window", {});
+    expect(await resolveBatesDesktopLoopbackToken()).toBeNull();
+    expect(await buildBatesAuthHeaders(true)).toEqual({
+      "content-type": "application/json",
+    });
+  });
+
+  it("subscribes to desktop onBatesNavigateView and updates store activeView", () => {
+    const store = createBatesBoardStore();
+    let capturedListener:
+      | ((view: "workspace" | "graph" | "board" | "decisions" | "releases" | "studio") => void)
+      | null = null;
+    const unsubscribeSpy = vi.fn();
+
+    vi.stubGlobal("window", {
+      desktopBridge: {
+        onBatesNavigateView: vi.fn((listener) => {
+          capturedListener = listener;
+          return unsubscribeSpy;
+        }),
+      } as unknown as DesktopBridge,
+    });
+
+    const unsubscribe = subscribeBatesDesktopNavigation(store);
+    expect(capturedListener).not.toBeNull();
+
+    capturedListener!("studio");
+    expect(store.getState().activeView).toBe("studio");
+
+    capturedListener!("decisions");
+    expect(store.getState().activeView).toBe("decisions");
+
+    unsubscribe();
+    expect(unsubscribeSpy).toHaveBeenCalledTimes(1);
   });
 });

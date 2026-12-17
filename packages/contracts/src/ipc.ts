@@ -1126,6 +1126,25 @@ export const DesktopAppleSpeechTranscribeInputSchema = Schema.Struct({
 export const SystemSettingsPaneSchema = Schema.Literals(["full-disk-access"]);
 export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
+export const BATES_DESKTOP_VIEW_IDS = [
+  "workspace",
+  "graph",
+  "board",
+  "decisions",
+  "releases",
+  "studio",
+] as const;
+
+export const BatesDesktopViewIdSchema = Schema.Literals(BATES_DESKTOP_VIEW_IDS);
+export type BatesDesktopViewId = typeof BatesDesktopViewIdSchema.Type;
+
+export const BatesLocalAuthContextSchema = Schema.Struct({
+  token: Schema.NullOr(Schema.String),
+  loopbackOnly: Schema.Boolean,
+  baseUrl: Schema.NullOr(Schema.String),
+});
+export type BatesLocalAuthContext = typeof BatesLocalAuthContextSchema.Type;
+
 export interface DesktopBridge {
   isCustomFrontend?: () => boolean;
   restoreBundledFrontend?: () => Promise<void>;
@@ -1175,6 +1194,9 @@ export interface DesktopBridge {
   /** The environment ID recorded in this app's Bates Code home, such as its own machine's background service. */
   getHostEnvironmentId?: () => Promise<string | null>;
   getLocalEnvironmentBearerToken: () => Promise<string>;
+  getBatesLocalAuthContext?: () => Promise<BatesLocalAuthContext>;
+  navigateBatesView?: (view: BatesDesktopViewId) => Promise<void>;
+  onBatesNavigateView?: (listener: (view: BatesDesktopViewId) => void) => () => void;
   getClientSettings: () => Promise<ClientSettings | null>;
   setClientSettings: (settings: ClientSettings) => Promise<void>;
   getConnectionCatalog: () => Promise<string | null>;
