@@ -1,0 +1,1761 @@
+/**
+ * 2:1 isometric architectural cutaway diorama shell, exterior-only panoramic
+ * skyline windows, low glass interior suite partitions, ambient occlusion,
+ * sculpted lighting, and Bates 7-category room/zone mapping.
+ */
+
+import { msg } from "gt-react";
+import type { BatesCategorySlug, BatesRoomZone } from "@t3tools/contracts/bates";
+import { renderIsoSkylineWindow } from "./iso-skyline";
+import {
+  ISO_HALF_H,
+  ISO_HALF_W,
+  ISO_SLAB_DEPTH_PX,
+  ISO_TILE_H,
+  ISO_TILE_W,
+  ISO_WALL_HEIGHT_PX,
+  ISO_WALL_THICKNESS_PX,
+  type IsoBoxShade,
+  type IsoCanvasContext,
+  drawIsoDiamond,
+  drawIsoExtrudedBox,
+  drawIsoFloorLightPool,
+  drawIsoLine,
+  drawIsoParallelogram,
+  drawIsoPolygon,
+  drawIsoWallSegmentNE,
+  drawIsoWallSegmentNW,
+  gridToIso,
+  renderIsoWallPixelText,
+  wallRectToIsoQuad,
+  withIsoLighterComposite,
+} from "./iso-math";
+import {
+  CATEGORY_TO_STUDIO_DEPARTMENT,
+  type PixelBounds,
+  STUDIO_PALETTE,
+  type StudioDepartmentId,
+  type TimeOfDayLighting,
+  clamp01,
+  deriveThreePlaneShade,
+  drawPixelRect,
+  getDepartmentRamp,
+  hexWithAlpha,
+  sampleBayer4x4,
+} from "./palette";
+import type { StudioFloorStyle } from "./room-art";
+
+export const ISO_STUDIO_WIDTH_TILES = 18;
+export const ISO_STUDIO_HEIGHT_TILES = 14;
+
+export const DEFAULT_ISO_CANVAS_WIDTH = 528;
+export const DEFAULT_ISO_CANVAS_HEIGHT = 366;
+
+export type IsoWallSide = "NW" | "NE";
+
+export interface IsoWindowSpec {
+  readonly id: string;
+  readonly roomId: string;
+  readonly wall: IsoWallSide;
+  readonly startTile: number;
+  readonly lengthTiles: number;
+  readonly sillPx: number;
+  readonly heightPx: number;
+}
+
+export interface IsoDoorwaySpec {
+  readonly startTile: number;
+  readonly widthTiles: number;
+}
+
+export interface IsoRugSpec {
+  readonly gx: number;
+  readonly gy: number;
+  readonly wTiles: number;
+  readonly dTiles: number;
+  readonly primaryColor: string;
+  readonly borderColor: string;
+}
+
+export interface IsoLightSource {
+  readonly id: string;
+  readonly kind: "pendant" | "monitor" | "fridge" | "neon";
+  readonly roomId: string;
+  readonly gx: number;
+  readonly gy: number;
+  readonly rxTiles: number;
+  readonly ryTiles: number;
+  readonly color: string;
+  readonly baseAlpha: number;
+}
+
+export interface IsoAcousticSlatStrip {
+  readonly wall: IsoWallSide;
+  readonly startTile: number;
+  readonly lengthTiles: number;
+}
+
+export interface IsoWallNeonSign {
+  readonly wall: IsoWallSide;
+  readonly startTile: number;
+  readonly zBottomPx: number;
+  readonly text: string;
+  readonly color: string;
+}
+
+export interface IsoPartitionSegment {
+  readonly id: string;
+  readonly roomId: string;
+  readonly orientation: IsoWallSide;
+  readonly gx: number;
+  readonly gy: number;
+  readonly lengthTiles: number;
+  readonly heightPx: number;
+  readonly thicknessPx: number;
+  readonly accentColor: string;
+  readonly neonBadge?:
+    | {
+        readonly text: string;
+        readonly offsetTile: number;
+        readonly color: string;
+      }
+    | undefined;
+  readonly depthKey: number;
+}
+
+export interface IsoSuiteSpec {
+  readonly id: string;
+  readonly label: string;
+  readonly zone: BatesRoomZone;
+  readonly floorStyle: StudioFloorStyle;
+  readonly secondaryFloorSplit?:
+    | {
+        readonly splitGx: number;
+        readonly style: StudioFloorStyle;
+      }
+    | undefined;
+  readonly accentColor: string;
+  readonly additionalRugs?: readonly IsoRugSpec[];
+  readonly rug?: IsoRugSpec | undefined;
+  readonly doorways: readonly IsoDoorwaySpec[];
+  readonly lightSources: readonly IsoLightSource[];
+}
+
+export interface IsoStudioLayout {
+  readonly id: string;
+  readonly name: string;
+  readonly widthTiles: number;
+  readonly heightTiles: number;
+  readonly tileW: number;
+  readonly tileH: number;
+  readonly interiorMinGx: number;
+  readonly interiorMaxGx: number;
+  readonly interiorMinGy: number;
+  readonly interiorMaxGy: number;
+  readonly corridorZone: BatesRoomZone;
+  readonly rooms: readonly IsoSuiteSpec[];
+  readonly windows: readonly IsoWindowSpec[];
+  readonly acousticSlats: readonly IsoAcousticSlatStrip[];
+  readonly wallSigns: readonly IsoWallNeonSign[];
+  readonly partitions: readonly IsoPartitionSegment[];
+  readonly lightSources: readonly IsoLightSource[];
+}
+
+export interface IsoRoomMetrics {
+  readonly widthTiles: number;
+  readonly heightTiles: number;
+  readonly canvasWidth: number;
+  readonly canvasHeight: number;
+  readonly originX: number;
+  readonly originY: number;
+  readonly scale: number;
+  readonly bounds: PixelBounds;
+}
+
+export interface IsoRoomRenderOptions {
+  readonly originX?: number | undefined;
+  readonly originY?: number | undefined;
+  readonly canvasWidth?: number | undefined;
+  readonly canvasHeight?: number | undefined;
+  readonly scale?: number | undefined;
+  readonly openFridgeIds?: ReadonlySet<string> | undefined;
+  readonly paintBackdrop?: boolean | undefined;
+}
+
+export const STUDIO_DESKS: readonly (readonly [number, number])[] = [
+  [2, 2],
+  [10, 2],
+  [2, 6],
+  [12, 6],
+  [4, 2],
+  [12, 2],
+  [4, 6],
+  [14, 6],
+];
+
+export interface BatesCategoryRoomSpec {
+  readonly slug: BatesCategorySlug;
+  readonly label: string;
+  readonly shortLabel: string;
+  readonly departmentId: StudioDepartmentId;
+  readonly seatId: string;
+  readonly overflowSeatIds: readonly string[];
+  readonly zone: BatesRoomZone;
+  readonly accentColor: string;
+}
+
+export const BATES_CATEGORY_ROOMS: Readonly<Record<BatesCategorySlug, BatesCategoryRoomSpec>> = {
+  researcher: {
+    slug: "researcher",
+    label: msg("Researcher"),
+    shortLabel: "RES",
+    departmentId: CATEGORY_TO_STUDIO_DEPARTMENT.researcher,
+    seatId: "desk-1",
+    overflowSeatIds: ["desk-7"],
+    zone: { x: 1, y: 1, width: 5, height: 4, floor_style: "warm_oak_planks", sign_label: "RES" },
+    accentColor: getDepartmentRamp("researcher").base,
+  },
+  architect: {
+    slug: "architect",
+    label: msg("Architect"),
+    shortLabel: "ARC",
+    departmentId: CATEGORY_TO_STUDIO_DEPARTMENT.architect,
+    seatId: "desk-2",
+    overflowSeatIds: ["desk-5"],
+    zone: { x: 6, y: 1, width: 4, height: 4, floor_style: "studio_concrete", sign_label: "ARC" },
+    accentColor: getDepartmentRamp("architect").base,
+  },
+  coder: {
+    slug: "coder",
+    label: msg("Coder"),
+    shortLabel: "COD",
+    departmentId: CATEGORY_TO_STUDIO_DEPARTMENT.coder,
+    seatId: "desk-5",
+    overflowSeatIds: ["desk-1", "desk-7"],
+    zone: { x: 10, y: 1, width: 4, height: 4, floor_style: "warm_oak_planks", sign_label: "COD" },
+    accentColor: getDepartmentRamp("coder").base,
+  },
+  "ui-designer": {
+    slug: "ui-designer",
+    label: msg("UI Designer"),
+    shortLabel: "UI",
+    departmentId: CATEGORY_TO_STUDIO_DEPARTMENT["ui-designer"],
+    seatId: "desk-3",
+    overflowSeatIds: ["desk-7"],
+    zone: { x: 1, y: 5, width: 5, height: 4, floor_style: "warm_oak_planks", sign_label: "UI" },
+    accentColor: getDepartmentRamp("ui-designer").base,
+  },
+  "qa-verifier": {
+    slug: "qa-verifier",
+    label: msg("QA Verifier"),
+    shortLabel: "QA",
+    departmentId: CATEGORY_TO_STUDIO_DEPARTMENT["qa-verifier"],
+    seatId: "desk-4",
+    overflowSeatIds: ["desk-8"],
+    zone: { x: 10, y: 5, width: 3, height: 4, floor_style: "terrazzo_slate", sign_label: "QA" },
+    accentColor: getDepartmentRamp("qa-verifier").base,
+  },
+  "unslop-reviewer": {
+    slug: "unslop-reviewer",
+    label: msg("Unslop Reviewer"),
+    shortLabel: "REV",
+    departmentId: CATEGORY_TO_STUDIO_DEPARTMENT["unslop-reviewer"],
+    seatId: "desk-8",
+    overflowSeatIds: ["desk-4"],
+    zone: { x: 13, y: 5, width: 4, height: 4, floor_style: "terrazzo_slate", sign_label: "REV" },
+    accentColor: getDepartmentRamp("unslop-reviewer").base,
+  },
+  "docs-release": {
+    slug: "docs-release",
+    label: msg("Docs & Release"),
+    shortLabel: "REL",
+    departmentId: CATEGORY_TO_STUDIO_DEPARTMENT["docs-release"],
+    seatId: "desk-6",
+    overflowSeatIds: ["desk-2"],
+    zone: { x: 14, y: 1, width: 3, height: 4, floor_style: "terrazzo_slate", sign_label: "REL" },
+    accentColor: getDepartmentRamp("docs-release").base,
+  },
+};
+
+export function resolveCategoryRoomSpec(slug: BatesCategorySlug): BatesCategoryRoomSpec {
+  return BATES_CATEGORY_ROOMS[slug];
+}
+
+export function createDefaultIsoStudioLayout(): IsoStudioLayout {
+  const lightSources: IsoLightSource[] = STUDIO_DESKS.map(([x, y], i) => ({
+    id: `monitor-${i + 1}`,
+    kind: "monitor",
+    roomId: "studio",
+    gx: x + 1,
+    gy: y + 0.35,
+    rxTiles: 1.15,
+    ryTiles: 1.15,
+    color: STUDIO_PALETTE.screen.cyan,
+    baseAlpha: 0.28,
+  }));
+  lightSources.push(
+    {
+      id: "table-light",
+      kind: "pendant",
+      roomId: "studio",
+      gx: 8.5,
+      gy: 8.5,
+      rxTiles: 2.5,
+      ryTiles: 2.2,
+      color: "#ffd382",
+      baseAlpha: 0.42,
+    },
+    {
+      id: "cafe-fridge",
+      kind: "fridge",
+      roomId: "studio",
+      gx: 6.5,
+      gy: 11.2,
+      rxTiles: 1.15,
+      ryTiles: 1.15,
+      color: STUDIO_PALETTE.fridgeGlow.light,
+      baseAlpha: 0.38,
+    },
+  );
+
+  const rooms: IsoSuiteSpec[] = [
+    {
+      id: "studio",
+      label: msg("Studio"),
+      zone: {
+        x: 1,
+        y: 1,
+        width: 16,
+        height: 12,
+        floor_style: "warm_oak_planks",
+        sign_label: "Studio",
+      },
+      floorStyle: "warm_oak_planks",
+      accentColor: "#e8ae70",
+      rug: {
+        gx: 6.5,
+        gy: 4.5,
+        wTiles: 5,
+        dTiles: 5,
+        primaryColor: "#193843",
+        borderColor: "#bf9568",
+      },
+      additionalRugs: [
+        {
+          gx: 9.25,
+          gy: 9.75,
+          wTiles: 5.5,
+          dTiles: 3,
+          primaryColor: "#683d3b",
+          borderColor: "#e4a35b",
+        },
+      ],
+      doorways: [],
+      lightSources,
+    },
+  ];
+
+  const glazing = { sillPx: 10, heightPx: 32 };
+  const windows: IsoWindowSpec[] = [
+    { id: "win-core-ne", roomId: "studio", wall: "NE", startTile: 1.5, lengthTiles: 5, ...glazing },
+    {
+      id: "win-core-nw",
+      roomId: "studio",
+      wall: "NW",
+      startTile: 1.5,
+      lengthTiles: 3.5,
+      ...glazing,
+    },
+    {
+      id: "win-qa-nw",
+      roomId: "studio",
+      wall: "NW",
+      startTile: 7.25,
+      lengthTiles: 3.25,
+      ...glazing,
+    },
+    {
+      id: "win-art-nw",
+      roomId: "studio",
+      wall: "NW",
+      startTile: 12.25,
+      lengthTiles: 3,
+      ...glazing,
+    },
+    {
+      id: "win-sound-ne",
+      roomId: "studio",
+      wall: "NE",
+      startTile: 8,
+      lengthTiles: 3.125,
+      ...glazing,
+    },
+  ];
+
+  const acousticSlats: IsoAcousticSlatStrip[] = [
+    { wall: "NW", startTile: 5.2, lengthTiles: 1.85 },
+    { wall: "NW", startTile: 10.7, lengthTiles: 1.35 },
+    { wall: "NW", startTile: 15.45, lengthTiles: 1.45 },
+    { wall: "NE", startTile: 6.7, lengthTiles: 1.1 },
+    { wall: "NE", startTile: 11.325, lengthTiles: 1.55 },
+  ];
+
+  return {
+    id: "bates-iso-studio",
+    name: "Bates Creative HQ",
+    widthTiles: ISO_STUDIO_WIDTH_TILES,
+    heightTiles: ISO_STUDIO_HEIGHT_TILES,
+    tileW: ISO_TILE_W,
+    tileH: ISO_TILE_H,
+    interiorMinGx: 1,
+    interiorMaxGx: 17,
+    interiorMinGy: 1,
+    interiorMaxGy: 13,
+    corridorZone: {
+      x: 7,
+      y: 9,
+      width: 4,
+      height: 1,
+      floor_style: "warm_oak_planks",
+      sign_label: "Studio",
+    },
+    rooms,
+    windows,
+    acousticSlats,
+    wallSigns: [],
+    partitions: [],
+    lightSources,
+  };
+}
+
+export function getDefaultIsoRoomMetrics(
+  layout: Pick<IsoStudioLayout, "widthTiles" | "heightTiles"> = {
+    widthTiles: ISO_STUDIO_WIDTH_TILES,
+    heightTiles: ISO_STUDIO_HEIGHT_TILES,
+  },
+  options: Pick<
+    IsoRoomRenderOptions,
+    "canvasWidth" | "canvasHeight" | "originX" | "originY" | "scale"
+  > = {},
+): IsoRoomMetrics {
+  const scale =
+    options.scale !== undefined && Number.isFinite(options.scale) && options.scale >= 1
+      ? Math.round(options.scale)
+      : 1;
+
+  const spanWidth = (layout.widthTiles + layout.heightTiles) * ISO_HALF_W * scale;
+  const spanHeight =
+    ((layout.widthTiles + layout.heightTiles) * ISO_HALF_H +
+      ISO_WALL_HEIGHT_PX +
+      ISO_SLAB_DEPTH_PX +
+      32) *
+    scale;
+
+  const canvasWidth =
+    options.canvasWidth !== undefined && Number.isFinite(options.canvasWidth)
+      ? Math.max(spanWidth + 16 * scale, Math.round(options.canvasWidth))
+      : Math.max(DEFAULT_ISO_CANVAS_WIDTH * scale, spanWidth + 16 * scale);
+
+  const canvasHeight =
+    options.canvasHeight !== undefined && Number.isFinite(options.canvasHeight)
+      ? Math.max(spanHeight + 16 * scale, Math.round(options.canvasHeight))
+      : Math.max(DEFAULT_ISO_CANVAS_HEIGHT * scale, spanHeight + 16 * scale);
+
+  const defaultOriginX = Math.round(
+    canvasWidth / 2 - ((layout.widthTiles - layout.heightTiles) * ISO_HALF_W * scale) / 2,
+  );
+  const verticalMidOffset =
+    (((layout.widthTiles + layout.heightTiles) * ISO_HALF_H +
+      ISO_SLAB_DEPTH_PX +
+      12 -
+      ISO_WALL_HEIGHT_PX) *
+      scale) /
+    2;
+  const defaultOriginY = Math.round(canvasHeight / 2 - verticalMidOffset);
+
+  const originX =
+    options.originX !== undefined && Number.isFinite(options.originX)
+      ? Math.round(options.originX)
+      : defaultOriginX;
+  const originY =
+    options.originY !== undefined && Number.isFinite(options.originY)
+      ? Math.round(options.originY)
+      : defaultOriginY;
+
+  return {
+    widthTiles: layout.widthTiles,
+    heightTiles: layout.heightTiles,
+    canvasWidth,
+    canvasHeight,
+    originX,
+    originY,
+    scale,
+    bounds: {
+      minX: 0,
+      minY: 0,
+      maxX: canvasWidth,
+      maxY: canvasHeight,
+    },
+  };
+}
+
+function resolveSuiteFloorStyle(suite: IsoSuiteSpec, gx: number): StudioFloorStyle {
+  if (suite.secondaryFloorSplit && gx >= suite.secondaryFloorSplit.splitGx) {
+    return suite.secondaryFloorSplit.style;
+  }
+  return suite.floorStyle;
+}
+
+const FLOOR_COLORS: Record<StudioFloorStyle, string> = {
+  warm_oak_planks: "#674938",
+  terrazzo_slate: "#333c48",
+  studio_concrete: "#454653",
+  checker_kitchen: "#39434a",
+};
+
+function oakBoardTone(course: number, board: number): string {
+  switch ((course + board * 3) % 4) {
+    case 0:
+      return "#855e48";
+    case 1:
+      return "#8c664e";
+    case 2:
+      return "#87624b";
+    default:
+      return "#906951";
+  }
+}
+
+function renderIsoFloorTile(
+  ctx: IsoCanvasContext,
+  style: StudioFloorStyle,
+  tx: number,
+  ty: number,
+  originX: number,
+  originY: number,
+  scale: number,
+  bounds: PixelBounds,
+): void {
+  const point = (x: number, y: number) =>
+    gridToIso((tx + x) * scale, (ty + y) * scale, 0, originX, originY);
+  const top = point(0, 0);
+
+  if (style === "warm_oak_planks") {
+    for (let row = 0; row < 2; row++) {
+      const course = ty * 2 + row;
+      const offset = tx + course * 2;
+      const board = Math.floor(offset / 3);
+      const tone = oakBoardTone(course, board);
+      const y = row / 2;
+      const start = point(0, y);
+      drawIsoDiamond(ctx, start.sx, start.sy, scale, scale / 2, tone, undefined, bounds);
+      drawIsoLine(ctx, start, point(1, y), "#72513f", 1);
+      if (offset % 3 === 0) {
+        drawIsoLine(ctx, start, point(0, y + 0.5), "#72513f", 1);
+      } else if ((tx + course) % 3 === 1) {
+        drawIsoLine(ctx, point(0.2, y + 0.25), point(0.75, y + 0.25), "#9a7154", 1);
+      }
+    }
+    return;
+  }
+
+  const checker = style === "checker_kitchen";
+  const color = checker && (tx + ty) % 2 === 0 ? "#646967" : FLOOR_COLORS[style];
+  drawIsoDiamond(ctx, top.sx, top.sy, scale, scale, color, undefined, bounds);
+
+  const seam = "rgba(12, 17, 27, 0.21)";
+  if (checker || tx % 2 === 1) drawIsoLine(ctx, top, point(0, 1), seam, 1);
+  if (checker || ty % 2 === 1) drawIsoLine(ctx, top, point(1, 0), seam, 1);
+  if (style === "terrazzo_slate") {
+    const hash = (tx * 19 + ty * 31) % 7;
+    const chip = point(0.2 + (hash % 3) * 0.24, 0.24 + (hash % 2) * 0.4);
+    drawIsoDiamond(ctx, chip.sx, chip.sy, 0.09 * scale, 0.08 * scale, "#555d68", undefined, bounds);
+  }
+}
+
+function renderIsoRug(
+  ctx: IsoCanvasContext,
+  rug: IsoRugSpec,
+  originX: number,
+  originY: number,
+  scale: number,
+  bounds: PixelBounds,
+): void {
+  const point = (x: number, y: number) =>
+    gridToIso((rug.gx + x) * scale, (rug.gy + y) * scale, 0, originX, originY);
+  const { wTiles: w, dTiles: d } = rug;
+  const panel = (inset: number, fill: string, stroke?: string) => {
+    const top = point(inset, inset);
+    drawIsoDiamond(
+      ctx,
+      top.sx,
+      top.sy,
+      (w - inset * 2) * scale,
+      (d - inset * 2) * scale,
+      fill,
+      stroke,
+      bounds,
+    );
+  };
+  const thread = "rgba(245, 218, 172, 0.52)";
+  panel(0, rug.borderColor, STUDIO_PALETTE.shell.outline);
+  panel(0.13, rug.primaryColor, thread);
+  panel(0.27, "rgba(255, 228, 190, 0.06)", rug.borderColor);
+  for (const x of [0.36, w - 0.56]) {
+    for (const y of [0.36, d - 0.56]) {
+      const knot = point(x, y);
+      drawIsoDiamond(ctx, knot.sx, knot.sy, 0.2 * scale, 0.2 * scale, thread, undefined, bounds);
+    }
+  }
+}
+
+function renderCutawaySlabAndDropShadow(
+  ctx: IsoCanvasContext,
+  layout: IsoStudioLayout,
+  originX: number,
+  originY: number,
+  scale: number,
+  bounds: PixelBounds,
+): void {
+  const wallThickTiles = (ISO_WALL_THICKNESS_PX / ISO_HALF_W) * scale;
+  const minGx = layout.interiorMinGx * scale - wallThickTiles;
+  const minGy = layout.interiorMinGy * scale - wallThickTiles;
+  const maxGx = layout.interiorMaxGx * scale;
+  const maxGy = layout.interiorMaxGy * scale;
+  const slabDepth = ISO_SLAB_DEPTH_PX * scale;
+
+  const shadowLayers = [
+    { expand: 0.38 * scale, zOffset: -slabDepth - 10 * scale, alpha: 0.16 },
+    { expand: 0.2 * scale, zOffset: -slabDepth - 6 * scale, alpha: 0.28 },
+    { expand: 0.05 * scale, zOffset: -slabDepth - 3 * scale, alpha: 0.44 },
+  ];
+  for (const layer of shadowLayers) {
+    const sTop = gridToIso(
+      minGx - layer.expand,
+      minGy - layer.expand,
+      layer.zOffset,
+      originX,
+      originY,
+    );
+    drawIsoDiamond(
+      ctx,
+      sTop.sx,
+      sTop.sy,
+      maxGx - minGx + layer.expand * 2,
+      maxGy - minGy + layer.expand * 2,
+      `rgba(0, 0, 0, ${layer.alpha.toFixed(2)})`,
+      undefined,
+      bounds,
+    );
+  }
+
+  const slabShade = deriveThreePlaneShade("#252c3d");
+  const trimShade = deriveThreePlaneShade(STUDIO_PALETTE.walnut.warm);
+
+  const drawSwBand = (zTop: number, zBot: number, color: string) => {
+    drawIsoParallelogram(
+      ctx,
+      gridToIso(minGx, maxGy, zTop, originX, originY),
+      gridToIso(maxGx, maxGy, zTop, originX, originY),
+      gridToIso(maxGx, maxGy, zBot, originX, originY),
+      gridToIso(minGx, maxGy, zBot, originX, originY),
+      color,
+      undefined,
+      bounds,
+    );
+  };
+  drawSwBand(0, -2.5 * scale, trimShade.left);
+  drawSwBand(-2.5 * scale, -9.5 * scale, slabShade.left);
+  drawSwBand(-9.5 * scale, -slabDepth, STUDIO_PALETTE.shell.frame);
+
+  const drawSeBand = (zTop: number, zBot: number, color: string) => {
+    drawIsoParallelogram(
+      ctx,
+      gridToIso(maxGx, minGy, zTop, originX, originY),
+      gridToIso(maxGx, maxGy, zTop, originX, originY),
+      gridToIso(maxGx, maxGy, zBot, originX, originY),
+      gridToIso(maxGx, minGy, zBot, originX, originY),
+      color,
+      undefined,
+      bounds,
+    );
+  };
+  drawSeBand(0, -2.5 * scale, trimShade.right);
+  drawSeBand(-2.5 * scale, -9.5 * scale, slabShade.right);
+  drawSeBand(-9.5 * scale, -slabDepth, STUDIO_PALETTE.shell.dark);
+
+  for (let gx = layout.interiorMinGx + 2; gx < layout.interiorMaxGx; gx += 2) {
+    drawIsoLine(
+      ctx,
+      gridToIso(gx * scale, maxGy, -2.5 * scale, originX, originY),
+      gridToIso(gx * scale, maxGy, -slabDepth, originX, originY),
+      STUDIO_PALETTE.shell.outline,
+      1,
+    );
+  }
+  for (let gy = layout.interiorMinGy + 2; gy < layout.interiorMaxGy; gy += 2) {
+    drawIsoLine(
+      ctx,
+      gridToIso(maxGx, gy * scale, -2.5 * scale, originX, originY),
+      gridToIso(maxGx, gy * scale, -slabDepth, originX, originY),
+      STUDIO_PALETTE.shell.outline,
+      1,
+    );
+  }
+
+  drawIsoLine(
+    ctx,
+    gridToIso(minGx, maxGy, 0, originX, originY),
+    gridToIso(maxGx, maxGy, 0, originX, originY),
+    trimShade.rim,
+    1,
+  );
+  drawIsoLine(
+    ctx,
+    gridToIso(maxGx, maxGy, 0, originX, originY),
+    gridToIso(maxGx, minGy, 0, originX, originY),
+    trimShade.left,
+    1,
+  );
+  drawIsoLine(
+    ctx,
+    gridToIso(maxGx, maxGy, 0, originX, originY),
+    gridToIso(maxGx, maxGy, -slabDepth, originX, originY),
+    STUDIO_PALETTE.shell.outline,
+    1,
+  );
+  drawIsoLine(
+    ctx,
+    gridToIso(minGx, maxGy, -slabDepth, originX, originY),
+    gridToIso(maxGx, maxGy, -slabDepth, originX, originY),
+    STUDIO_PALETTE.shell.outline,
+    1,
+  );
+  drawIsoLine(
+    ctx,
+    gridToIso(maxGx, maxGy, -slabDepth, originX, originY),
+    gridToIso(maxGx, minGy, -slabDepth, originX, originY),
+    STUDIO_PALETTE.shell.outline,
+    1,
+  );
+}
+
+interface IsoWallSconceSpec {
+  readonly wall: IsoWallSide;
+  readonly tileCoord: number;
+  readonly zBottomPx: number;
+  readonly color: string;
+}
+
+const ISO_WALL_SCONCES: readonly IsoWallSconceSpec[] = [
+  { wall: "NW", tileCoord: 6.04, zBottomPx: 14, color: "#ffd382" },
+  { wall: "NW", tileCoord: 11.3, zBottomPx: 14, color: "#ffd382" },
+  { wall: "NW", tileCoord: 16.1, zBottomPx: 14, color: "#ffd382" },
+  { wall: "NE", tileCoord: 7.17, zBottomPx: 23, color: "#ffd382" },
+  { wall: "NE", tileCoord: 12.02, zBottomPx: 14, color: "#ffd382" },
+];
+
+function renderBackPerimeterWalls(
+  ctx: IsoCanvasContext,
+  layout: IsoStudioLayout,
+  timeState: TimeOfDayLighting,
+  frameTick: number,
+  originX: number,
+  originY: number,
+  scale: number,
+  bounds: PixelBounds,
+): void {
+  const wallHeight = ISO_WALL_HEIGHT_PX * scale;
+  const wallThickness = ISO_WALL_THICKNESS_PX * scale;
+  const wallThickTiles = wallThickness / ISO_HALF_W;
+  const minGx = layout.interiorMinGx * scale;
+  const minGy = layout.interiorMinGy * scale;
+  const nwLen = (layout.interiorMaxGx - layout.interiorMinGx) * scale;
+  const neLen = (layout.interiorMaxGy - layout.interiorMinGy) * scale;
+
+  const wallBaseShade = deriveThreePlaneShade("#1f2a36");
+  const wallShade: IsoBoxShade = {
+    top: wallBaseShade.top,
+    left: "#354659",
+    right: wallBaseShade.right,
+    rim: wallBaseShade.rim,
+    outline: STUDIO_PALETTE.shell.outline,
+  };
+
+  drawIsoWallSegmentNW(
+    ctx,
+    minGx,
+    minGy,
+    nwLen,
+    wallHeight,
+    wallThickness,
+    originX,
+    originY,
+    wallShade,
+    {
+      showEndCap: true,
+      endCapColor: "#374159",
+      outline: STUDIO_PALETTE.shell.outline,
+      bounds,
+    },
+  );
+  drawIsoWallSegmentNE(
+    ctx,
+    minGx,
+    minGy,
+    neLen,
+    wallHeight,
+    wallThickness,
+    originX,
+    originY,
+    wallShade,
+    {
+      showEndCap: true,
+      endCapColor: "#1f2538",
+      outline: STUDIO_PALETTE.shell.outline,
+      bounds,
+    },
+  );
+
+  const cornerOuter = gridToIso(
+    minGx - wallThickTiles,
+    minGy - wallThickTiles,
+    wallHeight,
+    originX,
+    originY,
+  );
+  drawIsoDiamond(
+    ctx,
+    cornerOuter.sx,
+    cornerOuter.sy,
+    wallThickTiles,
+    wallThickTiles,
+    wallShade.top,
+    STUDIO_PALETTE.shell.outline,
+    bounds,
+  );
+
+  const renderWallTrim = (wall: IsoWallSide, wallCoord: number, startU: number, spanU: number) => {
+    const cove = wallRectToIsoQuad(
+      wall,
+      wallCoord,
+      startU,
+      spanU,
+      45 * scale,
+      scale,
+      originX,
+      originY,
+    );
+    drawIsoPolygon(
+      ctx,
+      cove,
+      hexWithAlpha("#ffc389", 0.45 + 0.5 * timeState.lampGlowStrength),
+      undefined,
+      bounds,
+    );
+    const baseColor = wall === "NE" ? "#283644" : "#171f2f";
+    const railColor = wall === "NE" ? STUDIO_PALETTE.oak.highlight : STUDIO_PALETTE.oak.mid;
+    const baseQ = wallRectToIsoQuad(wall, wallCoord, startU, spanU, 0, 5 * scale, originX, originY);
+    drawIsoParallelogram(ctx, baseQ[0], baseQ[1], baseQ[2], baseQ[3], baseColor, undefined, bounds);
+    const railQ = wallRectToIsoQuad(
+      wall,
+      wallCoord,
+      startU,
+      spanU,
+      5 * scale,
+      1.4 * scale,
+      originX,
+      originY,
+    );
+    drawIsoParallelogram(ctx, railQ[0], railQ[1], railQ[2], railQ[3], railColor, undefined, bounds);
+  };
+  renderWallTrim("NW", minGy, minGx, nwLen);
+  renderWallTrim("NE", minGx, minGy, neLen);
+
+  const nwEndX = layout.interiorMaxGx * scale;
+  const nwBaseEnd = [
+    gridToIso(nwEndX, minGy, 5 * scale, originX, originY),
+    gridToIso(nwEndX, minGy - wallThickTiles, 5 * scale, originX, originY),
+    gridToIso(nwEndX, minGy - wallThickTiles, 0, originX, originY),
+    gridToIso(nwEndX, minGy, 0, originX, originY),
+  ] as const;
+  drawIsoParallelogram(
+    ctx,
+    nwBaseEnd[0],
+    nwBaseEnd[1],
+    nwBaseEnd[2],
+    nwBaseEnd[3],
+    STUDIO_PALETTE.walnut.warm,
+    undefined,
+    bounds,
+  );
+
+  const neEndY = layout.interiorMaxGy * scale;
+  const neBaseEnd = [
+    gridToIso(minGx - wallThickTiles, neEndY, 5 * scale, originX, originY),
+    gridToIso(minGx, neEndY, 5 * scale, originX, originY),
+    gridToIso(minGx, neEndY, 0, originX, originY),
+    gridToIso(minGx - wallThickTiles, neEndY, 0, originX, originY),
+  ] as const;
+  drawIsoParallelogram(
+    ctx,
+    neBaseEnd[0],
+    neBaseEnd[1],
+    neBaseEnd[2],
+    neBaseEnd[3],
+    STUDIO_PALETTE.walnut.deep,
+    undefined,
+    bounds,
+  );
+
+  for (const strip of layout.acousticSlats) {
+    const wallCoord = strip.wall === "NW" ? minGy : minGx;
+    const slatCount = Math.max(3, Math.floor(strip.lengthTiles * 5));
+    const stepU = (strip.lengthTiles * scale) / slatCount;
+    for (let i = 0; i < slatCount; i += 1) {
+      const su = strip.startTile * scale + i * stepU;
+      const slatColor = strip.wall === "NE" ? "#ac7452" : "#89553e";
+      const slatQ = wallRectToIsoQuad(
+        strip.wall,
+        wallCoord,
+        su,
+        stepU * 0.64,
+        7 * scale,
+        36 * scale,
+        originX,
+        originY,
+      );
+      drawIsoParallelogram(
+        ctx,
+        slatQ[0],
+        slatQ[1],
+        slatQ[2],
+        slatQ[3],
+        slatColor,
+        undefined,
+        bounds,
+      );
+    }
+  }
+
+  for (const win of layout.windows) {
+    const wallCoord = win.wall === "NW" ? minGy : minGx;
+    renderIsoSkylineWindow(
+      ctx,
+      win,
+      wallCoord,
+      layout,
+      timeState,
+      frameTick,
+      originX,
+      originY,
+      scale,
+      bounds,
+    );
+  }
+
+  for (const sconce of ISO_WALL_SCONCES) {
+    const wallCoord = sconce.wall === "NW" ? minGy : minGx;
+    const u = sconce.tileCoord * scale;
+    const z0 = sconce.zBottomPx * scale;
+    const plateQ = wallRectToIsoQuad(
+      sconce.wall,
+      wallCoord,
+      u,
+      0.16 * scale,
+      z0,
+      7 * scale,
+      originX,
+      originY,
+    );
+    drawIsoParallelogram(
+      ctx,
+      plateQ[0],
+      plateQ[1],
+      plateQ[2],
+      plateQ[3],
+      STUDIO_PALETTE.brass.mid,
+      STUDIO_PALETTE.shell.outline,
+      bounds,
+    );
+
+    const shadeQ = wallRectToIsoQuad(
+      sconce.wall,
+      wallCoord,
+      u - 0.03 * scale,
+      0.22 * scale,
+      z0 + 2 * scale,
+      3.5 * scale,
+      originX,
+      originY,
+    );
+    drawIsoParallelogram(
+      ctx,
+      shadeQ[0],
+      shadeQ[1],
+      shadeQ[2],
+      shadeQ[3],
+      STUDIO_PALETTE.slate.deep,
+      STUDIO_PALETTE.shell.outline,
+      bounds,
+    );
+
+    const bulbColor = timeState.lampGlowStrength > 0.3 ? "#fff3cf" : STUDIO_PALETTE.brass.glint;
+    for (const zTip of [z0 + 1 * scale, z0 + 5.5 * scale]) {
+      const tipQ = wallRectToIsoQuad(
+        sconce.wall,
+        wallCoord,
+        u + 0.03 * scale,
+        0.1 * scale,
+        zTip,
+        1.1 * scale,
+        originX,
+        originY,
+      );
+      drawIsoParallelogram(ctx, tipQ[0], tipQ[1], tipQ[2], tipQ[3], bulbColor, undefined, bounds);
+    }
+  }
+
+  for (const sign of layout.wallSigns) {
+    const wallCoord = sign.wall === "NW" ? minGy : minGx;
+    renderIsoWallPixelText(
+      ctx,
+      sign.wall,
+      wallCoord,
+      sign.startTile * scale,
+      sign.zBottomPx * scale,
+      sign.text,
+      sign.color,
+      STUDIO_PALETTE.shell.dark,
+      hexWithAlpha(sign.color, 0.28 * timeState.neonGlowStrength),
+      originX,
+      originY,
+      0.094 * scale,
+      1.6 * scale,
+      bounds,
+    );
+  }
+}
+
+export function renderIsoPartitionSegment(
+  ctx: IsoCanvasContext,
+  seg: IsoPartitionSegment,
+  originX: number,
+  originY: number,
+  scale = 1,
+  neonGlowStrength = 0.8,
+  bounds?: PixelBounds,
+): void {
+  const gx = seg.gx * scale;
+  const gy = seg.gy * scale;
+  const length = seg.lengthTiles * scale;
+  const totalH = seg.heightPx * scale;
+  const kneeH = 7 * scale;
+  const capH = 2.5 * scale;
+  const glassBottom = kneeH;
+  const glassH = Math.max(4 * scale, totalH - kneeH - capH);
+  const thickness = seg.thicknessPx * scale;
+
+  const kneeShade = deriveThreePlaneShade("#1e2534");
+  const railShade = deriveThreePlaneShade(STUDIO_PALETTE.steel.mid);
+
+  const drawSegmentLayer = (
+    zBottom: number,
+    height: number,
+    shade: IsoBoxShade,
+    outline?: string,
+  ) => {
+    const thickTiles = thickness / ISO_HALF_W;
+    const halfT = thickTiles * 0.5;
+    const boxGx = seg.orientation === "NW" ? gx : gx - halfT;
+    const boxGy = seg.orientation === "NW" ? gy - halfT : gy;
+    const boxW = seg.orientation === "NW" ? length : thickTiles;
+    const boxD = seg.orientation === "NW" ? thickTiles : length;
+
+    drawIsoExtrudedBox(
+      ctx,
+      boxGx,
+      boxGy,
+      zBottom,
+      boxW,
+      boxD,
+      height,
+      originX,
+      originY,
+      {
+        top: shade.top,
+        left: shade.right,
+        right: shade.left,
+        rim: shade.rim,
+        outline,
+      },
+      bounds,
+    );
+  };
+
+  drawSegmentLayer(0, kneeH, kneeShade, STUDIO_PALETTE.shell.outline);
+
+  const glassShade: IsoBoxShade = {
+    top: hexWithAlpha(STUDIO_PALETTE.glass.glint, 0.34),
+    left: hexWithAlpha(STUDIO_PALETTE.glass.mid, 0.44),
+    right: hexWithAlpha(STUDIO_PALETTE.glass.tint, 0.48),
+    rim: hexWithAlpha(STUDIO_PALETTE.glass.specular, 0.35),
+  };
+  drawSegmentLayer(glassBottom, glassH, glassShade);
+
+  const mullionStep = 1.5;
+  for (let u = mullionStep; u < seg.lengthTiles - 0.25; u += mullionStep) {
+    const mx = (seg.orientation === "NW" ? seg.gx + u : seg.gx) * scale;
+    const my = (seg.orientation === "NE" ? seg.gy + u : seg.gy) * scale;
+    drawIsoLine(
+      ctx,
+      gridToIso(mx, my, glassBottom, originX, originY),
+      gridToIso(mx, my, glassBottom + glassH, originX, originY),
+      STUDIO_PALETTE.steel.shadow,
+      1,
+    );
+  }
+
+  drawSegmentLayer(glassBottom + glassH, capH, railShade, STUDIO_PALETTE.shell.outline);
+
+  if (seg.neonBadge) {
+    const wallCoord = seg.orientation === "NW" ? gy : gx;
+    const uBase = (seg.orientation === "NW" ? seg.gx : seg.gy) + seg.neonBadge.offsetTile;
+    renderIsoWallPixelText(
+      ctx,
+      seg.orientation,
+      wallCoord + (thickness / ISO_HALF_W) * 0.52,
+      uBase * scale,
+      2.5 * scale,
+      seg.neonBadge.text,
+      seg.neonBadge.color,
+      STUDIO_PALETTE.shell.dark,
+      hexWithAlpha(seg.neonBadge.color, 0.26 * neonGlowStrength),
+      originX,
+      originY,
+      0.1 * scale,
+      1.5 * scale,
+      bounds,
+    );
+  }
+}
+
+export function renderIsoFloorAndShell(
+  ctx: IsoCanvasContext,
+  layout: IsoStudioLayout,
+  timeState: TimeOfDayLighting,
+  frameTick = 0,
+  options: IsoRoomRenderOptions = {},
+): IsoRoomMetrics {
+  const metrics = getDefaultIsoRoomMetrics(layout, options);
+  const { originX, originY, scale, bounds } = metrics;
+  const tick = Number.isFinite(frameTick) ? Math.max(0, Math.floor(frameTick)) : 0;
+
+  if (options.paintBackdrop !== false) {
+    drawPixelRect(
+      ctx,
+      0,
+      0,
+      metrics.canvasWidth,
+      metrics.canvasHeight,
+      STUDIO_PALETTE.shell.void,
+      bounds,
+    );
+  }
+
+  renderCutawaySlabAndDropShadow(ctx, layout, originX, originY, scale, bounds);
+
+  const floorStart = gridToIso(
+    layout.interiorMinGx * scale,
+    layout.interiorMinGy * scale,
+    0,
+    originX,
+    originY,
+  );
+  drawIsoDiamond(
+    ctx,
+    floorStart.sx,
+    floorStart.sy,
+    (layout.interiorMaxGx - layout.interiorMinGx) * scale,
+    (layout.interiorMaxGy - layout.interiorMinGy) * scale,
+    STUDIO_PALETTE.slate.deep,
+    undefined,
+    bounds,
+  );
+
+  for (
+    let ty = layout.corridorZone.y;
+    ty < layout.corridorZone.y + layout.corridorZone.height;
+    ty += 1
+  ) {
+    for (
+      let tx = layout.corridorZone.x;
+      tx < layout.corridorZone.x + layout.corridorZone.width;
+      tx += 1
+    ) {
+      renderIsoFloorTile(ctx, "terrazzo_slate", tx, ty, originX, originY, scale, bounds);
+    }
+  }
+
+  for (const room of layout.rooms) {
+    const floorTop = gridToIso(room.zone.x * scale, room.zone.y * scale, 0, originX, originY);
+    drawIsoDiamond(
+      ctx,
+      floorTop.sx,
+      floorTop.sy,
+      room.zone.width * scale,
+      room.zone.height * scale,
+      FLOOR_COLORS[room.floorStyle],
+      undefined,
+      bounds,
+    );
+
+    for (let ty = room.zone.y; ty < room.zone.y + room.zone.height; ty += 1) {
+      for (let tx = room.zone.x; tx < room.zone.x + room.zone.width; tx += 1) {
+        const style = resolveSuiteFloorStyle(room, tx);
+        renderIsoFloorTile(ctx, style, tx, ty, originX, originY, scale, bounds);
+      }
+    }
+
+    if (room.rug) {
+      renderIsoRug(ctx, room.rug, originX, originY, scale, bounds);
+    }
+    for (const rug of room.additionalRugs ?? []) {
+      renderIsoRug(ctx, rug, originX, originY, scale, bounds);
+    }
+
+    const thresholdGy = room.zone.y < layout.corridorZone.y ? layout.corridorZone.y : room.zone.y;
+    for (const door of room.doorways) {
+      const dGx = door.startTile * scale;
+      const dGy = thresholdGy * scale;
+      const dW = door.widthTiles * scale;
+      const strip = [
+        gridToIso(dGx, dGy - 0.08 * scale, 0, originX, originY),
+        gridToIso(dGx + dW, dGy - 0.08 * scale, 0, originX, originY),
+        gridToIso(dGx + dW, dGy + 0.08 * scale, 0, originX, originY),
+        gridToIso(dGx, dGy + 0.08 * scale, 0, originX, originY),
+      ] as const;
+      drawIsoParallelogram(
+        ctx,
+        strip[0],
+        strip[1],
+        strip[2],
+        strip[3],
+        hexWithAlpha(room.accentColor, 0.45),
+        undefined,
+        bounds,
+      );
+    }
+  }
+
+  renderBackPerimeterWalls(ctx, layout, timeState, tick, originX, originY, scale, bounds);
+
+  return metrics;
+}
+
+export function renderIsoAmbientOcclusion(
+  ctx: IsoCanvasContext,
+  layout: IsoStudioLayout,
+  options: IsoRoomRenderOptions = {},
+): void {
+  const metrics = getDefaultIsoRoomMetrics(layout, options);
+  const { originX, originY, scale, bounds } = metrics;
+
+  const minGx = layout.interiorMinGx * scale;
+  const maxGx = layout.interiorMaxGx * scale;
+  const minGy = layout.interiorMinGy * scale;
+  const maxGy = layout.interiorMaxGy * scale;
+  const wallH = ISO_WALL_HEIGHT_PX * scale;
+
+  const cornerBands = [
+    { span: 0.42 * scale, alpha: 0.22 },
+    { span: 0.18 * scale, alpha: 0.36 },
+  ];
+  for (const band of cornerBands) {
+    const color = `rgba(7, 10, 22, ${band.alpha.toFixed(2)})`;
+    const nwStrip = [
+      gridToIso(minGx, minGy, wallH, originX, originY),
+      gridToIso(minGx + band.span, minGy, wallH, originX, originY),
+      gridToIso(minGx + band.span, minGy, 0, originX, originY),
+      gridToIso(minGx, minGy, 0, originX, originY),
+    ] as const;
+    drawIsoParallelogram(
+      ctx,
+      nwStrip[0],
+      nwStrip[1],
+      nwStrip[2],
+      nwStrip[3],
+      color,
+      undefined,
+      bounds,
+    );
+
+    const neStrip = [
+      gridToIso(minGx, minGy, wallH, originX, originY),
+      gridToIso(minGx, minGy + band.span, wallH, originX, originY),
+      gridToIso(minGx, minGy + band.span, 0, originX, originY),
+      gridToIso(minGx, minGy, 0, originX, originY),
+    ] as const;
+    drawIsoParallelogram(
+      ctx,
+      neStrip[0],
+      neStrip[1],
+      neStrip[2],
+      neStrip[3],
+      color,
+      undefined,
+      bounds,
+    );
+  }
+
+  const cornerFloorPt = gridToIso(minGx, minGy, 0, originX, originY);
+  drawIsoDiamond(
+    ctx,
+    cornerFloorPt.sx,
+    cornerFloorPt.sy,
+    0.9 * scale,
+    0.9 * scale,
+    "rgba(7, 10, 22, 0.28)",
+    undefined,
+    bounds,
+  );
+  drawIsoDiamond(
+    ctx,
+    cornerFloorPt.sx,
+    cornerFloorPt.sy,
+    0.45 * scale,
+    0.45 * scale,
+    "rgba(7, 10, 22, 0.42)",
+    undefined,
+    bounds,
+  );
+
+  const wallFloorBands = [
+    { depth: 0.34 * scale, alpha: 0.22 },
+    { depth: 0.14 * scale, alpha: 0.46 },
+  ];
+  for (const band of wallFloorBands) {
+    const color = `rgba(7, 10, 22, ${band.alpha.toFixed(2)})`;
+    const nwFloorAo = [
+      gridToIso(minGx, minGy, 0, originX, originY),
+      gridToIso(maxGx, minGy, 0, originX, originY),
+      gridToIso(maxGx, minGy + band.depth, 0, originX, originY),
+      gridToIso(minGx, minGy + band.depth, 0, originX, originY),
+    ] as const;
+    drawIsoParallelogram(
+      ctx,
+      nwFloorAo[0],
+      nwFloorAo[1],
+      nwFloorAo[2],
+      nwFloorAo[3],
+      color,
+      undefined,
+      bounds,
+    );
+
+    const neFloorAo = [
+      gridToIso(minGx, minGy, 0, originX, originY),
+      gridToIso(minGx + band.depth, minGy, 0, originX, originY),
+      gridToIso(minGx + band.depth, maxGy, 0, originX, originY),
+      gridToIso(minGx, maxGy, 0, originX, originY),
+    ] as const;
+    drawIsoParallelogram(
+      ctx,
+      neFloorAo[0],
+      neFloorAo[1],
+      neFloorAo[2],
+      neFloorAo[3],
+      color,
+      undefined,
+      bounds,
+    );
+  }
+
+  for (const seg of layout.partitions) {
+    const gx = seg.gx * scale;
+    const gy = seg.gy * scale;
+    const len = seg.lengthTiles * scale;
+    const spread = 0.14 * scale;
+    const aoColor = "rgba(7, 10, 22, 0.34)";
+
+    if (seg.orientation === "NW") {
+      drawIsoParallelogram(
+        ctx,
+        gridToIso(gx, gy - spread, 0, originX, originY),
+        gridToIso(gx + len, gy - spread, 0, originX, originY),
+        gridToIso(gx + len, gy + spread, 0, originX, originY),
+        gridToIso(gx, gy + spread, 0, originX, originY),
+        aoColor,
+        undefined,
+        bounds,
+      );
+    } else {
+      drawIsoParallelogram(
+        ctx,
+        gridToIso(gx - spread, gy, 0, originX, originY),
+        gridToIso(gx + spread, gy, 0, originX, originY),
+        gridToIso(gx + spread, gy + len, 0, originX, originY),
+        gridToIso(gx - spread, gy + len, 0, originX, originY),
+        aoColor,
+        undefined,
+        bounds,
+      );
+    }
+  }
+}
+
+export function renderIsoDioramaShell(
+  ctx: IsoCanvasContext,
+  layout: IsoStudioLayout,
+  timeState: TimeOfDayLighting,
+  frameTick = 0,
+  options: IsoRoomRenderOptions = {},
+): IsoRoomMetrics {
+  const metrics = renderIsoFloorAndShell(ctx, layout, timeState, frameTick, options);
+  renderIsoAmbientOcclusion(ctx, layout, options);
+
+  for (const seg of layout.partitions) {
+    renderIsoPartitionSegment(
+      ctx,
+      seg,
+      metrics.originX,
+      metrics.originY,
+      metrics.scale,
+      timeState.neonGlowStrength,
+      metrics.bounds,
+    );
+  }
+
+  return metrics;
+}
+
+function renderIsoWindowLightShaft(
+  ctx: IsoCanvasContext,
+  win: IsoWindowSpec,
+  layout: IsoStudioLayout,
+  timeState: TimeOfDayLighting,
+  originX: number,
+  originY: number,
+  scale: number,
+  bounds: PixelBounds,
+): void {
+  const intensity = timeState.windowShaftIntensity;
+  if (intensity <= 0.04) {
+    return;
+  }
+
+  const sunSkew = ((timeState.hourOfDay - 13) / 10) * 0.45;
+  const reachTiles = 2.8 + intensity * 1.65;
+  const minGx = layout.interiorMinGx * scale;
+  const maxGx = layout.interiorMaxGx * scale;
+  const minGy = layout.interiorMinGy * scale;
+  const maxGy = layout.interiorMaxGy * scale;
+
+  const clampGx = (v: number) => Math.max(minGx, Math.min(maxGx - 0.1 * scale, v));
+  const clampGy = (v: number) => Math.max(minGy, Math.min(maxGy - 0.1 * scale, v));
+
+  const isNw = win.wall === "NW";
+  const u0 = win.startTile * scale;
+  const u1 = (win.startTile + win.lengthTiles) * scale;
+  const skew = (isNw ? sunSkew : -sunSkew) * scale;
+  const reach = reachTiles * scale;
+
+  const toBeamPoint = (u: number, reachOffset: number, gzPx = 0) =>
+    isNw
+      ? gridToIso(clampGx(u), clampGy(minGy + reachOffset), gzPx, originX, originY)
+      : gridToIso(clampGx(minGx + reachOffset), clampGy(u), gzPx, originX, originY);
+
+  drawIsoParallelogram(
+    ctx,
+    toBeamPoint(u0, 0, win.sillPx * scale),
+    toBeamPoint(u1, 0, win.sillPx * scale),
+    toBeamPoint(u1 + skew, reach, 0),
+    toBeamPoint(u0 + skew, reach, 0),
+    hexWithAlpha(timeState.windowShaftColor, 0.03 * intensity),
+    undefined,
+    bounds,
+  );
+
+  const paneCount = Math.max(2, Math.floor(win.lengthTiles));
+  const totalSpan = u1 - u0;
+  const gap = 0.07 * scale;
+  const paneWidth = Math.max(0.16 * scale, (totalSpan - gap * (paneCount - 1)) / paneCount);
+
+  for (let p = 0; p < paneCount; p += 1) {
+    const p0 = u0 + p * (paneWidth + gap);
+    const p1 = Math.min(u1, p0 + paneWidth);
+    if (p1 <= p0) continue;
+
+    for (const fraction of [1, 0.84, 0.68, 0.52, 0.36, 0.2]) {
+      drawIsoParallelogram(
+        ctx,
+        toBeamPoint(p0, 0),
+        toBeamPoint(p1, 0),
+        toBeamPoint(p1 + skew * fraction, reach * fraction),
+        toBeamPoint(p0 + skew * fraction, reach * fraction),
+        hexWithAlpha(timeState.windowShaftColor, 0.035 * intensity),
+        undefined,
+        bounds,
+      );
+    }
+  }
+
+  const cols = 8;
+  const rows = 4;
+  const dotSize = 0.13 * scale;
+  const dotHalfW = dotSize * ISO_HALF_W;
+  const dotFullH = dotSize * ISO_TILE_H;
+  for (let r = 0; r < rows; r += 1) {
+    const t = 0.66 + (r / rows) * 0.34;
+    const targetReach = reach * t;
+    for (let c = 0; c < cols; c += 1) {
+      const edgeFade = 1 - Math.abs((c + 0.5) / cols - 0.5) * 1.4;
+      const density = (1 - r / rows) * intensity * edgeFade;
+      if (density * 1.45 < sampleBayer4x4(c, r)) continue;
+      const u = u0 + ((c + 0.3) / cols) * (u1 - u0) + skew * t;
+      const pt = toBeamPoint(u, targetReach, 0);
+      if (
+        pt.sx - dotHalfW < bounds.minX ||
+        pt.sx + dotHalfW > bounds.maxX ||
+        pt.sy < bounds.minY ||
+        pt.sy + dotFullH > bounds.maxY
+      ) {
+        continue;
+      }
+      drawIsoDiamond(
+        ctx,
+        pt.sx,
+        pt.sy,
+        dotSize,
+        dotSize,
+        hexWithAlpha(timeState.windowShaftColor, 0.045 * intensity),
+        undefined,
+        bounds,
+      );
+    }
+  }
+}
+
+export function renderIsoLightingLayer(
+  ctx: IsoCanvasContext,
+  layout: IsoStudioLayout,
+  timeState: TimeOfDayLighting,
+  frameTick = 0,
+  options: IsoRoomRenderOptions = {},
+): void {
+  if (typeof ctx.beginPath !== "function" || typeof ctx.fill !== "function") {
+    return;
+  }
+
+  const metrics = getDefaultIsoRoomMetrics(layout, options);
+  const { originX, originY, scale, bounds } = metrics;
+  const tick = Number.isFinite(frameTick) ? Math.max(0, Math.floor(frameTick)) : 0;
+
+  if (timeState.ambientTintAlpha > 0.005) {
+    const floorOrigin = gridToIso(
+      layout.interiorMinGx * scale,
+      layout.interiorMinGy * scale,
+      0,
+      originX,
+      originY,
+    );
+    drawIsoDiamond(
+      ctx,
+      floorOrigin.sx,
+      floorOrigin.sy,
+      (layout.interiorMaxGx - layout.interiorMinGx) * scale,
+      (layout.interiorMaxGy - layout.interiorMinGy) * scale,
+      hexWithAlpha(timeState.ambientTintColor, timeState.ambientTintAlpha),
+      undefined,
+      bounds,
+    );
+  }
+
+  const minGx = layout.interiorMinGx * scale;
+  const minGy = layout.interiorMinGy * scale;
+
+  withIsoLighterComposite(ctx, () => {
+    for (const win of layout.windows) {
+      renderIsoWindowLightShaft(ctx, win, layout, timeState, originX, originY, scale, bounds);
+    }
+
+    if (timeState.lampGlowStrength > 0.22) {
+      const sconceStrength = timeState.lampGlowStrength;
+      for (const sconce of ISO_WALL_SCONCES) {
+        const wallCoord = sconce.wall === "NW" ? minGy : minGx;
+        const u = sconce.tileCoord * scale;
+        const z0 = sconce.zBottomPx * scale;
+
+        const upWash = wallRectToIsoQuad(
+          sconce.wall,
+          wallCoord,
+          u - 0.18 * scale,
+          0.52 * scale,
+          z0 + 5 * scale,
+          10 * scale,
+          originX,
+          originY,
+        );
+        drawIsoParallelogram(
+          ctx,
+          upWash[0],
+          upWash[1],
+          upWash[2],
+          upWash[3],
+          hexWithAlpha(sconce.color, 0.09 * sconceStrength),
+          undefined,
+          bounds,
+        );
+
+        const downWash = wallRectToIsoQuad(
+          sconce.wall,
+          wallCoord,
+          u - 0.22 * scale,
+          0.6 * scale,
+          z0 - 11 * scale,
+          12 * scale,
+          originX,
+          originY,
+        );
+        drawIsoParallelogram(
+          ctx,
+          downWash[0],
+          downWash[1],
+          downWash[2],
+          downWash[3],
+          hexWithAlpha(sconce.color, 0.07 * sconceStrength),
+          undefined,
+          bounds,
+        );
+
+        const coreQ = wallRectToIsoQuad(
+          sconce.wall,
+          wallCoord,
+          u + 0.02 * scale,
+          0.12 * scale,
+          z0 + 0.8 * scale,
+          1.4 * scale,
+          originX,
+          originY,
+        );
+        drawIsoParallelogram(
+          ctx,
+          coreQ[0],
+          coreQ[1],
+          coreQ[2],
+          coreQ[3],
+          hexWithAlpha("#fff5cf", 0.35 * sconceStrength),
+          undefined,
+          bounds,
+        );
+      }
+    }
+
+    for (const light of layout.lightSources) {
+      let strength = 0;
+      if (light.kind === "pendant") {
+        const daylightScale = timeState.lampGlowStrength < 0.25 ? 0.35 : 1.0;
+        strength = timeState.lampGlowStrength * daylightScale;
+      } else if (light.kind === "monitor") {
+        strength = timeState.monitorGlowStrength * 0.85;
+      } else if (light.kind === "fridge") {
+        const isOpen = options.openFridgeIds?.has(light.id) ?? false;
+        const pulse = 0.92 + 0.08 * Math.sin(tick * 0.15);
+        strength =
+          (isOpen ? timeState.fridgeGlowStrength : timeState.fridgeGlowStrength * 0.22) * pulse;
+      } else if (light.kind === "neon") {
+        strength = timeState.neonGlowStrength * 0.7;
+      }
+
+      const alpha = clamp01(light.baseAlpha * strength);
+      if (alpha <= 0.005) continue;
+
+      drawIsoFloorLightPool(
+        ctx,
+        light.gx * scale,
+        light.gy * scale,
+        light.rxTiles * scale,
+        light.ryTiles * scale,
+        originX,
+        originY,
+        light.color,
+        alpha,
+        bounds,
+      );
+
+      if (light.kind === "pendant" && timeState.lampGlowStrength > 0.22) {
+        const gx = light.gx * scale;
+        const gy = light.gy * scale;
+        const coneTop = gridToIso(gx, gy, 25.5 * scale, originX, originY);
+        const coneLeft = gridToIso(
+          gx - 0.38 * scale,
+          gy + 0.38 * scale,
+          3 * scale,
+          originX,
+          originY,
+        );
+        const coneRight = gridToIso(
+          gx + 0.38 * scale,
+          gy - 0.38 * scale,
+          3 * scale,
+          originX,
+          originY,
+        );
+        const coneCenter = gridToIso(
+          gx + 0.14 * scale,
+          gy + 0.14 * scale,
+          1.5 * scale,
+          originX,
+          originY,
+        );
+        const conePts = [coneTop, coneRight, coneCenter, coneLeft] as const;
+        if (
+          conePts.every(
+            (pt) =>
+              pt.sx >= bounds.minX &&
+              pt.sx <= bounds.maxX &&
+              pt.sy >= bounds.minY &&
+              pt.sy <= bounds.maxY,
+          )
+        ) {
+          drawIsoPolygon(
+            ctx,
+            conePts,
+            hexWithAlpha(light.color, 0.032 * timeState.lampGlowStrength),
+            undefined,
+            bounds,
+          );
+        }
+      }
+    }
+
+    for (const sign of layout.wallSigns) {
+      const bounceGx = sign.wall === "NW" ? sign.startTile + 0.85 : layout.interiorMinGx + 0.55;
+      const bounceGy = sign.wall === "NW" ? layout.interiorMinGy + 0.55 : sign.startTile + 0.85;
+      drawIsoFloorLightPool(
+        ctx,
+        bounceGx * scale,
+        bounceGy * scale,
+        0.85 * scale,
+        0.85 * scale,
+        originX,
+        originY,
+        sign.color,
+        0.16 * timeState.neonGlowStrength,
+        bounds,
+      );
+    }
+  });
+}
+
+export function renderIsoScene(
+  ctx: IsoCanvasContext,
+  layout: IsoStudioLayout,
+  timeState: TimeOfDayLighting,
+  frameTick = 0,
+  options: IsoRoomRenderOptions = {},
+): IsoRoomMetrics {
+  const metrics = renderIsoDioramaShell(ctx, layout, timeState, frameTick, options);
+  renderIsoLightingLayer(ctx, layout, timeState, frameTick, options);
+  return metrics;
+}
