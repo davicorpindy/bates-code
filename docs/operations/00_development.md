@@ -79,18 +79,27 @@ Restart `vp run dev --share` and open its printed pairing URL once per browser p
 - `apps/web` uses real Chromium (`*.browser.test.{ts,tsx}`) for DOM/React tests (no jsdom) and Node for `*.test.ts`.
 - `vp run check` is the one static check: format, lint, type errors and the Effect rules in Oxlint's type-aware pass, plus `astro check` for `apps/marketing`. Pass paths to check part of the workspace. It runs `effect-tsgo vp check`, the Effect build of Oxlint; stock `vp lint` and `vp check` reject the config's `effecttsgo` plugin. On Windows, open the workspace through WSL for VS Code's `.vscode/tsdk/tsgo`.
 
-## Desktop artifacts
+## Desktop and server packaging
 
 Unsigned local builds write to `release/`:
 
 ```sh
-vp run dist:desktop:dmg
-vp run dist:desktop:linux
-vp run dist:desktop:win
+vp run dist:desktop:dmg          # macOS DMG + ZIP (host arch)
+vp run dist:desktop:dmg:arm64    # macOS arm64 DMG + ZIP
+vp run dist:desktop:linux        # Linux x64 AppImage + deb
+vp run dist:desktop:win:x64      # Windows x64 NSIS installer
+vp run dist:server:tarball       # Standalone web + server archive (release/bates-code-server-<version>.tar.gz)
 # Linux ARM64: vp run dist:desktop:artifact --platform linux --target AppImage --arch arm64
 ```
 
-Run `vp run dist:desktop:artifact --help` for `--arch`, `--signed`, and `--keep-stage`.
+Run `vp run dist:desktop:artifact --help` for `--arch`, `--signed`, `--build-version`, and `--keep-stage`, or `node scripts/package-server-tarball.ts --help` for `--version`, `--output-dir`, and `--skip-build`.
+
+Desktop packaging honors `BATES_DESKTOP_*` environment variables (with `T3CODE_DESKTOP_*` aliases retained for compatibility): `BATES_DESKTOP_PLATFORM`, `BATES_DESKTOP_TARGET`, `BATES_DESKTOP_ARCH`, `BATES_DESKTOP_VERSION`, `BATES_DESKTOP_OUTPUT_DIR`, `BATES_DESKTOP_SIGNED` (defaults to `false`), and `BATES_DESKTOP_UPDATE_REPOSITORY` (defaults to `davicorpindy/bates-code`).
+
+### CI and GitHub Releases
+
+- **CI (`.github/workflows/ci.yml`):** Runs on pull requests and pushes to `main` using Node 26 + Vite+ (`vp install --frozen-lockfile`), executing the 45-file Bates Code test suite, `vp exec effect-tsgo vp check --no-fmt`, `vp run knip:check`, `vp run icons:check`, web build, and desktop main bundle pack (`vp pack`) without requiring external signing or relay secrets.
+- **Multi-OS Release (`.github/workflows/release.yml`):** Runs on `v*` tag pushes and `workflow_dispatch` (`tag`, `prerelease`), building unsigned installers on `macos-15` (arm64 `.dmg` + `.zip` + `latest-mac.yml`), `ubuntu-24.04` (x64 `.AppImage` + `latest-linux.yml`), `windows-latest` (x64 `.exe` + `latest.yml`), and the standalone server tarball (`bates-code-server-<tag>.tar.gz`), then publishing assets + `SHA256SUMS.txt` to GitHub Releases on `davicorpindy/bates-code`.
 
 ### Linux AppImage prerequisites
 

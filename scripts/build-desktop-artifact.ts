@@ -1749,19 +1749,53 @@ const AzureTrustedSigningOptionsConfig = Config.all({
   ),
 });
 
+const batesOrT3Config = <A>(
+  bates: Config.Config<A>,
+  t3: Config.Config<A>,
+): Config.Config<Option.Option<A>> =>
+  Config.all([bates.pipe(Config.option), t3.pipe(Config.option)]).pipe(
+    Config.map(([preferred, legacy]) => Option.orElse(preferred, () => legacy)),
+  );
+
+const batesOrT3Boolean = (batesKey: string, t3Key: string, defaultValue = false) =>
+  batesOrT3Config(Config.Boolean(batesKey), Config.Boolean(t3Key)).pipe(
+    Config.map(Option.getOrElse(() => defaultValue)),
+  );
+
 const BuildEnvConfig = Config.all({
-  platform: Config.schema(BuildPlatform, "T3CODE_DESKTOP_PLATFORM").pipe(Config.option),
-  target: Config.String("T3CODE_DESKTOP_TARGET").pipe(Config.option),
-  arch: Config.schema(BuildArch, "T3CODE_DESKTOP_ARCH").pipe(Config.option),
-  version: Config.String("T3CODE_DESKTOP_VERSION").pipe(Config.option),
-  outputDir: Config.String("T3CODE_DESKTOP_OUTPUT_DIR").pipe(Config.option),
-  skipBuild: Config.Boolean("T3CODE_DESKTOP_SKIP_BUILD").pipe(Config.withDefault(false)),
-  keepStage: Config.Boolean("T3CODE_DESKTOP_KEEP_STAGE").pipe(Config.withDefault(false)),
-  signed: Config.Boolean("T3CODE_DESKTOP_SIGNED").pipe(Config.withDefault(false)),
-  verbose: Config.Boolean("T3CODE_DESKTOP_VERBOSE").pipe(Config.withDefault(false)),
-  mockUpdates: Config.Boolean("T3CODE_DESKTOP_MOCK_UPDATES").pipe(Config.withDefault(false)),
-  mockUpdateServerPort: Config.String("T3CODE_DESKTOP_MOCK_UPDATE_SERVER_PORT").pipe(Config.option),
-  wslRuntime: Config.String("T3CODE_DESKTOP_WSL_RUNTIME").pipe(Config.option),
+  platform: batesOrT3Config(
+    Config.schema(BuildPlatform, "BATES_DESKTOP_PLATFORM"),
+    Config.schema(BuildPlatform, "T3CODE_DESKTOP_PLATFORM"),
+  ),
+  target: batesOrT3Config(
+    Config.String("BATES_DESKTOP_TARGET"),
+    Config.String("T3CODE_DESKTOP_TARGET"),
+  ),
+  arch: batesOrT3Config(
+    Config.schema(BuildArch, "BATES_DESKTOP_ARCH"),
+    Config.schema(BuildArch, "T3CODE_DESKTOP_ARCH"),
+  ),
+  version: batesOrT3Config(
+    Config.String("BATES_DESKTOP_VERSION"),
+    Config.String("T3CODE_DESKTOP_VERSION"),
+  ),
+  outputDir: batesOrT3Config(
+    Config.String("BATES_DESKTOP_OUTPUT_DIR"),
+    Config.String("T3CODE_DESKTOP_OUTPUT_DIR"),
+  ),
+  skipBuild: batesOrT3Boolean("BATES_DESKTOP_SKIP_BUILD", "T3CODE_DESKTOP_SKIP_BUILD"),
+  keepStage: batesOrT3Boolean("BATES_DESKTOP_KEEP_STAGE", "T3CODE_DESKTOP_KEEP_STAGE"),
+  signed: batesOrT3Boolean("BATES_DESKTOP_SIGNED", "T3CODE_DESKTOP_SIGNED"),
+  verbose: batesOrT3Boolean("BATES_DESKTOP_VERBOSE", "T3CODE_DESKTOP_VERBOSE"),
+  mockUpdates: batesOrT3Boolean("BATES_DESKTOP_MOCK_UPDATES", "T3CODE_DESKTOP_MOCK_UPDATES"),
+  mockUpdateServerPort: batesOrT3Config(
+    Config.String("BATES_DESKTOP_MOCK_UPDATE_SERVER_PORT"),
+    Config.String("T3CODE_DESKTOP_MOCK_UPDATE_SERVER_PORT"),
+  ),
+  wslRuntime: batesOrT3Config(
+    Config.String("BATES_DESKTOP_WSL_RUNTIME"),
+    Config.String("T3CODE_DESKTOP_WSL_RUNTIME"),
+  ),
 });
 
 const MockUpdateServerPortSchema = Schema.NumberFromString.check(
@@ -2032,12 +2066,14 @@ const rustTargetIsInstalled = Effect.fn("rustTargetIsInstalled")(function* (targ
 export const preflightLinuxDesktopBuild = Effect.fn("preflightLinuxDesktopBuild")(function* (
   arch: typeof BuildArch.Type = "x64",
 ) {
-  const reuseResourceMonitor = yield* Config.Boolean("T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR").pipe(
-    Config.withDefault(false),
+  const reuseResourceMonitor = yield* batesOrT3Boolean(
+    "BATES_DESKTOP_REUSE_RESOURCE_MONITOR",
+    "T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR",
   );
-  const reuseCaptureHelpers = yield* Config.Boolean(
+  const reuseCaptureHelpers = yield* batesOrT3Boolean(
+    "BATES_DESKTOP_REUSE_LINUX_CAPTURE_HELPERS",
     "T3CODE_DESKTOP_REUSE_LINUX_CAPTURE_HELPERS",
-  ).pipe(Config.withDefault(false));
+  );
   const needsRust = !reuseResourceMonitor || !reuseCaptureHelpers;
   const rustTarget = resolveResourceMonitorRustTargets("linux", arch)[0]!;
 
@@ -2073,8 +2109,9 @@ export const preflightMacDesktopBuild = Effect.fn("preflightMacDesktopBuild")(fu
   arch: typeof BuildArch.Type,
 ) {
   const rustTargets = resolveResourceMonitorRustTargets("mac", arch);
-  const reuseResourceMonitor = yield* Config.Boolean("T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR").pipe(
-    Config.withDefault(false),
+  const reuseResourceMonitor = yield* batesOrT3Boolean(
+    "BATES_DESKTOP_REUSE_RESOURCE_MONITOR",
+    "T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR",
   );
   const checks = yield* Effect.all(
     {
@@ -2130,9 +2167,10 @@ function windowsVswherePrerequisiteScript(arch: typeof BuildArch.Type): string {
 export const preflightWindowsDesktopBuild = Effect.fn("preflightWindowsDesktopBuild")(
   function* (input: { readonly arch: typeof BuildArch.Type; readonly bundlesWslRuntime: boolean }) {
     const rustTarget = resolveResourceMonitorRustTargets("win", input.arch)[0]!;
-    const reuseResourceMonitor = yield* Config.Boolean(
+    const reuseResourceMonitor = yield* batesOrT3Boolean(
+      "BATES_DESKTOP_REUSE_RESOURCE_MONITOR",
       "T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR",
-    ).pipe(Config.withDefault(false));
+    );
     const python = yield* resolvePythonForNodeGyp();
     const checks = yield* Effect.all(
       {
@@ -2323,7 +2361,9 @@ export const copyDirectoryPreservingSymlinks = Effect.fn("copyDirectoryPreservin
 export const verifyPackagedBundleIsSelfContained = Effect.fn("verifyPackagedBundleIsSelfContained")(
   function* (input: { readonly asarPath: string; readonly verbose: boolean }) {
     // A PR preview's bundle is untrusted and this job may hold signing secrets, so never run it.
-    if (yield* Config.Boolean("T3CODE_DESKTOP_UNTRUSTED_BUNDLE").pipe(Config.withDefault(false))) {
+    if (
+      yield* batesOrT3Boolean("BATES_DESKTOP_UNTRUSTED_BUNDLE", "T3CODE_DESKTOP_UNTRUSTED_BUNDLE")
+    ) {
       yield* Effect.log(
         "[desktop-artifact] Skipped the bundle self-check for an untrusted bundle.",
       );
@@ -2414,8 +2454,9 @@ export const stageLinuxCaptureHelper = Effect.fn("stageLinuxCaptureHelper")(func
   const path = yield* Path.Path;
   const [rustTarget] = resolveResourceMonitorRustTargets("linux", input.arch);
   // CI skips Rust on helper-cache hits; allow reuse without rebuilding.
-  const reuseHelpers = yield* Config.Boolean("T3CODE_DESKTOP_REUSE_LINUX_CAPTURE_HELPERS").pipe(
-    Config.withDefault(false),
+  const reuseHelpers = yield* batesOrT3Boolean(
+    "BATES_DESKTOP_REUSE_LINUX_CAPTURE_HELPERS",
+    "T3CODE_DESKTOP_REUSE_LINUX_CAPTURE_HELPERS",
   );
   const binaryPath = path.join(
     input.repoRoot,
@@ -2477,8 +2518,9 @@ export const stageResourceMonitor = Effect.fn("stageResourceMonitor")(function* 
   const manifestPath = path.join(input.repoRoot, "native/resource-monitor/Cargo.toml");
   const executableName = resourceMonitorExecutableName(input.platform);
   const rustTargets = resolveResourceMonitorRustTargets(input.platform, input.arch);
-  const reuseResourceMonitor = yield* Config.Boolean("T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR").pipe(
-    Config.withDefault(false),
+  const reuseResourceMonitor = yield* batesOrT3Boolean(
+    "BATES_DESKTOP_REUSE_RESOURCE_MONITOR",
+    "T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR",
   );
   const builtBinaries: string[] = [];
 
@@ -2831,17 +2873,22 @@ export function resolveDesktopRuntimeDependencies(
   );
 }
 
+const DEFAULT_UPDATE_REPOSITORY = "davicorpindy/bates-code";
+
 export const resolveGitHubPublishConfig = Effect.fn("resolveGitHubPublishConfig")(function* (
   updateChannel: "latest" | "nightly",
 ) {
   const env = yield* Config.all({
-    updateRepository: Config.String("T3CODE_DESKTOP_UPDATE_REPOSITORY").pipe(Config.option),
+    updateRepository: batesOrT3Config(
+      Config.String("BATES_DESKTOP_UPDATE_REPOSITORY"),
+      Config.String("T3CODE_DESKTOP_UPDATE_REPOSITORY"),
+    ),
     githubRepository: Config.String("GITHUB_REPOSITORY").pipe(Config.option),
   });
   const rawRepo = (
     Option.getOrUndefined(env.updateRepository)?.trim() ||
     Option.getOrUndefined(env.githubRepository)?.trim() ||
-    ""
+    DEFAULT_UPDATE_REPOSITORY
   ).trim();
   if (!rawRepo) return undefined;
 
@@ -4468,61 +4515,73 @@ export const copyDesktopBuildArtifacts = Effect.fn("copyDesktopBuildArtifacts")(
 
 const buildDesktopArtifactCli = Command.make("build-desktop-artifact", {
   platform: Flag.Literals("platform", BuildPlatform.literals).pipe(
-    Flag.withDescription("Build platform (env: T3CODE_DESKTOP_PLATFORM)."),
+    Flag.withDescription("Build platform (env: BATES_DESKTOP_PLATFORM / T3CODE_DESKTOP_PLATFORM)."),
     Flag.optional,
   ),
   target: Flag.String("target").pipe(
     Flag.withDescription(
-      "Artifact target, for example dmg/AppImage/nsis (env: T3CODE_DESKTOP_TARGET).",
+      "Artifact target, for example dmg/AppImage/nsis (env: BATES_DESKTOP_TARGET / T3CODE_DESKTOP_TARGET).",
     ),
     Flag.optional,
   ),
   arch: Flag.Literals("arch", BuildArch.literals).pipe(
-    Flag.withDescription("Build arch, for example arm64/x64/universal (env: T3CODE_DESKTOP_ARCH)."),
+    Flag.withDescription(
+      "Build arch, for example arm64/x64/universal (env: BATES_DESKTOP_ARCH / T3CODE_DESKTOP_ARCH).",
+    ),
     Flag.optional,
   ),
   buildVersion: Flag.String("build-version").pipe(
     Flag.withDescription(
-      "Compiled bundle and desktop package version (env: T3CODE_DESKTOP_VERSION).",
+      "Compiled bundle and desktop package version (env: BATES_DESKTOP_VERSION / T3CODE_DESKTOP_VERSION).",
     ),
     Flag.optional,
   ),
   outputDir: Flag.String("output-dir").pipe(
-    Flag.withDescription("Output directory for artifacts (env: T3CODE_DESKTOP_OUTPUT_DIR)."),
+    Flag.withDescription(
+      "Output directory for artifacts (env: BATES_DESKTOP_OUTPUT_DIR / T3CODE_DESKTOP_OUTPUT_DIR).",
+    ),
     Flag.optional,
   ),
   skipBuild: Flag.Boolean("skip-build").pipe(
     Flag.withDescription(
-      "Skip `vp run build:desktop` and use existing dist artifacts (env: T3CODE_DESKTOP_SKIP_BUILD).",
+      "Skip `vp run build:desktop` and use existing dist artifacts (env: BATES_DESKTOP_SKIP_BUILD / T3CODE_DESKTOP_SKIP_BUILD).",
     ),
     Flag.optional,
   ),
   keepStage: Flag.Boolean("keep-stage").pipe(
-    Flag.withDescription("Keep temporary staging files (env: T3CODE_DESKTOP_KEEP_STAGE)."),
+    Flag.withDescription(
+      "Keep temporary staging files (env: BATES_DESKTOP_KEEP_STAGE / T3CODE_DESKTOP_KEEP_STAGE).",
+    ),
     Flag.optional,
   ),
   signed: Flag.Boolean("signed").pipe(
     Flag.withDescription(
-      "Enable signing/notarization discovery; Windows uses Azure Trusted Signing (env: T3CODE_DESKTOP_SIGNED).",
+      "Enable signing/notarization discovery; Windows uses Azure Trusted Signing (env: BATES_DESKTOP_SIGNED / T3CODE_DESKTOP_SIGNED).",
     ),
     Flag.optional,
   ),
   verbose: Flag.Boolean("verbose").pipe(
-    Flag.withDescription("Stream subprocess stdout (env: T3CODE_DESKTOP_VERBOSE)."),
+    Flag.withDescription(
+      "Stream subprocess stdout (env: BATES_DESKTOP_VERBOSE / T3CODE_DESKTOP_VERBOSE).",
+    ),
     Flag.optional,
   ),
   mockUpdates: Flag.Boolean("mock-updates").pipe(
-    Flag.withDescription("Enable mock updates (env: T3CODE_DESKTOP_MOCK_UPDATES)."),
+    Flag.withDescription(
+      "Enable mock updates (env: BATES_DESKTOP_MOCK_UPDATES / T3CODE_DESKTOP_MOCK_UPDATES).",
+    ),
     Flag.optional,
   ),
   mockUpdateServerPort: Flag.Int("mock-update-server-port").pipe(
     Flag.withSchema(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 65535 }))),
-    Flag.withDescription("Mock update server port (env: T3CODE_DESKTOP_MOCK_UPDATE_SERVER_PORT)."),
+    Flag.withDescription(
+      "Mock update server port (env: BATES_DESKTOP_MOCK_UPDATE_SERVER_PORT / T3CODE_DESKTOP_MOCK_UPDATE_SERVER_PORT).",
+    ),
     Flag.optional,
   ),
   wslRuntime: Flag.String("wsl-runtime").pipe(
     Flag.withDescription(
-      "Path to the Linux CLI release archive (t3-<version>-linux-x64.tar.gz) to embed as the WSL runtime of a Windows build (env: T3CODE_DESKTOP_WSL_RUNTIME).",
+      "Path to the Linux CLI release archive (t3-<version>-linux-x64.tar.gz) to embed as the WSL runtime of a Windows build (env: BATES_DESKTOP_WSL_RUNTIME / T3CODE_DESKTOP_WSL_RUNTIME).",
     ),
     Flag.optional,
   ),
