@@ -8,19 +8,58 @@ const load = (env: Record<string, string>) =>
   OtelEnvironment.load.pipe(Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env }))));
 
 const SPEC_OFF =
-  "OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it; set T3CODE_OTEL_SDK_DISABLED=false to export anyway";
+  "OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it; set BATES_OTEL_SDK_DISABLED=false to export anyway";
+const BATES_OFF =
+  "BATES_OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it";
 const T3_OFF =
   "T3CODE_OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it";
 
 describe("OtelEnvironment", () => {
   it.effect.each([
+    { name: "default empty env", env: {}, disabled: true, warnings: [] },
     { name: "spec true", env: { OTEL_SDK_DISABLED: "true" }, disabled: true, warnings: [SPEC_OFF] },
+    {
+      name: "bates 1",
+      env: { BATES_OTEL_SDK_DISABLED: "1" },
+      disabled: true,
+      warnings: [BATES_OFF],
+    },
     { name: "t3 1", env: { T3CODE_OTEL_SDK_DISABLED: "1" }, disabled: true, warnings: [T3_OFF] },
+    {
+      name: "bates false overrides spec true",
+      env: { BATES_OTEL_SDK_DISABLED: "false", OTEL_SDK_DISABLED: "true" },
+      disabled: false,
+      warnings: [],
+    },
     {
       name: "t3 false overrides spec true",
       env: { T3CODE_OTEL_SDK_DISABLED: "false", OTEL_SDK_DISABLED: "true" },
       disabled: false,
       warnings: [],
+    },
+    {
+      name: "bates telemetry opt-in enables sdk",
+      env: { BATES_TELEMETRY_ENABLED: "1" },
+      disabled: false,
+      warnings: [],
+    },
+    {
+      name: "t3 telemetry opt-in enables sdk",
+      env: { T3CODE_TELEMETRY_ENABLED: "1" },
+      disabled: false,
+      warnings: [],
+    },
+    {
+      name: "bates telemetry false overrides t3 opt-in",
+      env: { BATES_TELEMETRY_ENABLED: "false", T3CODE_TELEMETRY_ENABLED: "1" },
+      disabled: true,
+      warnings: [],
+    },
+    {
+      name: "bates sdk kill switch beats telemetry opt-in",
+      env: { BATES_OTEL_SDK_DISABLED: "true", BATES_TELEMETRY_ENABLED: "1" },
+      disabled: true,
+      warnings: [BATES_OFF],
     },
   ])("$name", ({ env, disabled, warnings }) =>
     Effect.gen(function* () {
@@ -54,16 +93,28 @@ describe("OtelEnvironment", () => {
       });
     it.effect.each([
       {
-        name: "generic endpoint appends each signal's path, keeping the query",
+        name: "default env keeps signals unset even when endpoint is configured",
         env: { OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector:4318/base?api_key=secret" },
+        traces: "Unset",
+        metrics: "Unset",
+        logs: "Unset",
+        warnings: [],
+      },
+      {
+        name: "generic endpoint appends each signal's path, keeping the query when opted in",
+        env: {
+          BATES_TELEMETRY_ENABLED: "1",
+          OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector:4318/base?api_key=secret",
+        },
         traces: "https://collector:4318/base/v1/traces?api_key=secret",
         metrics: "https://collector:4318/base/v1/metrics?api_key=secret",
         logs: "https://collector:4318/base/v1/logs?api_key=secret",
         warnings: [],
       },
       {
-        name: "a per-signal endpoint beats the generic one",
+        name: "a per-signal endpoint beats the generic one when opted in",
         env: {
+          BATES_OTEL_SDK_DISABLED: "false",
           OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: "https://tempo:4318/custom",
           OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector:4318/base",
         },
@@ -73,19 +124,21 @@ describe("OtelEnvironment", () => {
         warnings: [],
       },
       {
-        name: "the kill switch wins outright over a valid endpoint",
+        name: "the kill switch wins outright over opt-in and a valid endpoint",
         env: {
-          T3CODE_OTEL_SDK_DISABLED: "true",
+          BATES_TELEMETRY_ENABLED: "1",
+          BATES_OTEL_SDK_DISABLED: "true",
           OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector:4318/base",
         },
         traces: "Unset",
         metrics: "Unset",
         logs: "Unset",
-        warnings: [T3_OFF],
+        warnings: [BATES_OFF],
       },
       {
-        name: "an exporter of none turns off only its signal",
+        name: "an exporter of none turns off only its signal when opted in",
         env: {
+          BATES_TELEMETRY_ENABLED: "1",
           OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector:4318",
           OTEL_LOGS_EXPORTER: "none",
         },
@@ -104,7 +157,10 @@ describe("OtelEnvironment", () => {
       }),
     );
 
-    const ENDPOINT = { OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector:4318" };
+    const ENDPOINT = {
+      BATES_TELEMETRY_ENABLED: "1",
+      OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector:4318",
+    };
     const exportOf = (signal: OtelEnvironment.OtelSignal): unknown =>
       OtelEnvironment.OtelSignal.$match(signal, {
         Export: ({ protocol, headers }) => ({ protocol, headers }),
@@ -221,31 +277,72 @@ describe("OtelEnvironment", () => {
 });
 
 describe("isRelayTracingEnabled", () => {
-  it("turns off for DO_NOT_TRACK, even when T3 telemetry is on", () => {
+  it("defaults off and requires explicit BATES or T3CODE opt-in", () => {
+    assert.isFalse(OtelEnvironment.isRelayTracingEnabled({}));
+    assert.isFalse(OtelEnvironment.isRelayTracingEnabled({ DO_NOT_TRACK: "0" }));
+    assert.isFalse(OtelEnvironment.isRelayTracingEnabled({ DO_NOT_TRACK: "" }));
+    assert.isTrue(OtelEnvironment.isRelayTracingEnabled({ BATES_TELEMETRY_ENABLED: "1" }));
+    assert.isTrue(OtelEnvironment.isRelayTracingEnabled({ BATES_TELEMETRY_ENABLED: "true" }));
+    assert.isTrue(OtelEnvironment.isRelayTracingEnabled({ T3CODE_TELEMETRY_ENABLED: "1" }));
+    assert.isTrue(
+      OtelEnvironment.isRelayTracingEnabled({ CI: "true", BATES_TELEMETRY_ENABLED: "1" }),
+    );
+    assert.isFalse(
+      OtelEnvironment.isRelayTracingEnabled({
+        BATES_TELEMETRY_ENABLED: "false",
+        T3CODE_TELEMETRY_ENABLED: "1",
+      }),
+    );
+  });
+
+  it("turns off for DO_NOT_TRACK, even when telemetry is opted in", () => {
     assert.isFalse(OtelEnvironment.isRelayTracingEnabled({ DO_NOT_TRACK: "1" }));
+    assert.isFalse(
+      OtelEnvironment.isRelayTracingEnabled({
+        DO_NOT_TRACK: "true",
+        BATES_TELEMETRY_ENABLED: "1",
+      }),
+    );
     assert.isFalse(
       OtelEnvironment.isRelayTracingEnabled({
         DO_NOT_TRACK: "true",
         T3CODE_TELEMETRY_ENABLED: "1",
       }),
     );
-    assert.isTrue(OtelEnvironment.isRelayTracingEnabled({ DO_NOT_TRACK: "0" }));
-    assert.isTrue(OtelEnvironment.isRelayTracingEnabled({ DO_NOT_TRACK: "" }));
+    assert.isTrue(
+      OtelEnvironment.isRelayTracingEnabled({ DO_NOT_TRACK: "0", BATES_TELEMETRY_ENABLED: "1" }),
+    );
+    assert.isTrue(
+      OtelEnvironment.isRelayTracingEnabled({ DO_NOT_TRACK: "", BATES_TELEMETRY_ENABLED: "1" }),
+    );
   });
 
-  it("defaults on and respects the T3CODE SDK override of the standard kill switch", () => {
-    assert.isTrue(OtelEnvironment.isRelayTracingEnabled({}));
-    assert.isFalse(OtelEnvironment.isRelayTracingEnabled({ OTEL_SDK_DISABLED: "true" }));
+  it("respects SDK overrides when opted in", () => {
+    assert.isFalse(
+      OtelEnvironment.isRelayTracingEnabled({
+        BATES_TELEMETRY_ENABLED: "1",
+        OTEL_SDK_DISABLED: "true",
+      }),
+    );
     assert.isTrue(
       OtelEnvironment.isRelayTracingEnabled({
+        BATES_TELEMETRY_ENABLED: "1",
+        OTEL_SDK_DISABLED: "true",
+        BATES_OTEL_SDK_DISABLED: "false",
+      }),
+    );
+    assert.isTrue(
+      OtelEnvironment.isRelayTracingEnabled({
+        T3CODE_TELEMETRY_ENABLED: "1",
         OTEL_SDK_DISABLED: "true",
         T3CODE_OTEL_SDK_DISABLED: "false",
       }),
     );
     assert.isFalse(
       OtelEnvironment.isRelayTracingEnabled({
+        BATES_TELEMETRY_ENABLED: "1",
         OTEL_SDK_DISABLED: "false",
-        T3CODE_OTEL_SDK_DISABLED: "true",
+        BATES_OTEL_SDK_DISABLED: "true",
       }),
     );
   });
@@ -253,8 +350,8 @@ describe("isRelayTracingEnabled", () => {
   it.effect("product opt-out beats SDK enable without disabling user-configured tracing", () =>
     Effect.gen(function* () {
       const env = {
-        T3CODE_TELEMETRY_ENABLED: "false",
-        T3CODE_OTEL_SDK_DISABLED: "false",
+        BATES_TELEMETRY_ENABLED: "false",
+        BATES_OTEL_SDK_DISABLED: "false",
         OTEL_SDK_DISABLED: "true",
         OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: "https://user.example.test/v1/traces",
       };

@@ -125,6 +125,8 @@ const LOGIN_SHELL_ENV_NAMES = [
   "SSL_CERT_FILE",
   "SSL_CERT_DIR",
   "NODE_EXTRA_CA_CERTS",
+  "BATES_TELEMETRY_ENABLED",
+  "BATES_OTEL_SDK_DISABLED",
   "T3CODE_TELEMETRY_ENABLED",
   "DO_NOT_TRACK",
   "T3CODE_FEATURE_FLAGS",
@@ -140,6 +142,8 @@ const WINDOWS_PROFILE_ENV_NAMES = [
   "PATH",
   "FNM_DIR",
   "FNM_MULTISHELL_PATH",
+  "BATES_TELEMETRY_ENABLED",
+  "BATES_OTEL_SDK_DISABLED",
   "T3CODE_TELEMETRY_ENABLED",
   "DO_NOT_TRACK",
 ] as const;
@@ -504,7 +508,12 @@ const installWindowsEnvironment = Effect.fn("desktop.shellEnvironment.installWin
     if (!config.env.FNM_MULTISHELL_PATH && profile.FNM_MULTISHELL_PATH) {
       config.env.FNM_MULTISHELL_PATH = profile.FNM_MULTISHELL_PATH;
     }
-    for (const name of ["T3CODE_TELEMETRY_ENABLED", "DO_NOT_TRACK"] as const) {
+    for (const name of [
+      "BATES_TELEMETRY_ENABLED",
+      "BATES_OTEL_SDK_DISABLED",
+      "T3CODE_TELEMETRY_ENABLED",
+      "DO_NOT_TRACK",
+    ] as const) {
       if (!config.env[name] && profile[name]) {
         config.env[name] = profile[name];
       }
@@ -610,6 +619,8 @@ const installPosixEnvironment = Effect.fn("desktop.shellEnvironment.installPosix
       "AZURE_CONFIG_DIR",
       "GH_CONFIG_DIR",
       "GLAB_CONFIG_DIR",
+      "BATES_TELEMETRY_ENABLED",
+      "BATES_OTEL_SDK_DISABLED",
       "T3CODE_TELEMETRY_ENABLED",
       "DO_NOT_TRACK",
       "T3CODE_FEATURE_FLAGS",
@@ -728,6 +739,11 @@ const CACHED_ENV_NAMES = [
 
 // A fallback's PATH replaces an untrusted cached PATH together with the mise metadata describing it.
 const PATH_ENV_NAMES: ReadonlyArray<string> = ["PATH", "__MISE_DIFF"];
+// Telemetry flags not yet in ShellEnvironmentPatch are still propagated onto process.env.
+const DESKTOP_EXTRA_TELEMETRY_ENV_NAMES = [
+  "BATES_TELEMETRY_ENABLED",
+  "BATES_OTEL_SDK_DISABLED",
+] as const;
 
 /** @public */
 export const make = Effect.gen(function* () {
@@ -770,6 +786,14 @@ export const make = Effect.gen(function* () {
   const trusted = yield* Ref.make<
     Option.Option<{ readonly patch: ShellEnvironmentPatch; readonly pathTrusted: boolean }>
   >(Option.none());
+  const trustedExtra = yield* Ref.make<Partial<Record<string, string>>>({});
+  const applyExtraTelemetryEnv = (values: Partial<Record<string, string | undefined>>) => {
+    for (const name of DESKTOP_EXTRA_TELEMETRY_ENV_NAMES) {
+      const value = values[name];
+      if (value !== undefined) env[name] = value;
+      else delete env[name];
+    }
+  };
   const publish = Effect.fn("desktop.shellEnvironment.publish")(function* (
     patch: ShellEnvironmentPatch,
     discovered = false,
@@ -805,7 +829,18 @@ export const make = Effect.gen(function* () {
         Object.keys(ShellEnvironmentPatch.fields).map((name) => [name, fresh[name] ?? null]),
       );
       const kept = final ? Option.none() : yield* Ref.get(trusted);
-      if (final) yield* Ref.set(trusted, Option.some({ patch, pathTrusted: true }));
+      const keptExtra = final ? {} : yield* Ref.get(trustedExtra);
+      if (final) {
+        yield* Ref.set(trusted, Option.some({ patch, pathTrusted: true }));
+        yield* Ref.set(
+          trustedExtra,
+          Object.fromEntries(
+            DESKTOP_EXTRA_TELEMETRY_ENV_NAMES.flatMap((name) =>
+              fresh[name] ? [[name, fresh[name]]] : [],
+            ),
+          ),
+        );
+      }
       let next = patch;
       if (Option.isSome(kept) && prepared) {
         // A fallback only adds to the trusted result: its PATH folders and values that one lacks.
@@ -822,8 +857,14 @@ export const make = Effect.gen(function* () {
           ...Object.fromEntries(keptValues),
           ...(Option.isSome(path) ? { PATH: path.value } : {}),
         };
+        applyExtraTelemetryEnv(
+          Object.fromEntries(
+            DESKTOP_EXTRA_TELEMETRY_ENV_NAMES.map((name) => [name, fresh[name] ?? keptExtra[name]]),
+          ),
+        );
         yield* publish(next, prepared);
       } else if (prepared || Option.isNone(yield* Ref.get(latest))) {
+        applyExtraTelemetryEnv(fresh);
         yield* publish(patch, prepared);
       }
       if (prepared && (Option.isNone(kept) || !kept.value.pathTrusted)) {

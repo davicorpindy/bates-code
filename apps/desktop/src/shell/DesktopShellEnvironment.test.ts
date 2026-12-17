@@ -963,14 +963,39 @@ describe("DesktopShellEnvironment", () => {
           String(command.args.at(-1)).includes("T3CODE_TELEMETRY_ENABLED")
             ? envOutput({
                 PATH: "C:\\Windows\\System32",
+                BATES_TELEMETRY_ENABLED: "1",
+                BATES_OTEL_SDK_DISABLED: "false",
                 T3CODE_TELEMETRY_ENABLED: "false",
                 DO_NOT_TRACK: "1",
               })
             : envOutput({ PATH: "C:\\Windows\\System32" }),
       });
 
+      assert.equal(env.BATES_TELEMETRY_ENABLED, "1");
+      assert.equal(env.BATES_OTEL_SDK_DISABLED, "false");
       assert.equal(env.T3CODE_TELEMETRY_ENABLED, "false");
       assert.equal(env.DO_NOT_TRACK, "1");
+    }),
+  );
+
+  it.effect("propagates BATES telemetry env vars from POSIX login shell", () =>
+    Effect.gen(function* () {
+      const env: NodeJS.ProcessEnv = { SHELL: "/bin/zsh", PATH: "/usr/bin" };
+
+      yield* runShellEnvironment({
+        env,
+        platform: "darwin",
+        userShell: "/bin/zsh",
+        handler: () =>
+          envOutput({
+            PATH: "/usr/local/bin:/usr/bin",
+            BATES_TELEMETRY_ENABLED: "1",
+            BATES_OTEL_SDK_DISABLED: "false",
+          }),
+      });
+
+      assert.equal(env.BATES_TELEMETRY_ENABLED, "1");
+      assert.equal(env.BATES_OTEL_SDK_DISABLED, "false");
     }),
   );
 

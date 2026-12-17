@@ -102,23 +102,24 @@ const recordTwentyEvents = Effect.gen(function* () {
 const analyticsLayerWith = (
   client: HttpClient.HttpClient,
   policy?: ManagedPolicyDocument,
-  telemetryEnv: { readonly T3CODE_TELEMETRY_ENABLED?: boolean } = {
-    T3CODE_TELEMETRY_ENABLED: true,
+  telemetryEnv: {
+    readonly BATES_TELEMETRY_ENABLED?: boolean | string;
+    readonly BATES_TELEMETRY_KEY?: string;
+    readonly BATES_TELEMETRY_HOST?: string;
+    readonly T3CODE_TELEMETRY_ENABLED?: boolean | string;
+    readonly T3CODE_TELEMETRY_KEY?: string;
+    readonly T3CODE_TELEMETRY_HOST?: string;
+  } = {
+    BATES_TELEMETRY_ENABLED: true,
+    BATES_TELEMETRY_KEY: "phc_test_key",
+    BATES_TELEMETRY_HOST: "http://localhost",
   },
 ) =>
   AnalyticsService.layer.pipe(
     Layer.provideMerge(
       ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "t3-telemetry-retry-" }),
     ),
-    Layer.provide(
-      ConfigProvider.layer(
-        ConfigProvider.fromUnknown({
-          ...telemetryEnv,
-          T3CODE_TELEMETRY_KEY: "phc_test_key",
-          T3CODE_TELEMETRY_HOST: "http://localhost",
-        }),
-      ),
-    ),
+    Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({ ...telemetryEnv }))),
     Layer.provide(
       Layer.mergeAll(
         Layer.succeed(HostProcess.Platform, "win32"),
@@ -170,6 +171,93 @@ const sendFor = (
   });
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService test", (it) => {
+  it.effect("sends zero outbound requests with default config (strict opt-in)", () =>
+    Effect.gen(function* () {
+      let requestCount = 0;
+      const client = HttpClient.make((request) =>
+        Effect.sync(() => {
+          requestCount += 1;
+          return HttpClientResponse.fromWeb(request, new Response(null, { status: 204 }));
+        }),
+      );
+      const recorded: Array<boolean> = [];
+      yield* Effect.gen(function* () {
+        const analytics = yield* AnalyticsService.AnalyticsService;
+        recorded.push(yield* analytics.record("test.default.one"));
+        recorded.push(yield* analytics.record("test.default.two", {}, { anonymous: true }));
+        yield* analytics.flush;
+        yield* TestClock.adjust("1 minute");
+      }).pipe(Effect.provide(analyticsLayerWith(client, undefined, {})));
+
+      assert.deepEqual(recorded, [false, false]);
+      assert.equal(requestCount, 0);
+    }),
+  );
+
+  it.effect("sends zero outbound requests when enabled without non-empty key and host", () =>
+    Effect.gen(function* () {
+      let requestCount = 0;
+      const client = HttpClient.make((request) =>
+        Effect.sync(() => {
+          requestCount += 1;
+          return HttpClientResponse.fromWeb(request, new Response(null, { status: 204 }));
+        }),
+      );
+      for (const env of [
+        { BATES_TELEMETRY_ENABLED: "1" },
+        {
+          BATES_TELEMETRY_ENABLED: "1",
+          BATES_TELEMETRY_KEY: "phc_test_key",
+          BATES_TELEMETRY_HOST: "   ",
+        },
+        {
+          BATES_TELEMETRY_ENABLED: "1",
+          BATES_TELEMETRY_KEY: " ",
+          BATES_TELEMETRY_HOST: "http://localhost",
+        },
+        {
+          BATES_TELEMETRY_ENABLED: "false",
+          T3CODE_TELEMETRY_ENABLED: "1",
+          T3CODE_TELEMETRY_KEY: "phc_test_key",
+          T3CODE_TELEMETRY_HOST: "http://localhost",
+        },
+      ]) {
+        const queued = yield* Effect.gen(function* () {
+          const analytics = yield* AnalyticsService.AnalyticsService;
+          const result = yield* analytics.record("test.missing-endpoint");
+          yield* analytics.flush;
+          return result;
+        }).pipe(Effect.provide(analyticsLayerWith(client, undefined, env)));
+        assert.isFalse(queued);
+      }
+      assert.equal(requestCount, 0);
+    }),
+  );
+
+  it.effect("flushes when explicitly opted in with BATES_TELEMETRY_ENABLED, key, and host", () =>
+    Effect.gen(function* () {
+      const batches = yield* sendFor(
+        0,
+        respondWithStatus(204),
+        Effect.gen(function* () {
+          const analytics = yield* AnalyticsService.AnalyticsService;
+          assert.isTrue(yield* analytics.record("test.bates.opt_in", { ok: true }));
+          yield* analytics.flush;
+        }),
+        undefined,
+        {
+          BATES_TELEMETRY_ENABLED: "1",
+          BATES_TELEMETRY_KEY: "phc_bates_key",
+          BATES_TELEMETRY_HOST: "http://localhost",
+        },
+      );
+      assert.deepEqual(
+        batches.flat().map((event) => event.event),
+        ["test.bates.opt_in"],
+      );
+    }),
+  );
+
   it.effect("waits for desktop shell consent and honors a late telemetry opt-out", () =>
     Effect.gen(function* () {
       const env: NodeJS.ProcessEnv = { T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1" };
